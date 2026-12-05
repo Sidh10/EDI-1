@@ -7678,6 +7678,77 @@ Following from this: M2 is not part of H-b; the E3 training-pool set is not part
 **Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
 
 
+### 2026-12-06 — RESULTS: H-b attempt 2, run 1 stopped by an exception in the independent step (facts only); no H-b outcome; run 2 not started
+
+**Status:** facts only, recorded by Claude Code on 2026-12-06 (system clock 05:15 IST). Insertion only. H-b as pre-registered in `5be8c03`, rerun as authorised in `d7dda6e` with `--prereg-commit bde9697`, on the unchanged tag `e14c3a-hb-v1` (`dae94a7`).
+- Under the stop rule, **nothing further ran and Sidh decides.**
+- **No H-b outcome exists:** the `compare` step never ran. No M1 or M3 value was written.
+
+**Tooling.** Attempt-2 copies of the scratch tooling, differing from the attempt-1 files (recorded in `68c4816`) only in the prereg commit value and the log and run-folder names:
+- `hb_wrapper_a2.py` `9009442ef6d3c9ce0fbb0758aa166f835e45e34cfad29e80d7572ea1dc37411b`;
+- `hb_orchestrator_a2.py` `e848d26956b2e520d03cd2a6b07181856418a6e3ed90137ec6b06c9e69460761`;
+- `hb_launch_a2.ps1` `33506a313b8acc46390a404fa6bcf1677401c67bf9d8de852c1dc54befd6b9b8`;
+- unchanged: `hb_run2_config.yaml` `2f1ffa44…` and `e14c3a_stage1_wrapper.py` `559794e4…`.
+- Both stop paths of the copies were tested again on a dummy process tree in the detached context and passed.
+
+**Gates before the run, all passed:**
+- HEAD `dae94a7`, tree clean;
+- the 6 `data_raw` files and `events.parquet` matching;
+- no kc, papermill, pytest or kernel process;
+- commit headroom 20.42 GB;
+- `PYTHONDONTWRITEBYTECODE=1`;
+- no `pcvc3a_*` file in `reports/tables/`;
+- AC sleep and hibernate never, on AC power;
+- no Windows Update or servicing restart flag; the same 13 delayed deletes in `PendingFileRenameOperations` (accepted in `7ae3628`).
+
+**Run 1, launched detached at 05:07:33 IST:**
+
+| Step | Start | End | Duration | Exit | Lowest headroom |
+|---|---|---|---|---|---|
+| `engine` | 05:07:42 | 05:09:12 | 90.0 s | **0** | 19.42 GB |
+| `independent` | 05:09:12 | 05:13:52 | 280.1 s | **1** | 19.40 GB |
+| `compare` | not started | | | | |
+
+- 76 sampler samples in all; lowest headroom 19.40 GB. 370.1 s against the stop limit of 4,099.6 s.
+- The orchestrator stopped at 05:14:05 IST: "run 1 exit 1, outcome None; run 2 does not start."
+- After the run: HEAD unchanged, `git status --porcelain` empty. The listings of the repository outside `.git` differ only by the three `reports/tables/pcvc3a_*` files of the `engine` step; no write lock was left.
+
+**The exception** (`E:/EDI-1/logs/pcvc3a_hb_a2_run1_independent.log`), raised in `log10_pc_m1`, `pc_independent.py` line 191 at the tag, called from `pcv_c3a_hb.py` line 204:
+- "ValueError: invalid literal for int() with base 10: 'The occurrence of roundoff error is detected, which prevents the requested tolerance from being achieved. The error may be underestimated.'"
+- Line 191 reads `val, abserr, ier = float(out[0]), float(out[1]), (int(out[3]) if len(out) > 3 else 0)`.
+- In scipy 1.18.0 (`scipy/integrate/_quadpack_py.py`), `quad` with `full_output=1` and a non-convergence code in [1, 2, 3, 4, 5, 7] returns `retval[:-1] + (msg,)`: `(result, abserr, infodict, message)`. So `out[3]` is the message text, not the code. The message quoted is scipy's text for code 2.
+- Item 6 requires non-convergence to be "an event-level failure" of M1, "never an exception" (`pc_independent.py` module docstring). The code raises instead.
+- The tag's unit test `test_m1_reports_nonconvergence_as_event_failure` (`tests/test_pc_independent.py` lines 103–109) replaces `quad` with a fake that returns five elements with the code at position 3, a shape scipy does not return. So the defect was not covered.
+- On C0 the defect did not arise: M1 "converged for all 370 events (`m1_ier` = 0 throughout)" (line 5362).
+- **Which row raised is not recorded.** The step writes its table only at the end, and finding the row would need M1 to be evaluated again on real rows.
+- `pc_independent.py` is one of the files section J of `5be8c03` lists as unchanged. **No change was made.**
+
+**What the `engine` step wrote (question 11 option (a); the per-event table is hashed, not summarised):**
+- 2,167 rows, 2,167 distinct `event_uid`, row index 0 to 2,166.
+- Strata: floor 1,673; (−30, −15] 108; (−15, −10] 138; (−10, −6] 98; (−6, 0] 150.
+- **Engine evaluation errors: 0 at 1× and 0 at 2×.**
+
+| Stratum | n | Non-finite pairs | e_s | tau_s |
+|---|---|---|---|---|
+| floor (== −30) | 1,673 | 0 | 1.560944e-01 | 0.468283 |
+| (−30, −15] | 108 | 0 | 5.941552e-06 | 0.01 |
+| (−15, −10] | 138 | 0 | 5.672230e-07 | 0.01 |
+| (−10, −6] | 98 | 0 | 1.940316e-07 | 0.01 |
+| (−6, 0] | 150 | 0 | 2.515704e-07 | 0.01 |
+
+- Provenance: git commit `dae94a7`, prereg commit `bde969710b6a103742051a29e2b08c6ff504ccaf`, YAML `7c59124f…`, base config hash `00d1cb2d…`, input `test_data_private.csv` `f623dd15…`, `3.13.11 (tags/v3.13.11:6278944, Dec  5 2025, 16:26:58) [MSC v.1944 64 bit (AMD64)]`.
+- **Hash record:** `reports/hashes/PCVC3A-hb.sha256.csv`, 3 rows, status `first-recorded`, no second run:
+  - `pcvc3a_engine.csv` `dc6c3addfc11000b67d59f4679e4e8e7862c9282800b7307f99077c6e2c60bbd`;
+  - `pcvc3a_self_convergence.csv` `eb2031f33bb2168631f953b367485b33cdda5d79d0ba86bafa04cd1217712594`;
+  - `pcvc3a_provenance_engine.json` `e2b76ea4d04123ce30d2ce621638874478528bb2ed546c1febdd330310a32537`.
+  - Copies are in `E:/EDI-1/runs/pcvc3a_hb_a2_run1/tables/`. The originals remain in `reports/tables/` (ignored by git).
+  - Left in place, these three files make the wrapper's gate "no `pcvc3a_*` file in the tables directory" fail for any later run.
+
+**Not done:** any fix of `pc_independent.py` or other code; any rerun or retry; `compare`; run 2; Stage 2; any C3a coverage; any comparison of C3a values with reported labels; opening `pcv_conventions.csv`; deleting or moving the three `pcvc3a_*` files; any branch, merge or tag; anything on `main` or `pc-validation`.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
+
+
 ## Gate Outcomes
 
 *(Populated at each gate: date, gate number, decision — GO / PIVOT / NO-GO, summary evidence, decided by.)*
