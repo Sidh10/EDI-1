@@ -5866,6 +5866,1723 @@ A row may meet several criteria; it is counted once in the total.
 **Recorded by:** Claude Code, at Sidh's instruction (2026-10-31).
 
 
+### 2026-10-31 — Pc validation: m2 authorised at pcv-code-v3
+
+**Status:** AUTHORISATION (Sidh), recorded by Claude Code on 2026-10-31 at Sidh's instruction. Insertion only.
+- **Pushed BEFORE the `m2` step runs** and before the parser comparison below has a script.
+- **Scope:** only `kc pc-validate m2 --prereg-commit 718bc7c`, from tag `pcv-code-v3` (`9451035`), detached.
+- **Not authorised:** `conventions`; any change to code, the YAML or tags; any amendment; any merge; anything touching `main`.
+
+**Decisions recorded by Sidh in sending this instruction:**
+1. **`pcv-code-v3` is the code for the remaining validation steps.**
+2. **`--prereg-commit` is `718bc7c`.**
+3. **Only the `m2` step is authorised for running.**
+4. **The `max_risk_scaling` count is not done.** C4 already records k ≤ 0 and NaN as excluded rows.
+5. **Interpretation of any result is deferred to Sidh.**
+
+**The M2 comparator, carried over from `0c34eb5`:** the unfloored engine value, within 3 SE in log10. It is an implementation choice that the pre-registered text does not name, stated here before the run.
+
+**Runtime estimate:** the committed M2 cost (`4a65ccb`) is "M2 0.37 s per 1e7 chunk, 3.69 s to the 1e8 cap". For the 153 eligible events, that is at most 153 × 3.69 s = 564.6 s, or 9.4 min, plus data loading. **The stop limit is 2x that, about 18.8 min.** The 217 skipped events are not sampled.
+
+**The loader and its parser** (`src/kelvins_conformal/data.py` at `pcv-code-v3`):
+- line 87: `            return pd.read_csv(io.TextIOWrapper(fh, encoding="utf-8"))`
+- lines 95–97: `    return pd.read_csv(`, `        cfg.path("raw_dir") / "kelvins_competition_data" / "test_data_private.csv"`, `    )`
+- **Neither sets `float_precision`, so both use pandas' default fast parser.** The repository already notes its behaviour, in `robustness_runner.py` line 656: "pandas' default fast parser can read a 17-digit" and line 657 "float back one ULP away from the double that was written."
+- **Why 167 of 370 rows needed the tolerance join in Part A** (160 official, 7 E3):
+  - the sample tables hold the double the default parser produced, written back exactly by `to_csv`;
+  - Part A read the raw files with `round_trip`, which gives the exact double for the same text;
+  - where those two doubles differ in their last bits, the exact-match join finds no row, and the pre-registered tolerance rule matched it.
+  - That explanation is checked by the comparison below.
+- **Every step goes through the same loader, so the rows are the same everywhere.**
+  - `step_sample` calls `official_test_target_cdms` and `_read_train` (runner lines 498, 506).
+  - `_sample_rows`, used by `self-convergence`, `gate`, `m2` and `conventions`, calls the same two (lines 479, 483).
+  - Official rows are found by `event_uid` alone (line 479).
+  - E3 rows are merged on (`event_uid`, `time_to_tca`), loader parse against loader parse, so they match exactly (lines 485–486).
+  - The engine and M1, M2 and M3 all receive those rows.
+
+**PRE-REGISTRATION: parser comparison, input columns only.** No script exists at the time of this commit. It runs after this push and before the `m2` step.
+- **Question:** for the 370 target rows, how far does the loader's parse differ from an exact parse?
+- **Rows:** the same 370 as `8cfa940`. Official by `event_uid`; E3 by an exact (`event_uid`, `time_to_tca`) match under the loader's parse, as the runner does it. Any sample row without exactly one match stops the script.
+- **Columns:** `event_id` and `time_to_tca` as keys, and the same 21 input columns as `8cfa940`, by `usecols`. **No risk, label or reported column.** `max_risk_scaling` and `max_risk_estimate` are not read. From the sample tables: `event_uid`, `time_to_tca`, `stratum` only, read with `round_trip`.
+- **Two parses of the same files:**
+  - **loader parse:** `pandas.read_csv` with no `float_precision`, as `data.py` does. This is the one deliberate use of the default parser, because that parser is what is being measured;
+  - **exact parse:** `float_precision="round_trip"`.
+  - Both then go through `pandas.to_numeric(errors="coerce")`, as `_coerce_types` does. Rows are aligned by file position, and `event_id` must be equal row by row.
+- **Reported, per set and in total:**
+  - of 21 × 370 = 7,770 values, how many differ between the two parses, and that count per column;
+  - the largest relative difference |loader − exact| / |exact|, and the largest difference in units in the last place;
+  - values that are non-finite in either parse, or where the exact value is 0, are compared for equality and counted separately;
+  - **for `time_to_tca`:** the same count per set, which should equal 160 and 7 if the explanation above is right; and the length of its raw text, min / median / max, per set.
+- **Not done:** no Pc, engine, M1, M2 or M3 value is recomputed. The effect of the differences on any result is not measured.
+- **Selftest:** on a synthetic CSV written to a scratch folder, the script's count of differing values and of ULPs must equal an independent count made with Python's `float()` on the same text, for a set containing at least one value where the two parsers differ.
+- **Mutation:** making both parses use `round_trip` must make the selftest fail. The script is restored byte for byte.
+- **The script** will be `E:/EDI-1/scratch/pcv_parser_compare.py`, outside the repository. Its SHA-256 goes in the results entry.
+
+**Conventions step: description for the next stage.** Read-only; the step is not run and not authorised.
+- **(i) Events, rows and tables** (runner at `pcv-code-v3`, lines 665–719):
+  - **Reads:** `pcv_engine.csv` (line 666, required to exist), and through `_sample_rows` the full rows of the 370 sampled events, in both sets.
+  - **Evaluates** each event once per convention, through `convention_ids`: C0, C1, C3a, C3a_R, C3b, C4a, C4b.
+  - **Writes:** `pcv_conventions.csv`, `pcv_convention_summary.csv`, `pcv_c1_expectation.csv` (lines 717–719), plus its provenance sidecar.
+- **(ii) "Overall within-0.5 agreement."**
+  - **Text:** DECISIONS.md at `718bc7c`, line 4286: "Agreement is the fraction within ±0.5 log10 of `risk` (C0, C1, C3a, C3b) or of `max_risk_estimate` (C4a, C4b), reported per set (official-test sample; E3's 100) and per stratum". Line 4377: "If any convention other than C1 changes overall within-0.5 agreement, in either set, by more than 10 percentage points relative to C0". **The text does not define how strata are weighted in "overall".**
+  - **Code:** lines 694–696: `    overall = (used.groupby(["set", "convention"], sort=False)`, `               .agg(n=("within_tol", "size"), n_errors=("error", lambda e: int((e != "").sum())),`, `                    frac_within=("within_tol", "mean")).reset_index().assign(stratum="ALL"))`.
+  - **So "overall" is the pooled, unweighted mean over a set's rows.** In the official set, that means 150 of 270 rows come from (−6, 0]. In the E3 set, each stratum has 20 of 100. It is not weighted to the population.
+  - `within_tol` (line 689) uses the floored `log10_pc` and the anchor, with tolerance `reported_tolerance` 0.5. For C4a and C4b, rows with k ≤ 0 or NaN are left out of `used`.
+- **(iii) The 10 pp rule.**
+  - **Text:** line 4377 as above; the amendment `8d64986`: "The 10 pp flag rule (`conventions_material_change_pp`) applies to C3a"; "C0, C1 (the negative control, under its own insensitivity rule), C3a_R and C3b are never flagged"; "C0, C1 and C4 (C4a, C4b) are unchanged. This includes C4's flag rule."
+  - **YAML** line 119: `conventions_material_change_pp: 10.0     # a change in overall within-0.5 agreement > 10 pp (conventions other than C1) is a finding; flags E3's partial hold and E14 for Sidh's review`. The comment is superseded by `8d64986`; the value stands.
+  - **Code:** `FLAG_RULE_CONVENTIONS: tuple[str, ...] = ("C3a", "C4a", "C4b")` (line 63), used by `finding_flags` on the ALL rows, on the change against C0.
+  - **C1:** exempt; its insensitivity rule (line 4385, "less than 10 percentage points") is computed at line 708, and its expectation report at lines 712–716. **C3a_R and C3b:** no rule.
+  - **A rule the code does not compute.** Lines 4392–4393: "C4a vs C4b are reported side by side against `max_risk_estimate`. If they differ by more than 10 pp, that is a finding on scaling semantics". The runner has no such comparison. Both fractions are in `pcv_convention_summary.csv`, so it can be read from that table.
+  - **C4's change against C0** compares fractions with different anchors: `max_risk_estimate` for C4, and `reported` for C0.
+- **(iv) Runtime:** the committed estimate (`4a65ccb`) has no separate figure for this step. Its formula (`pc_validation_timing.py` lines 127–129) adds `n_conv * t["engine_1x_s"]["median"]` per event, with the median 3.1 ms. With `n_conv` = 7 now, that is 370 × 7 × 3.1 ms = about 8 s, plus data loading. The study-wide range stays about 2 minutes to 1 hour.
+- **(v) Input columns not already covered.**
+  - Stage 1 and the count cover the 20 `REQUIRED_FIELDS` and `t_j2k_sma`.
+  - The step additionally uses **`max_risk_scaling`** (C4's k) and **`max_risk_estimate`** (C4's anchor), and `reported`, which comes from `true_risk` or `risk` (the anchor for C0, C1, C3a, C3a_R and C3b).
+  - Those are the columns the previous checks did not read.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-10-31).
+
+
+### 2026-10-31 — RESULTS: Pc validation, m2 step and parser comparison (authorised and pre-registered in 1011121)
+
+**Status:** RECORDED by Claude Code on 2026-10-31 at Sidh's instruction. Insertion only. **Facts only: no interpretation, and nothing related to E3, to E14 or to reported risk.**
+- **Interpretation of this result is Sidh's** (decision 5 of `1011121`).
+- **Not run:** `conventions`.
+- **Not changed:** code, the YAML, tags, `main`.
+
+**Run:**
+- **Command:** `kc pc-validate m2 --prereg-commit 718bc7c`, from tag `pcv-code-v3` (HEAD `9451035db95c208c218c729bfbc74cb45b58fee9`), detached; tree clean.
+- **Timing:** 2026-10-31 00:59:32 to 01:05:02 +0530; **330 s**, exit 0 (`E:/EDI-1/logs/pcv_m2.log`). The stop limit was about 18.8 min.
+- **Headroom:** 15.99 GB before the start. The 5-second sampler (`E:/EDI-1/logs/pcv_stage3_commit.log`, 142 samples, covering both runs) recorded a minimum of 14.53 GB.
+- **The guard accepted `718bc7c`.** YAML canonical SHA-256 `7c59124f9934cb89934e81b4cc90a3223e14f7ba9d85c4c9b2ae966260977a72`; base config hash `00d1cb2ddd3bf10c415095aebaf67dcb863eb2a5dc4dc930744dad51566b67f5`.
+- **Inputs:** `pcv_engine.csv`, `pcv_independent.csv` and the two sample tables from stage 1, unchanged (their SHA-256 values match `PCV-stage1.sha256.csv`).
+- **Written:** `pcv_m2.csv` (370 rows, 11 columns) and `pcv_provenance_m2.json`.
+
+**Results** (`pcv_m2.csv`). "Not informative" here means the cap was reached with fewer than 100 hits. "Consistent" is `consistent_with_engine`: the unfloored engine value within 3 SE in log10.
+
+| Set | Stratum | Events | Eligible | Skipped a priori | Informative | Not informative | Consistent: True | Consistent: False |
+|---|---|---|---|---|---|---|---|---|
+| official | floor (== −30) | 30 | 0 | 30 | 0 | 0 | 0 | 0 |
+| official | (−30, −15] | 30 | 0 | 30 | 0 | 0 | 0 | 0 |
+| official | (−15, −10] | 30 | 1 | 29 | 1 | 0 | 1 | 0 |
+| official | (−10, −6] | 30 | 1 | 29 | 1 | 0 | 1 | 0 |
+| official | (−6, 0] | 150 | 130 | 20 | 129 | 1 | 129 | 0 |
+| e3 | floor (== −30) | 20 | 0 | 20 | 0 | 0 | 0 | 0 |
+| e3 | (−30, −15] | 20 | 0 | 20 | 0 | 0 | 0 | 0 |
+| e3 | (−15, −10] | 20 | 0 | 20 | 0 | 0 | 0 | 0 |
+| e3 | (−10, −6] | 20 | 4 | 16 | 4 | 0 | 4 | 0 |
+| e3 | (−6, 0] | 20 | 17 | 3 | 17 | 0 | 17 | 0 |
+| **all** | | **370** | **153** | **217** | **152** | **1** | **152** | **0** |
+
+**Informative events:**
+
+| Set | Stratum | Hits min / median / max | Relative SE min / median / max | n min / median / max |
+|---|---|---|---|---|
+| official | (−15, −10] | 161 / 161 / 161 | 0.07881 / 0.07881 / 0.07881 | 2e7 / 2e7 / 2e7 |
+| official | (−10, −6] | 118 / 118 / 118 | 0.09206 / 0.09206 / 0.09206 | 3e7 / 3e7 / 3e7 |
+| official | (−6, 0] | 100 / 144 / 28012 | 0.00597 / 0.08333 / 0.10000 | 1e7 / 2e7 / 9e7 |
+| e3 | (−10, −6] | 100 / 108.5 / 118 | 0.09206 / 0.09604 / 0.10000 | 2e7 / 5e7 / 7e7 |
+| e3 | (−6, 0] | 100 / 141 / 6754 | 0.01216 / 0.08421 / 0.10000 | 1e7 / 2e7 / 9e7 |
+
+**The one not-informative event:** official (−6, 0], sample index 157, `test_1492`: 92 hits at n = 1e8, relative SE 0.104257.
+
+**The 30 deep-tail events** (M1 below the underflow point; 22 official floor, 8 E3 floor): **all are labelled "not informative (a priori)", with n = 0.** No event was sampled for lack of a skip, and the step did not raise.
+
+**95% Clopper–Pearson intervals: DESCRIPTIVE, not a criterion.**
+- Informative of eligible: official (−6, 0] 129 / 130 [0.9579, 0.9998]; e3 (−6, 0] 17 / 17 [0.8049, 1]; e3 (−10, −6] 4 / 4 [0.3976, 1]; official (−15, −10] and (−10, −6], each 1 / 1 [0.025, 1].
+- Consistent of informative: official (−6, 0] 129 / 129 [0.9718, 1]; e3 (−6, 0] 17 / 17 [0.8049, 1]; e3 (−10, −6] 4 / 4 [0.3976, 1]; official (−15, −10] and (−10, −6], each 1 / 1 [0.025, 1].
+
+**Independent verification** (outside the repository; does not import the runner or `pc_independent`):
+- **Script:** `E:/EDI-1/scratch/verify_pcv_m2.py`, SHA-256 `83ad7c83c267148eaf27c1a61aa2d30d5e5a7be8785f885df10e5c61b2b2cbe5`. Output `E:/EDI-1/scratch/pcv_m2_verify.json`, SHA-256 `018b2f32d4a67ae267f5545ae0f573eca772a192abe3352155354c70ed38ef2e`.
+- **Read:** `pcv_m2.csv`; the keys and `m1_log10` of `pcv_independent.csv`; the keys and `engine_log10` of `pcv_engine.csv`, by `usecols`, so `reported` was not read. The engine value is needed to recompute `consistent_with_engine`. Every CSV used `round_trip`.
+- **Recomputed on all 370 rows and compared exactly:** the a-priori skip, n and hits for skipped rows, `p_hat`, `rel_se`, the status, the stopping rule, and `consistent_with_engine`.
+- **Result: 0 mismatches.** Eligible 153 and skipped 217, as expected. The same holds on the rerun's table.
+
+**Determinism:**
+- **Rerun:** `m2` ran again at the same HEAD with the same `--prereg-commit`, into `E:/EDI-1/runs/pcv_stage3_rerun/tables`, through a copy of `config/default.yaml` differing only in `paths.tables_dir`. Its four input tables were copied from the stage-1 rerun folder, each byte-identical to the repository copy. Timing: 01:06:00 to 01:11:12 +0530, 312 s, exit 0 (`E:/EDI-1/logs/pcv_m2_rerun.log`).
+- **`pcv_m2.csv` is byte-identical across the two runs.**
+- **`pcv_provenance_m2.json` differs only in `base_config_hash`, `written_utc` and the table path.**
+
+**Hashes:** `reports/hashes/PCV-stage3.sha256.csv`, 2 files, status `first-recorded`, with the stage-2 columns including `identical_across_two_runs`. Written by `E:/EDI-1/scratch/hash_pcv_stage3.py` (SHA-256 `04ed93468e07b98b3cbc18c41b46c0fb5f4727dbff043c6970786d66a554bf05`).
+
+| File | SHA-256 | Identical across two runs |
+|---|---|---|
+| `pcv_m2.csv` | `9fb564664eddfe36bdffa794a3a5fda0567ec371d69c2cec42b3946b8450812b` | True |
+| `pcv_provenance_m2.json` | `6d49f4ced9bee51b5a71767bd92f234390e7779ee111162bade40707e9878e71` | False |
+
+**Parser comparison** (pre-registered in `1011121`):
+- **Script:** `E:/EDI-1/scratch/pcv_parser_compare.py`, SHA-256 `8bb43d0986465db08efad38f80933be83355da841864f2a7e806e28dd7e7ed9d`. Results `E:/EDI-1/scratch/pcv_parser_compare_results.json`, SHA-256 `4d9ed8318265be6cc23c56034bc57a826270cd95a2e0899587ae705967d82a67`. Run 2026-10-31, 00:58:48 to 00:59:07 +0530, before the `m2` step.
+- **Selftest:** on 8,004 synthetic values, 2,317 differed between the parsers, and the script's count and largest ULP equalled an independent count with Python's `float()`. **Mutation:** with both parses set to `round_trip`, the selftest fails (exit 1); the script was restored byte for byte.
+- **Read:** the 21 input columns and the keys, by `usecols`. No risk, label or reported column. Every sample row matched exactly once under the loader's parse.
+
+| Set | Input values | Differ | Largest relative difference | Largest difference in ULP | Zero or non-finite, compared for equality | Of those, differ |
+|---|---|---|---|---|---|---|
+| official | 5,670 | 1,028 | 9.279e-14 | 834 | 33 | 0 |
+| e3 | 2,100 | 386 | 1.039e-13 | 888 | 6 | 0 |
+| **total** | **7,770** | **1,414** | **1.039e-13** | **888** | 39 | 0 |
+
+- **Per column, official / e3 values that differ:**
+  - relative position and velocity (6 columns), `t_span`, `c_span`: 0 / 0;
+  - `t_j2k_sma`: 8 / 5;
+  - `t_sigma_r`, `_t`, `_n`: 11, 36, 8 / 6, 13, 4;
+  - `c_sigma_r`, `_t`, `_n`: 33, 31, 46 / 10, 10, 8;
+  - `t_ct_r`, `t_cn_r`, `t_cn_t`: 103, 182, 218 / 57, 50, 85;
+  - `c_ct_r`, `c_cn_r`, `c_cn_t`: 83, 86, 183 / 37, 29, 72.
+- **Largest ULP per kind of column:** sigmas 2, `t_j2k_sma` 1, correlations 888 (`t_ct_r`, E3). The 888 is larger than the "one ULP" of the repository's comment in `robustness_runner.py`.
+- **`time_to_tca`:** differs in **160 of 270 official rows and 7 of 100 E3 rows, equal to the tolerance-matched counts of Part A.** The explanation in `1011121` holds. Raw text length, min / median / max: official 9 / 19 / 22, e3 16 / 17 / 19.
+- **Under the loader's parse, all 370 rows match exactly.** Every validation step uses that parse, so the rows are the same in all of them.
+- **Not measured:** the effect of these differences on any Pc, M1, M2, M3 or table. No value was recomputed.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-10-31).
+
+
+### 2026-11-01 — Pc validation: conventions step - definitions fixed before the run
+
+**Status:** PRE-REGISTRATION and AUTHORISATION (Sidh), recorded by Claude Code on 2026-11-01 at Sidh's instruction, **before any script below exists and before the `conventions` step runs.** Insertion only.
+- **Scope:** only `kc pc-validate conventions --prereg-commit 718bc7c`, from tag `pcv-code-v3` (`9451035`), detached.
+- **Not authorised:** any change to code, the YAML or tags; any amendment of conventions or thresholds; any merge; anything touching `main`.
+- **Interpretation is deferred to Sidh.**
+
+**Decisions recorded by Sidh in sending this instruction:**
+1. **The `m2` outcome is accepted as the pre-registered result.**
+2. **The loader and the code comment are not changed in this round.**
+3. **The primary "overall within-0.5 agreement" is the pooled unweighted mean over the set's rows, exactly as coded** (runner lines 694–696).
+   - On the E3 set, with 20 rows per stratum, it equals E3's original definition.
+   - **On the official set the sample is 30/30/30/30/150, so the top stratum is 55.6% of the sample (150 of 270) against 6.9% of the population (150 of 2,167).** The primary official figure is not an estimate for the official population.
+4. **Descriptive only, not triggering any flag:**
+   - (a) a population-weighted overall: weights 1673/108/138/98/150 over 2,167 for the official strata, equal weights for E3;
+   - (b) the overall excluding floor-to-floor pairs, as E3 reported separately (56.8% against 65.0%).
+5. **The 10 pp flag rule applies to the PRIMARY figure, per set ("either set"), for C3a, C4a and C4b,** as `FLAG_RULE_CONVENTIONS` has it. C1 keeps its insensitivity rule; C3a_R and C3b have no rule. Nothing about this changes.
+6. **The pre-registered rule "C4a vs C4b differ by more than 10 pp" is computed from `pcv_convention_summary.csv` by a pre-registered scratch script.** No code change and no new tag.
+7. **A reproduction check gates interpretation.**
+8. **Only the `conventions` step is authorised for running.**
+
+**What is known at this point:**
+- **E3's 65.0% within ±0.5 log10 (56.8% excluding floor-to-floor) was known when the convention list was drafted,** as the 2026-10-24 confirmation entry states, and is known now.
+- **No conventions result exists at the time of this commit.** No `pcv_conventions.csv`, `pcv_convention_summary.csv` or `pcv_c1_expectation.csv` has been written, and no script below exists.
+- **One qualification:** C0 is the unchanged engine, and `pcv_engine.csv` (stage 1) holds both the floored engine value and `reported` for the 370 rows. That table was loaded by the stage-2 verification script, which did not use `reported`. **No within-0.5 figure has been computed from it for any row or set,** and none is computed before the run.
+
+**Code and text quoted (Step 1). The code agrees with decisions (3)–(6).**
+
+**(a) The summary, `pc_validation_runner.py` at `pcv-code-v3`:**
+- line 689: `    df["within_tol"] = (df["log10_pc"] - df["anchor_value"]).abs() <= tol`
+- line 690: `    used = df[~df["excluded_k_nonpositive"]]`
+- per stratum, lines 691–693: `    summ = (used.groupby(["set", "convention", "stratum"], sort=False)`, `            .agg(n=("within_tol", "size"), n_errors=("error", lambda e: int((e != "").sum())),`, `                 frac_within=("within_tol", "mean")).reset_index())`
+- overall, lines 694–696: `    overall = (used.groupby(["set", "convention"], sort=False)`, `               .agg(n=("within_tol", "size"), n_errors=("error", lambda e: int((e != "").sum())),`, `                    frac_within=("within_tol", "mean")).reset_index().assign(stratum="ALL"))`
+- change against C0, lines 698–700: `    c0 = summ[summ["convention"] == "C0"].set_index(["set", "stratum"])["frac_within"]`, `    summ["change_vs_c0_pp"] = [100.0 * (f - c0.get((s, st), math.nan))`, `                               for s, st, f in zip(summ["set"], summ["stratum"], summ["frac_within"], strict=False)]`
+- flag, line 707: `    summ["finding_flag_e3_e14"] = finding_flags(summ, threshold_pp=thr)`
+
+**(b) The C4a-vs-C4b rule,** DECISIONS.md at `718bc7c`, lines 4392–4394, verbatim: "**C4a vs C4b** are reported side by side against `max_risk_estimate`. If they differ by more than 10 pp, that is a finding on scaling semantics, flagged against E14's Q-LBL-02 resolution for Sidh's review."
+- **The text names no metric and no set.** It sits in the decision rule whose metric is within-0.5 agreement, reported per set.
+
+**(c) Floor-to-floor and the 56.8%:**
+- `notebooks/00b_pc_spike.ipynb`, cell 9 line 3: `floor = cfg.target.floor_sentinel_value`; `config/default.yaml` line 52: `  floor_sentinel_value: -30.0   # [verify] against the observed minimum in E1`.
+- Cell 11 line 24: `comp["both_at_floor"] = np.isclose(comp["reported"], floor) & np.isclose(comp["recomputed"], floor)`, where line 14 sets `recomputed=r.log10_pc`, the floored value.
+- Cell 15 line 14: `err_block(ok[~ok["both_at_floor"]], "excluding floor-to-floor matches")`; cell 19 lines 3–4: `nf = ok[~ok["both_at_floor"]]`, `prop_nf = float(nf["within_tol"].mean())`.
+- DECISIONS.md at `718bc7c`, line 617: "**56.8%** excluding floor-to-floor matches (CI [0.457, 0.679])".
+
+**(d) The runner reports neither figure.** `pc_validation_runner.py` at the tag contains no floor-to-floor exclusion and no population weighting.
+
+**(e) The regenerated E3 table,** `reports/tables/e3_full_comparison.csv`, SHA-256 `4a2863cd013e0c3e3f3cbd37c4eaeb1a400bf81f48e637b5fcc95845b4aa471a`:
+- 100 rows, 20 per stratum, all with status `ok`;
+- `within_tol` true on 65; `both_at_floor` true on 19; of the other 81, `within_tol` true on 46 (46 / 81 = 56.8%);
+- tolerance 0.5: `config/default.yaml` line 239 `    abs_log10_risk: 0.5      # |recomputed - reported| in log10 units, per CDM`, and validation YAML line 90 `reported_tolerance: 0.5`;
+- grid: `recompute_pc_for_row` defaults, 200 × 360 (cell 11 line 13), the same as validation YAML lines 29–30;
+- `pcv_sample_e3.csv` holds the same rows in the same order, so `sample_index` equals the row position. `event_uid` is not unique in it, so rows are aligned by position, not by `event_uid` alone.
+
+**Definitions fixed here:**
+- **Primary overall:** the `frac_within` of the rows with `stratum` = ALL in `pcv_convention_summary.csv`.
+- **Population-weighted overall (descriptive):** Σ w_s · `frac_within`_s over the five strata of a set, from the per-stratum summary rows.
+  - **official:** floor (== −30) 1673/2167, (−30, −15] 108/2167, (−15, −10] 138/2167, (−10, −6] 98/2167, (−6, 0] 150/2167.
+  - **e3:** 1/5 each.
+- **Excluding floor-to-floor (descriptive):** among the rows used, a row is a floor-to-floor pair if `np.isclose(anchor_value, -30.0) & np.isclose(log10_pc, -30.0)`, with numpy's default tolerances, as cell 11 line 24 does. `log10_pc` is the floored value. The figure is the mean of `within_tol` over the remaining rows. An engine-error row (NaN) is not a pair and stays in.
+  - E3 defined this on `reported`. For C4a and C4b the anchor is `max_risk_estimate`; applying the same test to that anchor is a choice made here.
+- **C4a vs C4b rule:** |`frac_within`(C4a) − `frac_within`(C4b)| × 100 on the primary overall, per set. **It holds if that exceeds 10 in either set.** Equal to 10 does not hold. Per-stratum differences are listed as descriptive and enter no rule.
+
+**The reproduction check (the gate),** script A below, mode `repro`. It runs right after the step, before any other convention is looked at. **All of these must hold:**
+1. the E3 table and `pcv_sample_e3.csv` have the recorded SHA-256 values;
+2. `pcv_conventions.csv` has exactly 100 rows with `set` = e3 and `convention` = C0, with `sample_index` 0 to 99, no `error`, none excluded;
+3. by position, `event_uid` equals the E3 table's, and `anchor_value` equals its `reported` exactly;
+4. **|`log10_pc` − `recomputed`| ≤ 1e-9 log10 on every row.** This tolerance is fixed by reasoning, not from data: the same engine, grid and loader give the same doubles, and the measured parser difference is at most 1.04e-13 relative on values capped at −30, so anything above 1e-9 would be a real difference;
+5. `within_tol` equals the E3 table's on every row;
+6. **the within-0.5 count is 65 of 100;**
+7. excluding floor-to-floor, it is 46 of 81.
+
+The script uses only the C0 rows of the E3 set, and prints only these checks. **If any fails: stop, report the facts, and do not continue.**
+
+**Script A: `E:/EDI-1/scratch/pcv_conv_descriptive.py`,** modes `selftest`, `repro`, `run`. It reads tables only, with `float_precision="round_trip"`.
+- **`run` inputs:** `pcv_conventions.csv`, `pcv_convention_summary.csv`.
+- **Output 1,** `E:/EDI-1/scratch/pcv_conv_descriptive_overall.csv`, one row per set and convention: `set`, `convention`, `n_used`, `n_within`, `overall_primary`, `overall_pop_weighted`, `n_floor_to_floor`, `n_excl_floor_to_floor`, `n_within_excl_floor_to_floor`, `overall_excl_floor_to_floor`.
+- **Output 2,** `E:/EDI-1/scratch/pcv_conv_c4_rule.csv`, one row per set and stratum including ALL: `set`, `stratum`, `frac_c4a`, `frac_c4b`, `abs_diff_pp`, `exceeds_10pp` (ALL rows only; empty otherwise).
+- **It also checks** that its own pooled mean equals `overall_primary`.
+- **Selftest (synthetic):** hand-computed weights, floor-to-floor counts and the C4 rule, including a difference of exactly 10 pp; the repro check must pass on a matching table, and fail on a deviation above 1e-9, a changed count, and a changed `event_uid`.
+- **Mutation:** replacing `&` with `|` in the floor-to-floor test must make the selftest fail. The script is restored byte for byte.
+
+**Script B: `E:/EDI-1/scratch/verify_pcv_conventions.py`,** modes `selftest`, `run`.
+- **It recomputes from the raw inputs.** With the repository at the tag (it asserts HEAD `9451035`), it takes the 370 rows through the tag's own loader (`official_test_target_cdms`, `_read_train`, `_coerce_types`), joins them itself to the sample tables, applies the tag's `apply_convention`, and evaluates the tag's `recompute_pc_for_row` at 200 × 360.
+- **It does not call** `step_conventions`, `_sample_rows`, `engine_eval`, `finding_flags` or `c1_expectation_report`. It computes the within-0.5 flags, per-stratum and overall agreement, changes against C0, excluded counts, error counts, the flag column, the C1 insensitivity column and the C1 expectation report with its own code.
+- **The loader's default parser is used here on purpose,** because the check must reproduce what the step read. Tables are read with `round_trip`.
+- **Compared exactly** (after the writer's own serialization) with `pcv_conventions.csv`, `pcv_convention_summary.csv` and `pcv_c1_expectation.csv`. Any difference is reported.
+- **It adds 95% Clopper–Pearson intervals to every agreement fraction: DESCRIPTIVE, not a criterion.** Output `E:/EDI-1/scratch/pcv_conv_verify.json`.
+- **Selftest (synthetic):** a difference of exactly 0.5 counts as within; an excluded row leaves the denominator; an error row stays in it; hand-computed change against C0 and flags; Clopper–Pearson against the closed form for k = n.
+- **Mutation:** replacing `<=` with `<` in the within-0.5 test must make the selftest fail. The script is restored byte for byte.
+
+**Runtime and stop limit:** the estimate is 370 × 7 × 3.1 ms, about 8 s, plus data loading, about 30 s from stage 1 (`self-convergence` took 35 s with about 9 s of engine time). **The stop limit is 2x that, 76 s.**
+
+**Determinism:** if the step takes under 30 minutes, it is rerun into a separate folder and the tables compared byte for byte. `reports/hashes/PCV-stage4.sha256.csv` follows the stage-3 columns.
+
+**Not measured:** the effect on E3 and E14 remains unmeasured at this commit.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-11-01).
+
+
+### 2026-11-01 — RESULTS: Pc validation, conventions step (definitions fixed in 60445bb)
+
+**Status:** RECORDED by Claude Code on 2026-11-01 at Sidh's instruction. Insertion only. **Facts only. Rule outcomes are stated as facts; nothing is said about what any result means for E3, E14, Gate 3 or Contribution 2.**
+- **Interpretation is Sidh's** (decision 8 of `60445bb`).
+- **Not changed:** code, the YAML, tags, conventions, thresholds, `main`.
+
+**Run:**
+- **Command:** `kc pc-validate conventions --prereg-commit 718bc7c`, from tag `pcv-code-v3` (HEAD `9451035db95c208c218c729bfbc74cb45b58fee9`), detached; tree clean.
+- **Timing:** 2026-11-01 21:02:50 to 21:03:24 +0530; **34 s**, exit 0 (`E:/EDI-1/logs/pcv_conventions.log`). The stop limit was 76 s.
+- **Headroom:** 10.22 GB before the start. The 5-second sampler (`E:/EDI-1/logs/pcv_stage4_commit.log`, 27 samples, covering both runs) recorded a minimum of 8.90 GB.
+- **The guard accepted `718bc7c`.** YAML canonical SHA-256 `7c59124f9934cb89934e81b4cc90a3223e14f7ba9d85c4c9b2ae966260977a72`; base config hash `00d1cb2ddd3bf10c415095aebaf67dcb863eb2a5dc4dc930744dad51566b67f5`.
+- **Written:** `pcv_conventions.csv` (2,590 rows, 12 columns), `pcv_convention_summary.csv` (84 rows, 10 columns), `pcv_c1_expectation.csv` (10 rows, 6 columns), `pcv_provenance_conventions.json`.
+
+**The reproduction gate passed, before any other convention was looked at** (`pcv_conv_descriptive.py repro`, C0 rows of the E3 set only):
+- 100 rows, `sample_index` 0 to 99, no error, none excluded;
+- `event_uid` equal by position; `anchor_value` equal to the E3 table's `reported` exactly;
+- **max |`log10_pc` − `recomputed`| = 0.0** (tolerance 1e-9);
+- `within_tol` equal on every row;
+- **within-0.5 count 65 of 100; excluding floor-to-floor, 46 of 81.**
+
+**Primary overall within-0.5 agreement, as coded** (`pcv_convention_summary.csv`, rows with stratum ALL). No row was excluded (`excluded_k_nonpositive` 0 everywhere) and there were no engine errors in any convention, set or stratum.
+
+| Set | Convention | Rows | Within | Primary overall | Change vs C0 (pp) | 95% CP (descriptive) | `finding_flag_e3_e14` |
+|---|---|---|---|---|---|---|---|
+| official | C0 | 270 | 190 | 0.7037 | 0 | [0.6454, 0.7575] | no |
+| official | C1 | 270 | 66 | 0.2444 | −45.926 | [0.1944, 0.3002] | no (exempt) |
+| official | C3a | 270 | 261 | 0.9667 | +26.296 | [0.9377, 0.9846] | **yes** |
+| official | C3a_R | 270 | 246 | 0.9111 | +20.741 | [0.8706, 0.9422] | no (no rule) |
+| official | C3b | 270 | 123 | 0.4556 | −24.815 | [0.3951, 0.5170] | no (no rule) |
+| official | C4a | 270 | 236 | 0.8741 | +17.037 | [0.8285, 0.9112] | **yes** |
+| official | C4b | 270 | 138 | 0.5111 | −19.259 | [0.4498, 0.5722] | **yes** |
+| e3 | C0 | 100 | 65 | 0.6500 | 0 | [0.5482, 0.7427] | no |
+| e3 | C1 | 100 | 33 | 0.3300 | −32.000 | [0.2392, 0.4312] | no (exempt) |
+| e3 | C3a | 100 | 97 | 0.9700 | +32.000 | [0.9148, 0.9938] | **yes** |
+| e3 | C3a_R | 100 | 79 | 0.7900 | +14.000 | [0.6971, 0.8651] | no (no rule) |
+| e3 | C3b | 100 | 40 | 0.4000 | −25.000 | [0.3033, 0.5028] | no (no rule) |
+| e3 | C4a | 100 | 88 | 0.8800 | +23.000 | [0.7998, 0.9364] | **yes** |
+| e3 | C4b | 100 | 31 | 0.3100 | −34.000 | [0.2213, 0.4103] | **yes** |
+
+- C4a and C4b are measured against `max_risk_estimate`, the others against `reported`. Their change against C0 compares fractions with different anchors (recorded in `1011121`).
+
+**Per-stratum within-0.5 agreement** (`frac_within`; official n = 30, 30, 30, 30, 150; e3 n = 20 each). 95% Clopper–Pearson intervals for each are in `pcv_conv_verify.json` (descriptive).
+
+| Set | Convention | floor (== −30) | (−30, −15] | (−15, −10] | (−10, −6] | (−6, 0] |
+|---|---|---|---|---|---|---|
+| official | C0 | 0.9333 | 0.2333 | 0.5667 | 0.6333 | 0.7933 |
+| official | C1 | 0.9333 | 0.0333 | 0.0333 | 0.3333 | 0.1733 |
+| official | C3a | 1.0000 | 0.9667 | 0.9667 | 0.9333 | 0.9667 |
+| official | C3a_R | 1.0000 | 0.6667 | 0.9000 | 0.8000 | 0.9667 |
+| official | C3b | 1.0000 | 0.1000 | 0.4667 | 0.3333 | 0.4400 |
+| official | C4a | 0.9333 | 0.9333 | 0.8667 | 0.8333 | 0.8600 |
+| official | C4b | 0.0000 | 0.0000 | 0.0333 | 0.5667 | 0.8000 |
+| e3 | C0 | 1.0000 | 0.4000 | 0.4500 | 0.6500 | 0.7500 |
+| e3 | C1 | 0.9500 | 0.2500 | 0.2000 | 0.1500 | 0.1000 |
+| e3 | C3a | 1.0000 | 1.0000 | 0.9000 | 0.9500 | 1.0000 |
+| e3 | C3a_R | 1.0000 | 0.5000 | 0.5500 | 0.9000 | 1.0000 |
+| e3 | C3b | 1.0000 | 0.1500 | 0.2000 | 0.3500 | 0.3000 |
+| e3 | C4a | 0.8500 | 1.0000 | 0.7500 | 0.9500 | 0.8500 |
+| e3 | C4b | 0.0000 | 0.0000 | 0.1000 | 0.7500 | 0.7000 |
+
+**Descriptive figures: no flag attaches to them** (`E:/EDI-1/scratch/pcv_conv_descriptive_overall.csv`, SHA-256 `b20837f571f7628f9283193279ce37abd98314cc970fbfffa2d4b98ed6c985f6`):
+
+| Set | Convention | Population-weighted overall | Floor-to-floor pairs | Excluding floor-to-floor: within / rows | Excluding floor-to-floor |
+|---|---|---|---|---|---|
+| official | C0 | 0.8518 | 28 | 162 / 242 | 0.6694 |
+| official | C1 | 0.7514 | 28 | 38 / 242 | 0.1570 |
+| official | C3a | 0.9909 | 30 | 231 / 240 | 0.9625 |
+| official | C3a_R | 0.9657 | 30 | 216 / 240 | 0.9000 |
+| official | C3b | 0.8523 | 30 | 93 / 240 | 0.3875 |
+| official | C4a | 0.9195 | 0 | 236 / 270 | 0.8741 |
+| official | C4b | 0.0831 | 0 | 138 / 270 | 0.5111 |
+| e3 | C0 | 0.6500 | 19 | 46 / 81 | 0.5679 |
+| e3 | C1 | 0.3300 | 19 | 14 / 81 | 0.1728 |
+| e3 | C3a | 0.9700 | 20 | 77 / 80 | 0.9625 |
+| e3 | C3a_R | 0.7900 | 20 | 59 / 80 | 0.7375 |
+| e3 | C3b | 0.4000 | 20 | 20 / 80 | 0.2500 |
+| e3 | C4a | 0.8800 | 0 | 88 / 100 | 0.8800 |
+| e3 | C4b | 0.3100 | 0 | 31 / 100 | 0.3100 |
+
+**The C1 reports:**
+- **Insensitivity rule, as the code computes it** (`c1_insensitive_to_hbr`): **False in both sets** (change −45.926 pp official, −32.000 pp e3).
+- **Expectation report** (`pcv_c1_expectation.csv`; median log10 Pc(C1) − log10 Pc(C0), unfloored, against +0.602; no pass or fail):
+
+| Set | floor (== −30) | (−30, −15] | (−15, −10] | (−10, −6] | (−6, 0] |
+|---|---|---|---|---|---|
+| official | 4.995083 | 0.641010 | 0.604437 | 0.603036 | 0.602204 |
+| e3 | 0.759696 | 0.612202 | 0.609663 | 0.602370 | 0.602266 |
+
+**The C4a vs C4b rule** (`E:/EDI-1/scratch/pcv_conv_c4_rule.csv`, SHA-256 `6f8405a79d714a8363d59041708c2f9887b165079caed23eae2e5f3e7f6562d8`), on the primary overall:
+- **official:** 0.8741 vs 0.5111, a difference of **36.296 pp**; exceeds 10 pp: **yes**.
+- **e3:** 0.8800 vs 0.3100, a difference of **57.000 pp**; exceeds 10 pp: **yes**.
+- Per-stratum differences (descriptive), pp, floor to (−6, 0]: official 93.33, 93.33, 83.33, 26.67, 6.00; e3 85.00, 100.00, 65.00, 20.00, 15.00.
+
+**Scripts:**
+- `E:/EDI-1/scratch/pcv_conv_descriptive.py`, SHA-256 `982743b2f26e114f1a917c96827e0b78cc1cd98fa1a5f7810e0fb2487d781092`.
+  - Selftest passes. **Mutation:** replacing `&` with `|` in the floor-to-floor test fails it (exit 1); restored byte for byte.
+- `E:/EDI-1/scratch/verify_pcv_conventions.py`, SHA-256 `28bb2e0d758d4428799f0133ade4f2b5ee879d644e89d9cd4506cad23f75c86d`.
+  - Selftest passes. **Mutation:** replacing `<=` with `<` in the within-0.5 test fails it (exit 1); restored byte for byte.
+
+**Independent verification from the raw inputs:**
+- The script took the 370 rows through the tag's loader, `apply_convention` and `recompute_pc_for_row`, without calling `step_conventions`, `_sample_rows`, `engine_eval`, `finding_flags` or `c1_expectation_report`.
+- **Result: 0 mismatches.** All 2,590 rows of `pcv_conventions.csv`, every compared column of `pcv_convention_summary.csv`, and `pcv_c1_expectation.csv` are equal exactly.
+- Output: `E:/EDI-1/scratch/pcv_conv_verify.json`, SHA-256 `e53d247f699b815893361273590303853854d1a10551af528651bcba92d0fbf2`.
+
+**Determinism:**
+- **Rerun:** the step ran again at the same HEAD with the same `--prereg-commit`, into `E:/EDI-1/runs/pcv_stage4_rerun/tables`, through a copy of `config/default.yaml` differing only in `paths.tables_dir`. Its three input tables were copied from the stage-1 rerun folder, each byte-identical to the repository copy. Timing: 21:04:23 to 21:05:00 +0530, 37 s, exit 0 (`E:/EDI-1/logs/pcv_conventions_rerun.log`).
+- **All 3 CSV tables are byte-identical** across the two runs.
+- **`pcv_provenance_conventions.json` differs only in `base_config_hash`, `written_utc` and the table paths.**
+
+**Hashes:** `reports/hashes/PCV-stage4.sha256.csv`, 4 files, status `first-recorded`, with the stage-3 columns including `identical_across_two_runs`. Written by `E:/EDI-1/scratch/hash_pcv_stage4.py` (SHA-256 `f4e87e9632c13d7c8ac6605fb79a7907a9680258e6f52081e922bb2b426d9e5b`).
+
+| File | SHA-256 | Identical across two runs |
+|---|---|---|
+| `pcv_conventions.csv` | `a83d82e4408e05ebc3e0be786f306700421537aab544bbfdf83c46c7068f13f5` | True |
+| `pcv_convention_summary.csv` | `44ee7c5f2ef777ab027b13064fdfe94b0c54a702414f2f4edfa81b7de6e8ff66` | True |
+| `pcv_c1_expectation.csv` | `72b5249a9de295a74e0cf6341730c1dc3d565238249765dca8157f39e95b57f8` | True |
+| `pcv_provenance_conventions.json` | `1a8a472b671a19008de45d534e7d94c73d69bc1c83e506aea481d25217cb76c8` | False |
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-11-01).
+
+
+### 2026-12-05 — Pc validation: review of E3 and E14 after the conventions flags - E14 re-run under C3a to be pre-registered
+
+**Status:** DECISION (Sidh), recorded by Claude Code on 2026-12-05 at Sidh's instruction. Insertion only. **Facts only.**
+- **Nothing was run.** No experiment, no `kc labelnoise`, no Pc engine evaluation on real events.
+- **Not changed:** code, tests, notebooks, config, YAMLs, tags, branches, `main`.
+- **Heads when recorded:** `phase5/e15-decision-cost` `aeea39d`; `pc-validation` `9451035` (tag `pcv-code-v3`); `main` `640fda6`.
+
+**The rules that require this review,** verbatim (line breaks joined):
+- Confirmation entry (`d181408`), "Decision rule (fixed before running)", lines 4377–4382 at `aeea39d`: "**If any convention other than C1 changes overall within-0.5 agreement, in either set, by more than 10 percentage points relative to C0:**" / "report it as a **finding**;" / "**flag E3's partial-hold disposition** (Assumption A4: 65.0% against an 80% bar) for Sidh's review;" / "**flag E14** for Sidh's review, since its labels come from the same engine and the same C0 input assembly (`rescale.py:117–120`)."
+- Same entry, lines 4392–4394: "**C4a vs C4b** are reported side by side against `max_risk_estimate`. If they differ by more than 10 pp, that is a finding on scaling semantics, flagged against E14's Q-LBL-02 resolution for Sidh's review."
+- C3a amendment (`fb4f957`), line 4718: "6. **The existing 10 pp flag rule applies to C3a.** If C3a changes overall within-0.5 agreement, in either set, by more than 10 percentage points relative to C0, it is reported as a finding, and E3's partial-hold disposition and E14 are flagged for Sidh's review."
+
+**The rule outcomes that triggered it,** quoted from "RESULTS: Pc validation, conventions step (definitions fixed in 60445bb)" (`aeea39d`, lines 6162–6177, flagged rows only, and lines 6229–6230):
+
+| Set | Convention | Rows | Within | Primary overall | Change vs C0 (pp) | 95% CP (descriptive) | `finding_flag_e3_e14` |
+|---|---|---|---|---|---|---|---|
+| official | C3a | 270 | 261 | 0.9667 | +26.296 | [0.9377, 0.9846] | **yes** |
+| official | C4a | 270 | 236 | 0.8741 | +17.037 | [0.8285, 0.9112] | **yes** |
+| official | C4b | 270 | 138 | 0.5111 | −19.259 | [0.4498, 0.5722] | **yes** |
+| e3 | C3a | 100 | 97 | 0.9700 | +32.000 | [0.9148, 0.9938] | **yes** |
+| e3 | C4a | 100 | 88 | 0.8800 | +23.000 | [0.7998, 0.9364] | **yes** |
+| e3 | C4b | 100 | 31 | 0.3100 | −34.000 | [0.2213, 0.4103] | **yes** |
+
+- "**official:** 0.8741 vs 0.5111, a difference of **36.296 pp**; exceeds 10 pp: **yes**."
+- "**e3:** 0.8800 vs 0.3100, a difference of **57.000 pp**; exceeds 10 pp: **yes**."
+
+**Decisions recorded by Sidh in sending this instruction:**
+1. **In the review of E3's partial hold and E14 that the flag rules require: pre-register a re-run of E14 under C3a, and keep the C0 results on record.**
+2. **The recorded C0 results for E3 and E14, E3's partial-hold disposition and the Gate 3 decision stand as recorded.** This step replaces none of them and reopens none of them.
+3. **E3 under C3a is already known from the conventions step (97 of 100 on the E3 set).** No revised E3 verdict is made here. Any later one must be labelled post hoc.
+4. **The re-run keeps E14's scaling grid and variance-scale semantics (Q-LBL-02 (a)) unchanged.** The review of Q-LBL-02 raised by the C4a-vs-C4b rule stays open.
+
+**What is already known at this commit:**
+- **C3a recomputed values at s = 1 exist for the sampled rows of the conventions step:** 270 official-test target CDMs and the 100 E3 training CDMs, in `pcv_conventions.csv` (SHA-256 `a83d82e4408e05ebc3e0be786f306700421537aab544bbfdf83c46c7068f13f5`), floored (`log10_pc`) and unfloored (`log10_pc_unfloored`).
+  - The official sample's (−6, 0] stratum has n = 150: all 150 official high-risk events (decision 3 of `60445bb`, line 6052: "the top stratum is 55.6% of the sample (150 of 270) against 6.9% of the population (150 of 2,167)").
+  - **A pre-registration of the E14 re-run is therefore not blind to those labels.**
+- The C3a per-stratum within-0.5 agreement for both sets is on record (results entry, lines 6187 and 6194).
+- **No E14 quantity under C3a has been computed as coverage.** No C3a label has been computed at any s other than 1, and none at s = 1 for the 1,897 official-test target CDMs outside the sample.
+
+**What stands and what stays open:**
+- The C0 results of E3 and E14, the 2026-09-16 A4 / Q-LBL-01 entry (PARTIAL HOLD) and both 2026-09-18 Gate 3 entries are unchanged (decision 2).
+- The Q-LBL-02 review raised by the C4a-vs-C4b rule stays open (decision 4).
+- The draft pre-registration is written outside the repository, to `E:/EDI-1/scratch/e14_c3a_prereg_draft.md`, and is not committed with this entry.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-05).
+
+
+### 2026-12-05 — PRE-REGISTRATION: E14 re-run under C3a (an amendment decided after the conventions results)
+
+**Status:** PRE-REGISTRATION, recorded by Claude Code on 2026-12-05 at Sidh's instruction. Insertion only. **Nothing in it has run.**
+- Decision entry: `6933416` on `phase5/e15-decision-cost` ("Pc validation: review of E3 and E14 after the conventions flags - E14 re-run under C3a to be pre-registered").
+- Line numbers below are DECISIONS.md at `aeea39d` unless stated. Lines up to 6260 are the same at `6933416`; from 6261 on they are +47 at `6933416`.
+- Options Sidh did not choose are kept visible and marked "not chosen".
+
+**Sidh's decisions recorded with this entry (2026-12-05):**
+- **F1:** option (c), no rule. C3a figures are reported beside C0, and the Gate 3 stratum-pattern sentence is marked as a C0 statement.
+- **F2a:** "holds" only if all 14 points (7 scales, 2 arms) cover exactly 145 of 150 events, compared as integer counts. A curve that is flat at another count is reported as "flat, at a different level" and counts as "changed".
+- **F2b:** option (b). "holds" only if the C3a 95th-percentile shift is at most 4.34 log-units in both arms at every s. The comparison with the recorded 1.9 is reported beside it, with no rule.
+- **F3:** (a) and (b) are both evaluated and reported separately. A "monotone" sentence needs (a) for all three narrow pairs. A "degrades" sentence needs (b) for all three.
+- **F4:** option (a) for the direct arm, labelled in advance as partly foreseeable and not a blind test.
+- **F5:** option (a), report only. **F7:** option (a), report only.
+- **K1:** Stages 1 and 2 run on CPython 3.13.11 taken from the nuget.org package "python" 3.13.11, unpacked under `E:/EDI-1`, with a separate venv built from `uv.lock`. The system install is not changed.
+- **K2:** `pcv-code-v3`. **K3:** the run 1 cache is moved aside and run 2 searches again. **K4:** stop after a facts-only entry. **K5:** `--out-dir` as a CLI and papermill parameter.
+- **K7:** include the cross-check, run immediately after the C3a labels exist and before any C3a coverage is computed.
+- **K8:** persist the label-shift table for both conventions.
+- **K9:** option H-b, over all 2,167 official-test target CDMs at s = 1 on C3a-assembled rows, M1 and M3, under item 9's agreement rule. It gets its own pre-registration before any code. Stage 2 is not authorised until its facts are recorded. On any disagreement or engine error: stop, and Sidh decides. It does not validate the rotation, which is shared code, and s other than 1 stays outside it; both are disclosed.
+
+**Order of work:** environment (K1), then Stage 0, then Stage 1, then H-b (its own pre-registration and authorisation), then Stage 2. **Each needs its own authorisation from Sidh.**
+
+#### A. What is already known, who has seen it, and what has not been computed
+
+**Known, and public since `aeea39d` (pushed 2026-11-01 to the public repository).** Seen by Sidh, by Claude Code (the sessions that ran and verified the conventions step), by the review chat (which read the public repository), and by anyone who reads the repository.
+- Primary overall within-0.5 agreement, C3a (results entry, lines 6166 and 6173):
+  - `| official | C3a | 270 | 261 | 0.9667 | +26.296 | [0.9377, 0.9846] | **yes** |`
+  - `| e3 | C3a | 100 | 97 | 0.9700 | +32.000 | [0.9148, 0.9938] | **yes** |`
+- Per-stratum C3a agreement (lines 6187 and 6194; columns floor (== −30), (−30, −15], (−15, −10], (−10, −6], (−6, 0]; official n = 30, 30, 30, 30, 150; e3 n = 20 each):
+  - `| official | C3a | 1.0000 | 0.9667 | 0.9667 | 0.9333 | 0.9667 |`
+  - `| e3 | C3a | 1.0000 | 1.0000 | 0.9000 | 0.9500 | 1.0000 |`
+- Descriptive (no flag attaches): population-weighted overall, official C3a 0.9909; excluding floor-to-floor, official C3a 231 / 240 = 0.9625, e3 C3a 77 / 80 = 0.9625 (lines 6206 and 6213).
+- **The official (−6, 0] sample stratum is the whole high-risk stratum.** Decision 3 of `60445bb` (line 6052): "the top stratum is 55.6% of the sample (150 of 270) against 6.9% of the population (150 of 2,167)". The recorded C0 figures agree: E14 finding 2 gives "**(−6,0] 79.3%**" (line 1466) and the conventions step gives official C0 (−6, 0] 0.7933 (line 6185).
+  - **Consequence, stated as a fact:** E14's anchor-agreement figure for the (−6, 0] band at s = 1 under C3a is already on record. It is the 0.9667 above. Nothing about it is blind.
+- **Labels at s = 1 under C3a exist** in `pcv_conventions.csv` (SHA-256 `a83d82e4408e05ebc3e0be786f306700421537aab544bbfdf83c46c7068f13f5`) for the 370 sampled rows, floored (`log10_pc`) and unfloored (`log10_pc_unfloored`). These include all 150 official high-risk events. So the direct-arm C3a label at s = 1 of every event in E14's primary focus stratum already exists on disk. The C3a rows of that table were not opened in preparing this entry.
+- Known before the conventions step and unchanged: E3 C0 65.0% (56.8% excluding floor-to-floor), and every C0 E14 number in §F.
+
+**Not computed by anyone, as far as the record shows:**
+- any coverage under C3a, for any method, learner, level, arm, population or scale;
+- any C3a label at s ≠ 1;
+- any C3a label at s = 1 for the 1,897 official-test target CDMs outside the sample;
+- which events would fall out of E14's populations under C3a (a non-finite anchor, or a `PcComputationError` at some scale);
+- any M1, M2 or M3 value on C3a-assembled inputs (§H);
+- the validity of C3a's inputs on the 1,897 unsampled official-test target CDMs (§B).
+
+#### B. Stage 0 — input-only: is C3a defined on all 2,167 official-test target CDMs? (no Pc)
+
+**Rows.** Every row of `data.official_test_target_cdms(cfg)`, the frame E14 itself reads (`labelnoise_runner.py` line 321). The script asserts 2,167 rows and 2,167 distinct `event_uid`.
+
+**Read.** The 20 `REQUIRED_FIELDS` and `t_j2k_sma` (21 input columns, as in the 2026-10-31 count, `8cfa940`), plus `event_uid` and `target_log_risk`. `target_log_risk` is read only to assign the published risk band of each row, for the per-band counts, and for check 7 below. Not read: `max_risk_estimate`, `max_risk_scaling`, `pcv_*` tables. **No Pc engine function is called.**
+
+**A row is "C3a-undefined" if any of these holds.** Criteria 1–4 are copied from `8cfa940` (lines 5747–5755):
+1. `non_finite`: any of the 21 input columns is non-finite (parsed with `pandas.to_numeric(errors="coerce")`, as `data._coerce_types` does);
+2. `sma_nonpositive`: `t_j2k_sma` ≤ 0;
+3. `sigma_nonpositive`: any of the six sigma columns ≤ 0;
+4. `ang_mom_zero_or_nonfinite`: |pos × vel| exactly 0 or non-finite, with the source formulation and μ = 398600.4418 km³/s² (validation YAML `constants.mu_earth_km3_s2`);
+5. **new:** `rotated_nonfinite`: after the tag's own `apply_convention(row, "C3a", mu_km3_s2=mu)` (called, not re-implemented), any of `c_sigma_r`, `c_sigma_t`, `c_sigma_n`, `c_ct_r`, `c_cn_r`, `c_cn_t` is non-finite, or the call raises. This is an input transform, not a Pc evaluation.
+
+**Reported, not criteria:**
+- 6. the number of rows where a rotated correlation has |ρ| > 1;
+- 7. the number of rows with `target_log_risk` > 0. This bears only on the statement that the anchored arm's s = 1 label (`clip(y_reported, −30, 0)`) equals the reported label on every defined event. Negative control E6 does not rely on it: E6 compares C0 with C3a, and both apply the same clip.
+
+**Output.** Counts overall and per published band (floor, (−30, −15], (−15, −10], (−10, −6], (−6, 0]): n, n undefined, count per criterion. `event_uid` of any undefined row. Facts only.
+
+**Handling, fixed now (K4, decided):**
+- **0 undefined rows:** Stage 1 may proceed, if authorised.
+- **One or more:** stop after a facts-only results entry. Sidh decides. No row is patched, imputed or silently dropped (CLAUDE.md §10). This follows the 2026-10-31 precedent: "U9 and U10 stay loud failures."
+
+**Script.** `E:/EDI-1/scratch/e14c3a_stage0_validity.py`, adapted from `pcv_input_validity_check.py` (SHA-256 `1d453cb2…`). Selftest with synthetic rows, one per criterion, plus a valid row. **Mutation:** dropping criterion 5 must make the selftest fail; then the script is restored byte for byte.
+
+**Known before Stage 0:** 0 invalid in the 370 sampled rows by criteria 1–4 (line 5792). Over all 24,484 test CDMs, the input-only sensitivity check excluded 6 for a non-finite value. It found 0 non-positive `t_j2k_sma` and 0 zero angular momentum (lines 5168–5169). Whether any of those 6 is a target-defining CDM is not on record.
+
+#### C. Stage 1 — C0 reproduction gate
+
+**Commit (K2, decided):** tag `pcv-code-v3` (`9451035`), detached, tree clean.
+- These files on the E14 path are byte-identical between `9451035` and `phase5/e15-decision-cost`: `rescale.py`, `pc_foster.py`, `labelnoise_runner.py`, `conformal_runner.py`, `split.py`, `weights.py`, `weighted.py`, `cqr.py`, `diagnostics.py`, `runner.py`, `gbm.py`, `data.py`, `features.py`, `reporting.py`, `config.py`, `config/default.yaml`, `04_labelnoise.ipynb`, `uv.lock`, `pyproject.toml`.
+- **`cli.py` differs:** the tag adds the `pc_validate` command, 51 inserted lines after `manuscript`, and nothing else. The `labelnoise` command and `_run_notebook` are the same.
+- The diff from `dc89c9e` (the sidecar's commit) to that tree is read in the Step 3 inventory as not able to change an E14 output. That reading is **from reading the code, not tested**; Stage 1 is the test.
+
+**Interpreter (K1, decided):** CPython 3.13.11 from the nuget.org package "python" 3.13.11, unpacked under `E:/EDI-1`, with a separate venv built from `uv.lock`. The system install is not changed.
+- This is the same version as the 3.13.11 the records name ("Python 3.13.11 (the system interpreter)", line 3770). **It is not shown to be the same build.** A Stage 1 mismatch therefore cannot be attributed away from the interpreter by this choice.
+- The full `sys.version` string of the interpreter used is recorded, beside any surviving full string for the earlier 3.13.11.
+
+**Command:** `kc labelnoise`, with the separate venv's own executables after sourcing `E:/EDI-1/env.sh`. No `--config`: the notebook calls `load_config()` with no argument (cell 1, line 15), so `--config` would not reach it. Config hash `00d1cb2ddd3bf10c415095aebaf67dcb863eb2a5dc4dc930744dad51566b67f5`.
+
+**Two runs:**
+- **Run 1** from an empty search cache. `artifacts/` does not exist today, so the 24-trial GBM search runs.
+  - After run 1, copy the 9 `e14_*` tables, the figures, `04_labelnoise.html` and the regenerated sidecar to `E:/EDI-1/runs/e14_c0_run1/`, with SHA-256.
+  - Restore the tracked sidecar with `git checkout -- reports/04_labelnoise_provenance.json`.
+- **Run 2 (K3, decided):** the run 1 cache file is moved aside, not deleted, to `E:/EDI-1/runs/e14_c0_run1/`, so run 2 searches again. Same copy and restore, to `E:/EDI-1/runs/e14_c0_run2/`.
+  - **Stage 2 consumes the run 2 cache file,** which stays in `artifacts/search_cache/`. Its SHA-256 is recorded in Stage 1.
+- The regenerated sidecars are kept in `E:/EDI-1/regenerated_sidecars/` (precedent: line 3827).
+
+**All of these must hold (checked by a pre-registered scratch script with a selftest and one mutation):**
+1. **Bytes:** SHA-256 of `e14_coverage.csv` = `8282d5d9d5bf63fdb6a2e5bfdca526fd5a4b24d51892981c0c8bf4b5a3d9a10b`, `e14_trend.csv` = `0dc9ba0d20918b2d0ff5af11d838d3053daab41e8f73cdef171eb1c61fff48d3`, `e14_conditional_coverage_anomaly_ci.csv` = `bfd0473611bfb78ad6c54c796bc8b44e6a625732f7c51c6a3968620be97eac67` (`reports/manuscript_manifest.json` lines 286–287, 307–308, 426), in both runs.
+2. **Determinism:** all 9 `e14_*` tables byte-identical across the two runs.
+3. **Search:** in each run, `best_objective_value` equals `23.801101479171347` exactly (line 1448). `best_params` and `best_objective_value` are equal across the two runs.
+   - **Cache file bytes are not compared:** `cached_search` writes `wall_clock_seconds` into the file (`runner.py` line 567), so two searches give different bytes.
+   - No committed record of the GBM `best_params` values exists, so they are recorded first here.
+4. **Numbers:** every committed E14 number reproduced at the precision it was written to, from the regenerated tables:
+   - E14 findings entry lines 1441–1530, the integrity check (ii) included;
+   - Gate 3, lines 341–348 and 6319–6327;
+   - captions F07 and F08 (`reports/manuscript_captions.md` lines 63 and 71) and T13 row 2;
+   - REVIEWER_CHECKLIST lines 94, 229 and 318.
+   The script lists each number with its source line before it reads any table.
+   - **Figures written as approximate, listed now before any table is read.** Each is reported beside its table value and is **not part of the pass or fail** of Stage 1:
+     - line 1494: `E11_weighted_rule`/GBM "≈ **0.47**";
+     - line 1495: `E12_cqr_weighted_rule`/GBM "≈ **0.20–0.27**", `E10_naive_official`/GBM "≈ **0.27–0.28**";
+     - line 1496: persistence "≈ **0.96**";
+     - line 1522: CQR seed sd "~0.027";
+     - line 348: "GBM ≈ 0.47, CQR ≈ 0.20–0.27" and persistence "≈ 0.96";
+     - lines 6326–6327: "GBM ≈0.47, CQR ≈0.20–0.27" and persistence "(≈0.96)".
+   - **Known now:** persistence is written as approximately 0.96 (lines 348, 1496, 6327), while the annotation (line 1513) and the tables give 0.967, which rounds to 0.97.
+5. **Not regenerable by the committed notebook, stated in advance:**
+   - the label-shift figures of finding 3, "median |Δ| ≤ 0.12 log-units; 95th percentile ≤ 1.9". They were never persisted (manifest note on F07) and no notebook cell computes them. Stage 2's code persists them, and its C0 values are compared there at the written precision.
+   - the E9–E11 references "0.926" and "0.896" of the integrity check (ii). These come from E11, not E14.
+6. **After each run:** tree clean once the sidecar is restored; HEAD unchanged; no file outside `reports/tables`, `reports/figures`, `reports/04_labelnoise.html`, `artifacts/` and the sidecar written in the repository.
+
+**On any mismatch:** stop, report the facts, Sidh decides. **The comparisons are exact (bytes) or at written precision (numbers), fixed here. No tolerance is chosen after a difference has been seen.** No Stage 2 code is written before Stage 1 passes, unless Sidh says otherwise.
+
+**Precedent:** the E14 entry recorded the GBM search reproducing its cache bit-for-bit (line 1448), and the E1–E3 regeneration reproduced 3 of 3 committed hashes (line 3787).
+
+#### D. Stage 2 — C3a
+
+**The only change is the chaser covariance assembly.**
+- Each target-defining CDM row is passed through the tag's `apply_convention(row, "C3a", mu_km3_s2=mu)`. That replaces the six `c_*` covariance fields with those of R·C_chaser·Rᵀ, where R = `c3a_source_rotation(row)`, and returns `covariance_scale` 1.0.
+- The transformed row then goes to the unchanged `rescale.regenerate_labels`. This means `recompute_pc_for_row(..., covariance_scale=s)`, so s multiplies C_target + R·C_chaser·Rᵀ. These are the variance-scale semantics of Q-LBL-02 (a), unchanged (decision 4).
+
+**Unchanged:** grid {0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0}; arms direct and anchored (amended definition, lines 1407–1416); methods E10_naive_official, E11_weighted_rule, E12_cqr_weighted_rule; learners persistence and GBM; levels {0.80, 0.90, 0.95}; seeds 42/43/44; populations m7_all and m7_high_risk (original reported label > −6); bootstrap 2,000 event-level resamples, plus Clopper–Pearson; integration grid 200 × 360; floor −30. **Calibration labels and models are untouched (Q-LBL-03).**
+
+**C0 outputs are never overwritten.**
+- Stage 2 writes nothing under `reports/`. The tracked sidecar and the `e14_*` tables are not touched.
+- C3a tables are named `e14c3a_*`. The C0 tables Stage 2 recomputes in the same process (for §E) are named `e14c0_*`.
+- All of them go to an output folder outside the repository, `E:/EDI-1/runs/e14_c3a/`.
+
+**How the separate location is achieved without editing `config/default.yaml`:**
+- The config hash is SHA-256 over the whole raw YAML, paths included (`config.py`, `compute_config_hash`). It keys the search cache (`runner.py` line 537: `{experiment}_{config_hash[:16]}_seed{seed}.json`).
+- A copied YAML that differs only in `paths.*` therefore changes the hash. That misses Stage 1's GBM cache, runs a fresh 24-trial search, and stamps a different hash. The existing notebook would also ignore it.
+- **Decided (K5):** the new command takes `--out-dir` as a CLI and papermill parameter, **not a config key**. The notebook loads `config/default.yaml` unchanged, so the hash stays `00d1cb2d…` and the run 2 cache file `e6_gbm_00d1cb2ddd3bf10c_seed42.json` from Stage 1 is a cache hit.
+- The code refuses an `--out-dir` inside the repository.
+
+**How C0 and C3a are guaranteed to be evaluated against identical intervals:**
+- One process. Learners are fitted once per seed, and `labelnoise_runner._intervals` is called once per (seed, level).
+- The **same `Interval` objects** are passed to the coverage loop for every convention. Labels never enter `_intervals`: it reads `cal["y"]`, the predictions and the weights only (lines 120–160).
+- Recorded as a check (§E2): the SHA-256 of each interval's `lo` and `hi` float64 bytes, per (seed, level, method, learner), written next to each convention's rows.
+
+**Order inside the run; any failure stops it before the next step:**
+1. Fit, then intervals.
+2. C0 labels, then C0 coverage. **Check E9:** the `e14c0_*` coverage, trend and anomaly tables, serialised as `write_table_atomic` writes them, have the three committed SHA-256 values.
+3. C3a labels.
+4. **The K7 cross-check, immediately** (§E). On a mismatch the run stops here, before any C3a coverage is computed.
+5. C3a coverage.
+6. Checks E1–E8.
+7. Only if all hold: write the `e14c3a_*` tables.
+
+On a failure, only a facts file is written, the C3a coverage tables are not written, and Sidh decides.
+
+**Also persisted, for both conventions:**
+- **the label-shift table (K8, decided):** median and 95th percentile of |y_s − y_1| per arm in the high-risk stratum at each s. Its C0 values are checked against "≤ 0.12" and "≤ 1.9" at written precision. It is also the C3a quantity F2b needs.
+- **the per-seed raw coverage rows** (`e14c0_coverage_raw`, `e14c3a_coverage_raw`), which carry `n_covered` (for F2a) and `frac_infinite_width` (for E7). The aggregated coverage table carries neither.
+
+#### E. Negative controls, fixed before the run
+
+Each is an exact-equality test (`numpy.array_equal` on float64, or byte equality of serialised tables), computed in the Stage 2 process:
+
+| # | Must be identical between C0 and C3a | Why, by construction | Test |
+|---|---|---|---|
+| E1 | GBM `best_params`, `best_objective_value`; the SHA-256 of the cache file read | Stage 2 reads the Stage 1 run 2 cache file; a cache hit does not rewrite it | `best_params` and `best_objective_value` equal Stage 1 run 2's; the file's SHA-256 equals the one recorded in Stage 1 |
+| E2 | every interval's `lo`, `hi` per (seed, level, method, learner) | `_intervals` reads no regenerated label | SHA-256 of the arrays, equal across conventions |
+| E3 | `test["y"]`, `cal["y"]`, `weights.rule.w`, `weights.rule.test_weight`, `sup` | no label regeneration touches them | SHA-256 equal |
+| E4 | M7 eligibility, the high-risk mask, and n per (arm, population) | eligibility is computed on the untransformed frame; the high-risk mask uses the original label | equal arrays and counts. This holds only if no C3a-specific `failed` or non-finite anchor appears; if one does, it is a failure here, not a silent population change |
+| E5 | `e14_representativeness`, `e14_failure_check`, `e14_eligibility` | computed from reported labels and eligibility only | byte equality, C3a vs C0 serialisation |
+| E6 | anchored arm at s = 1: every label, and every coverage row (all methods, learners, levels, populations) | y = clip(y_reported + (a − a), −30, 0) with a finite anchor a, i.e. clip(y_reported, −30, 0) under any convention (`rescale.py` lines 140–150) | `array_equal` on labels; equality of every column of the s = 1 anchored rows. In particular the anchored rows of the anomaly table equal 0.467 / 0.200 / 0.967 |
+| E7 | `median_width_mean` in every row of the aggregated coverage table; `frac_infinite_width` in every per-seed raw coverage row | functions of the interval only. The aggregated `e14_coverage` table does not carry `frac_infinite_width`; the raw rows, which Stage 2 persists, do | column equality, in each table |
+| E8 | bootstrap draws | `default_rng(seed)`, index matrix (n_boot, n): depends on seed and n only (`conformal_runner.py` lines 289–291) | implied by E4 and E6; tested directly by digest of the index matrix for one (seed, n) |
+| E9 | `e14c0_coverage`, `e14c0_trend`, `e14c0_conditional_coverage_anomaly_ci` | same code and inputs as Stage 1 | SHA-256 equal to the three committed values |
+
+**Positive cross-check (not a negative control; K7, decided):** for the 270 sampled official rows, the C3a `log10_pc_unfloored` at s = 1 equals `pcv_conventions.csv`'s C3a `log10_pc_unfloored` exactly (same engine, transform, μ, grid and loader). It runs immediately after the C3a labels exist and before any C3a coverage is computed. This check reads the C3a rows of that table, which no step before Stage 2 does.
+
+**Action if any differs:** stop. No C3a coverage table is written, and no C3a coverage number is printed. A facts-only entry records which control failed and by how much. Sidh decides. No control is relaxed after it fails.
+
+#### F. Claim by claim
+
+"Invariant" means invariant by construction, provided §E holds. Sidh's choices are marked **chosen**; the other options are kept and marked **not chosen**.
+
+| # | Recorded statement (verbatim; source) | C0 figure | Invariant? | "holds" / "changed" rule |
+|---|---|---|---|---|
+| F1 | E14 finding 2 (lines 1464–1469): "**89.8% overall — but that is carried by floor-to-floor matches** (99.1% of the 1,673 floored events)"; "(−30,−15] **25.0%**, (−15,−10] **58.0%**, (−10,−6] **63.3%**, **(−6,0] 79.3%**"; "recomputation is most faithful exactly where operations care, worst in the deep-safe tail." Gate 3 (line 341): "Assumption A4's stratum-dependent structure (best agreement in the operationally relevant (−6,0] risk band, worst in the deep-safe tail) replicated closely at 20× the original sample size (E3: n=100; E14: n=2,167), confirming this is a real, stable property of the recomputation approach rather than small-sample noise." Checklist line 94: "Recomputation accuracy itself is stratum-dependent and best where it matters: within ±0.5 log10 for 75% of the (−6, 0] band in E3 (n = 100), replicated at n = 2,167 in E14 (79.3% in that band)." | 89.8 / 25.0 / 58.0 / 63.3 / 79.3% | **No.** The (−6, 0] value under C3a is already known (0.9667, §A); the other bands are known only on 30-row samples (0.9667, 0.9667, 0.9333) | **Chosen: (c) no rule.** C3a figures are reported beside C0, and the Gate 3 stratum-pattern sentence is marked as a C0 statement. Not blind, disclosed. **Not chosen: (a) ordinal:** "holds" iff (−6, 0] is the highest of the four non-floor bands **and** (−30, −15] the lowest; ties count as "changed". **Not chosen: (b) gap:** "holds" iff (−6, 0] minus (−30, −15] ≥ 10 pp |
+| F2a | Finding 3 (lines 1472–1474): "coverage is **0.9667 at every one of the seven grid points, in both label arms** — slope exactly 0.00, range 0.00 pp." Gate 3 (line 346): "**Binding manuscript scoping — the flat primary curve (persistence, 0.9667 at all seven grid points):** this MUST be reported with its diagnosed cause, not as evidence of noise-robustness." | 0.9667 × 7, both arms; n = 150 (145 of 150 covered) | **Anchored arm at s = 1: yes** (E6). Every other point: no | **Chosen:** "holds" only if all 14 points (7 scales, 2 arms) cover exactly 145 of 150 events, compared as integer counts (`n_covered` in the per-seed raw rows, at every seed). A curve flat at another count is reported as "flat, at a different level" and counts as "changed". **Not chosen: (a)** range = 0.00 pp in both arms; this does not test the level, so a curve flat at another count would hold. **Not chosen: (b)** range ≤ 1 / 150 = 0.67 pp in both arms; in floating point 145/150 − 144/150 = 0.00666666666666671 > 1/150, so as written it would fail on a one-event difference. **Not chosen: (c)** every point's 95% CP interval contains 0.9667 |
+| F2b | Finding 3 (lines 1474–1476): "the label shift that 0.8×–2.0× rescaling actually induces in the high-risk stratum is **tiny** (median |Δ| ≤ 0.12 log-units; 95th percentile ≤ 1.9), while persistence's 90% interval is **43.4 log-units wide**." | ≤ 0.12; ≤ 1.9; 43.4 | **Width: yes** (E7). Shift: no | **Chosen: (b)** "holds" only if the C3a 95th-percentile shift is at most 4.34 log-units (an order of magnitude below the width) in both arms at every s. The comparison with the recorded 1.9 is reported beside it, with no rule. **Not chosen: (a)** ≤ 1.9 in both arms. **Not chosen: (c)** report only |
+| F3 | Finding 4 (lines 1484–1491): "`E11_weighted_rule` / GBM: **0.8965 → 0.8597**, slope **−0.031** per unit s (95% CI [−0.034, −0.028]), Spearman ρ = **−1.00** (perfectly monotone)."; "`E12_cqr_weighted_rule` / GBM: **0.8696 → 0.8043**, slope **−0.056** (CI [−0.066, −0.046]), ρ = −1.00."; "`E10_naive_official` / GBM: **0.8369 → 0.7933**, slope −0.037, ρ = −1.00."; "`E11_weighted_rule` / persistence: **0.9197 → 0.9368** — a slight *increase*, ρ = +1.00."; "The anchored arm on the 494 uncensored events is far steeper for the learned models (E11/GBM **0.7335 → 0.5189**)". Gate 3 (line 344): "The narrow-interval methods (E11/GBM, E12/CQR) show a clean, monotone degradation in coverage as covariance miscalibration increases (Spearman ρ = −1.00 across the grid) — a real, physically sensible dose-response finding." | as quoted; direct arm, m7_all, 90%, n = 2,167 | **No.** The direct arm changes at every s; the anchored arm changes at s ≠ 1 (line 4183: the differencing "does not by construction cancel an assembly effect that changes how log10 Pc responds to scaling") | **Chosen: (a) and (b) are both evaluated and reported separately.** **(a)** Spearman ρ = −1.00 for each of the three narrow pairs (E11/GBM, E12/GBM, E10/GBM), direct arm, m7_all, 90% (the condition `manuscript.py` line 910 enforces). **(b)** each pair's 95% slope CI lies entirely below 0. A "monotone" sentence needs (a) for all three narrow pairs; a "degrades" sentence needs (b) for all three. **Not chosen: (c)** (a) and (b) combined into one verdict. The anchored 494-event curve and the persistence increase are reported beside C0, with no rule |
+| F4 | Annotation to finding 5 (lines 1511–1513): "`E11_weighted_rule` / GBM: **0.467 [0.387, 0.544]** (anchored); **0.500 [0.420, 0.580]** (direct)"; "`E12_cqr_weighted_rule` / GBM: **0.200 [0.138, 0.262]** (anchored); **0.269 [0.200, 0.340]** (direct)"; "`E11_weighted_rule` / persistence: **0.967 [0.933, 0.993]** (both arms)". Gate 3 (line 348): "conditional coverage on TRUE high-risk events is markedly poor for the narrow/informative methods (GBM ≈ 0.47, CQR ≈ 0.20–0.27) despite good marginal coverage, while persistence's wide, uninformative intervals achieve conditional coverage ≈ 0.96." Also F08 caption, T13 row 2 (anchored), checklist lines 229 and 318 | as quoted; n = 150, s = 1, 90% | **Anchored arm: yes** (E6). **Direct arm: no** (C3a labels at s = 1 for these 150 events exist, §A; their coverage has not been computed) | **Chosen: (a) for the direct arm, labelled in advance as partly foreseeable and not a blind test:** "holds" iff, under C3a, GBM's and CQR's bootstrap upper bounds are < 0.90 and both lie below persistence's lower bound (the conditions `manuscript.py` lines 978–980 check, applied to the direct arm). Partly foreseeable because C3a is within 0.5 of the reported label at s = 1 for 145 of the 150 high-risk events (§A), and the anchored-arm (reported-label) bootstrap upper bounds for GBM and CQR are 0.544 and 0.262 (lines 1511–1512). That does not bound the direct-arm coverage. **Not chosen: (b)** each C3a direct point estimate inside its C0 direct bootstrap interval. **Not chosen: (c)** report only |
+| F5 | A4 resolution (lines 289–291): "The partial hold is therefore about *input-field fidelity under anonymisation*, not about a broken implementation." Also (lines 294–296): "Agreement is **strongly stratum-dependent**, and critically is **best in the operationally relevant high-risk band** (median |Δ| ≈ 0.06 in the (−6, 0] risk stratum) and **worst in the deep-safe tail**" | E3: 65.0% (56.8%) | **No** | **No holds/changed rule.** Decision 3 forbids a revised E3 verdict here and requires any later one to be labelled post hoc. **Chosen: (a)** report E14's C3a anchor-agreement table beside the quote, with no reading. **Not chosen: (b)** Sidh records a reading later, labelled post hoc |
+| F6 | Finding 1 (lines 1454–1461): "**2,167 / 2,167** official-test events are M7-eligible"; "(KS statistic 0.0, p = 1.0; high-risk prevalence gap 0.000 pp)"; "only **494** events carry an uncensored reported label, the other 1,673 sitting at the −30 sentinel." Gate 3 (line 342), and "**The pre-registered failure criterion is NOT met.**" (lines 1457–1458) | as quoted | **Yes**, unless Stage 0 finds undefined rows (E4, E5) | Exact equality (E5). Any difference is a control failure, not a result |
+| F7 | Integrity check (ii) (lines 1449–1451): "E11 weighted at 90%: **persistence 0.9239 vs 0.926 recorded, GBM 0.8920 vs 0.896 recorded**" | 0.9239, 0.8920 (direct, s = 1) | **No** | **Chosen: (a)** report the C3a direct s = 1 values beside 0.926 / 0.896, with no rule. **Not chosen: (b)** "closer" iff |C3a − recorded| < |C0 − recorded| for both learners |
+| F8 | Finding 6 (lines 1521–1523): "Persistence is seed-invariant (sd = 0.000, expected — it fits nothing). GBM sd across 3 seeds is 0.001–0.003 for split conformal and ~0.027 for CQR" | as quoted | **Persistence sd = 0: yes** (persistence intervals and labels are seed-free). GBM and CQR sd: no | Report only |
+| F9 | F07 caption (`manuscript_captions.md` line 63): "(s = 1 reproduces the reported labels)" | n/a | True of the anchored arm only, under C0 and under C3a alike (E6). Panel (b) uses the direct arm (`manuscript.py` line 878) | No rule. Wording is Sidh's |
+
+#### G. Reporting
+
+- **Side by side, always:** for each row of §F, a table with columns C0 (committed) | C3a | rule outcome. Each C0 value is taken from the committed tables (or the Stage 2 `e14c0_*` tables, byte-identical by E9).
+- **Label:** "AMENDMENT to the E14 pre-registration, decided by Sidh on 2026-12-05 (`6933416`), after the Pc validation conventions results (`aeea39d`). Not blind to C3a labels at s = 1 for the 370 sampled rows, which include all 150 high-risk events."
+- **No confirmatory test.** Q-STAT-04 (line 114): "Every other comparison — across nominal levels, across base learners, across methods (split conformal vs. CQR), across horizons — is reported descriptively with confidence intervals and is NOT subjected to formal hypothesis testing." Trend statistics are descriptive (E14 pre-registration item 9). No p-value is presented as a test of C0 against C3a.
+- **What the manuscript may and may not say. A proposal for Sidh; manuscript wording is not decided here.**
+  - **If any §E control fails:** nothing from C3a is reported as a result; only the failure is recorded.
+  - **Under every outcome:**
+    - C0 numbers are not replaced by C3a numbers, and C3a is not presented as the pre-registered primary;
+    - the `e14_*` manifest hashes stay the C0 tables unless Sidh decides otherwise;
+    - the Gate 3 entries and the A4 disposition stand as recorded (decision 2);
+    - any statement about E3 or A4 under C3a is labelled post hoc (decision 3);
+    - **any statement resting on F1 or F4 says that the outcome was partly known beforehand.**
+  - **A rule "holds":** the manuscript may say the C0 finding "also holds when the chaser covariance is rotated into the target frame (C3a, the documented convention), in an amendment decided after the convention results were known", citing both figures.
+  - **A rule "changed":** the manuscript may not state the C0 sentence alone. Both figures are stated, with the amendment label. Whether the Gate 3 scoping sentences need new wording is Sidh's.
+  - **F1 and F5:** whatever the outcome, no sentence may present C3a agreement as "confirming" A4's explanation. The explanation is recorded as a C0-era statement.
+- **Note:** `manuscript.py` `_require` checks (lines 866–867, 873, 910, 978–980) are written against the C0 tables. Building any artifact from C3a tables is outside this pre-registration.
+
+#### H. Engine validation scope for C3a inputs
+
+**Which inputs the M1 / M2 / M3 comparisons used (quoted):**
+- DECISIONS.md lines 3464–3471: "**Shared independent input assembly**"; "HBR under convention C0"; "It implements the **same conventions** as the engine. The checks therefore validate the integration and the code, **not the conventions**".
+- `pc_independent.py` at `pcv-code-v3`, docstring: "Independent input assembly (convention C0, the same convention as the engine, written separately)".
+- `pc_validation_runner.py` at `pcv-code-v3`:
+  - M1 and M3: `step_gate`, line 566, `for row in _sample_rows(cfg, set_name).to_dict("records"):`, then line 571, `g = pi.geometry_from_row(row)`;
+  - M2: `step_m2`, lines 643–644, `rows_by_key = {(s, int(r["sample_index"])): r for s in _sets(pcv)`, `for r in _sample_rows(cfg, s).to_dict("records")}`, then line 654, `g = pi.geometry_from_row(rows_by_key[(r["set"], int(r["sample_index"]))])`.
+  - The rows are untransformed: **C0 assembly, 370 sampled rows, covariance scale 1 only.** No M-method was run on a C3a-transformed row or at s ≠ 1.
+- Result on record (compare step, lines 5568–5577): every stratum "agree", except the official floor stratum, which was "not informative".
+
+**Decision (K9):**
+- **Not chosen: H-a, disclose only.**
+- **Chosen: H-b**, over all 2,167 official-test target CDMs at s = 1 on C3a-assembled rows, M1 and M3, under item 9's agreement rule (≥ 95% within tau_s, none beyond 0.1, median ≤ 0.005).
+  - It gets its own pre-registration before any code, and its own authorisation.
+  - **Stage 2 is not authorised until its facts are recorded.**
+  - On any disagreement or engine error: stop, and Sidh decides.
+  - **Disclosed:** it does not validate the rotation, which is shared code (`apply_convention`), and s other than 1 stays outside it. The rotation is covered only by the tag's tests, e.g. `test_c3a_source_formulation_is_exact_for_circular_orbits_1_km_apart` (`tests/test_pc_validation_c3_geometry.py` line 152).
+- Engine-time cost, from `E:/EDI-1/scratch/pcv_timing.json` (machine of 2026-10-25: M1 median 2.23 ms, bound 13.0 ms; M3 0.079 s at 1e6 samples, 0.78 s at 1e7; engine 2× grid median 20.5 ms):
+  - the chosen scope, all 2,167 rows at s = 1: M1 about 5–28 s; M3 about 3 min, up to about 31 min if every row escalates; self-convergence about 44 s;
+  - not chosen: the 370 sampled rows only (M1 under 5 s; M3 about 30 s, up to about 5.3 min; self-convergence about 8 s); adding s = 0.8 and s = 2.0 (about three times the above).
+  - Writing, testing and tagging the code is the main cost: one working round, as for `pcv-code-v3`.
+
+#### I. Code plan (no code is written in this step)
+
+**Branch.**
+- New branch `e14-c3a`, from tag `pcv-code-v3` (`9451035`). Only that line has `apply_convention`; `phase5` does not.
+- Then merge `phase5/e15-decision-cost`, once it holds the committed pre-registration, so that the pre-registration commit is an ancestor of HEAD. Precedent: `718bc7c`, "Merge phase5/e15-decision-cost into pc-validation: bring the m2 amendment in reach of the guard".
+- Nothing touches `main`.
+
+**Unchanged, asserted by a test that compares their blob hashes with the tag's:** `rescale.py`, `pc_foster.py`, `labelnoise_runner.py`, `conformal_runner.py`, `notebooks/04_labelnoise.ipynb`, `config/default.yaml`, `config/experiments/pc_validation.yaml`.
+
+**New files (additive):**
+- `src/kelvins_conformal/labelnoise/conventions_e14.py`, with `c3a_target_frame(target, mu)`:
+  - row by row, it calls `pc_validation_runner.apply_convention(row, "C3a", mu_km3_s2=mu)`. The tagged transform is **imported and called, not rewritten**;
+  - it asserts the returned scale is 1.0;
+  - it asserts that only the six `c_*` covariance fields differ from the input.
+- `src/kelvins_conformal/models/labelnoise_convention_runner.py`, with `run_e14_conventions(cfg, *, out_dir, conventions=("C0", "C3a"))`:
+  - it imports `_fit_learners`, `_intervals`, `_mask_for`, `trend_statistics`, `representativeness`, `anchor_agreement_by_stratum` and `failure_criterion_check` from `labelnoise_runner`, and `regenerate_labels` from `rescale`;
+  - intervals are computed once per (seed, level); conventions loop inside; the label-shift table and the per-seed raw coverage rows are persisted; §E runs in-process before any `e14c3a_*` table is written.
+- `notebooks/04b_labelnoise_c3a.ipynb`, with papermill parameters `OUT_DIR` and `PREREG_COMMIT`. It writes only under `OUT_DIR`.
+- `cli.py`: a new command `kc labelnoise-convention --convention C3a --out-dir <dir> --prereg-commit <sha>`. Other conventions are refused.
+- μ from `load_pcv_config()`, i.e. `constants.mu_earth_km3_s2` = 398600.4418. Its canonical SHA-256 `7c59124f…` is stamped into the provenance.
+
+**Guard.** `--prereg-commit` is required. It must resolve to a commit that is an ancestor of HEAD, and DECISIONS.md at that commit must hold this pre-registration's heading as a heading line (not a mention). The validation YAML's canonical SHA-256 must equal `7c59124f9934cb89934e81b4cc90a3223e14f7ba9d85c4c9b2ae966260977a72`. It reuses `_resolve_commit`, `_is_ancestor` and `canonical_sha256` from `pc_validation_runner`.
+
+**Tests, written first and committed failing; then the code:**
+1. `conventions_e14.apply_convention is pc_validation_runner.apply_convention` (reuse, not copy).
+2. On a synthetic row with an offset chaser, the C3a frame differs from C0 in exactly the six `c_*` fields.
+3. On synthetic rows, the C3a label at s = 1 equals `engine_eval(apply_convention(row, "C3a"))`'s unfloored value exactly.
+4. The C0 path of the new runner gives labels byte-identical to `rescale.regenerate_labels` on the same frame.
+5. The anchored arm at s = 1 is identical across conventions (E6) on a synthetic set.
+6. The same `Interval` objects feed both conventions; digests are equal (E2).
+7. A failing negative control writes no `e14c3a_*` coverage table.
+8. A C3a-undefined row is a loud failure (K4).
+9. The guard refuses: no commit, a non-ancestor, a missing heading, a mention instead of a heading, a changed YAML.
+10. `--out-dir` inside the repository is refused.
+11. The unchanged-files assertion.
+12. The K7 cross-check runs after the C3a labels exist and before any C3a coverage is computed; a mismatch stops the run there.
+
+**One mutation.** In `c3a_target_frame`, replace `"C3a"` with `"C0"` (no rotation). Tests 2 and 3 must fail. Then the file is restored byte for byte.
+
+**Tag.** Annotated `e14c3a-code-v1` at the commit where the full suite passes (`uv run --no-sync pytest`). Stage 2 runs detached at that tag, with `--prereg-commit <sha of the committed pre-registration>`.
+
+#### J. Runtime, headroom, sampler, stop limits
+
+**Sources, all on record:**
+- Engine: median 3.08 ms, max 5.88 ms per evaluation at 200 × 360 (`pcv_timing.json`, 2026-10-25, Python 3.13.11).
+  - E14 labels: 2,167 × 7 = 15,169 evaluations, about 47 s (median) to 89 s (max) per convention.
+- Fitting: no E14 timing is on record. The nearest analogues:
+  - E12's re-run with a cache hit took "~21 min" (line 3010); it fits GBM point and quantile heads for 3 seeds, as E14 does;
+  - E17's "Seed 42's learners fitted in 5 min 10 s" (line 2616).
+- GBM 24-trial search: **no duration is on record for GBM.** On record: "~3.5 h" for the MC-dropout search (lines 2440, 3131), and "about 45 min" estimated for three searches (line 1799). 3.5 h is used here as an upper planning figure.
+- Startup and loading: CLI and kernel startup, 35 s (the table at line 3780).
+- Bootstrap: 1,260 `coverage_with_ci` calls per convention (3 seeds × 3 levels × 5 method-learner pairs × 2 arms × 2 populations × 7 scales; the 5 pairs are E10 and E11 on each learner, plus E12 on GBM). No timing is on record; Stage 1 measures it.
+- EXPERIMENT_PLAN's "3–6 hours" (line 353) is a planning estimate, not a measurement.
+
+**Estimates:**
+
+| Stage | Estimate | Stop limit (2× the estimate, as in line 6131) |
+|---|---|---|
+| Stage 0 | under 1 min | 2 min |
+| Stage 1, each run (both search, K3) | about 30 min plus the search (≤ 3.5 h): ≤ 4 h | 8 h |
+| Stage 2 (cache hit, two label passes) | about 32 min | 1 h 05 min, **replaced by twice the measured Stage 1 time (the longer of the two runs) where that is larger**, recorded in an entry before Stage 2 starts |
+| H-b | its own estimate | its own stop limit, in its own pre-registration |
+
+**Headroom.**
+- No stage starts unless Windows commit headroom is **≥ 6 GB**. At 2026-12-05 20:12: 20.84 GB, limit 38.18 GB, E: free 126.22 GB.
+- **The 5-second sampler** (`E:/EDI-1/scratch/commit_sampler.ps1`) runs for the whole of each stage. It logs to `E:/EDI-1/logs/e14c3a_stage{0,1,2}_commit.log`.
+- **If any sample falls below 6 GB, the run is stopped.** The facts are recorded and Sidh decides.
+
+**Other stops:**
+- A run past its stop limit is stopped, not extended.
+- Any `.write_lock` conflict stops the run.
+- Stage 2 does not start unless Stage 1 passed, H-b's facts are recorded, the guard accepts the commit, and §E's inputs exist (the Stage 1 run 2 cache file, with the SHA-256 recorded in Stage 1).
+
+#### K. Questions put to Sidh, and the decisions recorded
+
+| # | Question | Decided (Sidh, 2026-12-05) | Not chosen |
+|---|---|---|---|
+| K1 | **Interpreter.** The venv's base interpreter is now Python 3.13.17 (system install updated about 2026-11-12). The E14 sidecar, the E1–E3 regeneration and every Pc validation stage recorded 3.13.11 | CPython 3.13.11 from the nuget.org package "python" 3.13.11, unpacked under `E:/EDI-1`, with a separate venv built from `uv.lock`; the system install is not changed. Same version as the recorded 3.13.11, **not shown to be the same build**; full `sys.version` strings are recorded (§C) | Run on 3.13.17 and record it |
+| K2 | **Stage 1 commit** | `pcv-code-v3` (`9451035`) | `f931aac`, the original E14 code and config hash `30b803eb…`; or both |
+| K3 | **Stage 1 run 2** | The run 1 cache is moved aside (not deleted); run 2 searches again | Keep the cache, so run 2 does not search |
+| K4 | **Stage 0 undefined rows** | Stop after a facts-only entry | Exclude such rows uniformly from both conventions in Stage 2 only |
+| K5 | **Output location (§D)** | `--out-dir` as a CLI and papermill parameter, config unchanged, cache hit | A copied YAML differing only in `paths.*` |
+| K6 | **The F-rule thresholds** | As recorded in §F | The options marked "not chosen" in §F |
+| K7 | **Positive cross-check against `pcv_conventions.csv`'s C3a rows (§E)** | Included, run immediately after the C3a labels exist and before any C3a coverage is computed | Omit it |
+| K8 | **The label-shift table** for both conventions | Persisted for both conventions | C0-only |
+| K9 | **Engine validation (§H)** | H-b over all 2,167 rows at s = 1, M1 and M3, own pre-registration first; Stage 2 not authorised until its facts are recorded | H-a, disclose only |
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-05).
+
+
+### 2026-12-05 — AMENDMENT to the E14 re-run pre-registration (Stage 1 check 4); environment build and Stage 0 authorised
+
+**Status:** decisions by Sidh, recorded by Claude Code on 2026-12-05 (system clock 22:38 IST) before any download, environment build or run. Insertion only. They refer to the pre-registration in `ae2cb9a` (DECISIONS.md lines 6308–6634 at that commit).
+
+**(1) AMENDMENT to Stage 1 check 4 (§C).** "T13 row 2" is removed from the list of committed number sources.
+- Reason: the T13 table is not committed. `reports/manuscript_tables/` is ignored by git (`.gitignore` line 13).
+- T13 is built from `e14_conditional_coverage_anomaly_ci`. `reports/manuscript_manifest.json` pins that table's SHA-256 for T13 (`T13_five_manifestations`, lines 408 and 426): `bfd0473611bfb78ad6c54c796bc8b44e6a625732f7c51c6a3968620be97eac67`. Stage 1 check 1 already requires that table byte for byte.
+- Nothing else in check 4 changes.
+- **No Stage 1 result exists at the time of this amendment.** Stage 1 has not run.
+
+**(2) Two details added in `ae2cb9a` are accepted:**
+- F2a counts are `n_covered` in the per-seed raw rows, at every seed.
+- The Stage 2 stop limit uses the longer of the two Stage 1 runs.
+
+**(3) One download is authorised:** `python.3.13.11.nupkg` from `https://api.nuget.org/v3-flatcontainer/python/3.13.11/python.3.13.11.nupkg`, 14,244,897 bytes. Gate: size and the published SHA-512 (base64) `8SIimxFpKP3QBWntIg3MZ2Y3Zf+ePq0+fcaZaV7OmBTeAZHFuZg9f2vxjyg7nKz16N0ChBtDwrqfdNyJCOQB7w==`; otherwise stop. Before `tools/python.exe` is run, its Authenticode signature must be Valid with signer Python Software Foundation; otherwise stop.
+
+**(4) `uv sync --locked --offline` is allowed once,** to build `E:/EDI-1/venv-py31311`, as an exception to the command rule (extras `models`, `notebooks`, `dev`; `UV_PYTHON_DOWNLOADS=never`). No online sync and no other download. If the sync fails for a missing wheel or build backend: stop and list what is missing; fetch nothing.
+
+**(5) Stage 0 (§B) is authorised** on the new venv, if every environment gate passes: package versions equal `uv.lock`; the existing `.venv` and `uv.lock` unchanged; a papermill kernel running inside the new venv; the full test suite at `pcv-code-v3` matching its recorded pass and skip counts with no failures and no tracked file changed. Stage 0 runs once, under the 2-minute stop limit and the headroom sampler. Whatever the count of undefined rows, the work stops after a facts-only results entry.
+
+**(6) The bare vertical bars in the F2b and F7 table cells stay.** DECISIONS.md is append-only.
+
+**Not authorised:** Stage 1, H-b, Stage 2; `kc labelnoise`; any Pc engine or M-method evaluation on real events; changes to repository code, tests, notebooks, config or YAMLs; new branches, merges or tags; changes to the system Python or the existing `.venv`; anything touching `main`.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-05).
+
+
+### 2026-12-05 — RESULTS: E14 re-run under C3a: Python 3.13.11 environment built; Stage 0 input-only validity (facts only)
+
+**Status:** facts only, recorded by Claude Code on 2026-12-05 (system clock 22:57 IST). Insertion only. Pre-registered in `ae2cb9a` (§B Stage 0, §C interpreter); authorised in `c0f6549` (decisions (3)–(5)). Whatever the count, work stops after this entry. **Stage 1, H-b and Stage 2 have not run.**
+
+#### Environment (K1)
+
+**Download (decision 3), 22:39:19–22:39:22 IST.**
+- `python.3.13.11.nupkg` from `https://api.nuget.org/v3-flatcontainer/python/3.13.11/python.3.13.11.nupkg` into the new, empty folder `E:/EDI-1/downloads_py31311`.
+- **Gate: pass.** Size 14,244,897 bytes; SHA-512 (base64) `8SIimxFpKP3QBWntIg3MZ2Y3Zf+ePq0+fcaZaV7OmBTeAZHFuZg9f2vxjyg7nKz16N0ChBtDwrqfdNyJCOQB7w==`, equal to the published value. SHA-256 `56060654f7a552992cf27f64ac427001446f2c3f15b6acb41b1b8f38a75b5403`.
+- No other file was downloaded.
+
+**Unpack.**
+- To `E:/EDI-1/py31311-nuget` with `zipfile.extractall`, run by the existing `.venv` Python with `-I`, after re-checking size and SHA-512 and refusing absolute or `..` paths.
+- The archive holds 1,330 entries: the 1,327 counted earlier plus the three packaging parts `_rels/.rels`, `[Content_Types].xml` and one `.psmdcp` file.
+
+**Signature, checked before `tools/python.exe` was run. Gate: pass.**
+- `Get-AuthenticodeSignature`: Status `Valid` ("Signature verified."). Signer `CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US`.
+- Issuer `CN=Microsoft ID Verified CS EOC CA 01`; thumbprint `8D923DF5C519614F7CEBF78DFF9EB00533D33161`.
+- The certificate's NotAfter is 2025-12-08 16:19:09. The signature carries a Microsoft Public RSA Time Stamping Authority timestamp, which is why it is still Valid.
+- `python313.dll`, `python3.dll` and `pythonw.exe`: also Valid, same signer.
+- SHA-256: `python.exe` `29d6486dc5fa86c9d19db9d390fdbb62c4830e2b305761723c0b42e6f3596954`; `python313.dll` `e7119fc5892eab890d44f6df05f44d50cf8c390c35d152e589e0c35781ca8d05`.
+
+**Full `sys.version` of the interpreter used:** `3.13.11 (tags/v3.13.11:6278944, Dec  5 2025, 16:26:58) [MSC v.1944 64 bit (AMD64)]`.
+- No full `sys.version` string survives for the 3.13.11 the earlier records name (line 3770). Only the bare version "3.13.11" is on record. **The two are the same version; that they are the same build is not shown.**
+
+**Venv (decision 4), 22:45:23–22:45:51 IST.**
+- Command, run once from `E:/EDI-1/repo` on `phase5`: `UV_PROJECT_ENVIRONMENT=E:/EDI-1/venv-py31311 UV_PYTHON_DOWNLOADS=never uv sync --locked --offline --python E:/EDI-1/py31311-nuget/tools/python.exe --extra models --extra notebooks --extra dev`, with uv 0.12.1.
+- **Gate: pass.** Exit 0: "Resolved 168 packages", "Installed 136 packages". Nothing was fetched.
+- Build backend: `hatchling` 1.32.4 and `editables` 0.6, both from the local uv cache. The project's `WHEEL` file reads "Generator: hatchling 1.32.4", as in the existing `.venv`.
+- Log: `E:/EDI-1/logs/uv_sync_venv_py31311.log`.
+
+**Confirmations. Gate: pass.**
+- The venv's `sys.version` is as above. `sys.base_prefix` is `E:/EDI-1/py31311-nuget/tools` and `sys._base_executable` is `E:/EDI-1/py31311-nuget/tools/python.exe`. `pyvenv.cfg` has `version_info = 3.13.11`.
+- **Packages against `uv.lock`:** a scratch script walked the lock graph from `kelvins-conformal` with the extras `models`, `notebooks` and `dev`, evaluating every marker for this interpreter, and compared names and versions with `importlib.metadata`. 136 expected, 136 installed, **0 differences.** Run without `dev`, the same script reports 4 differences, which shows it detects them.
+- **Existing `.venv` and `uv.lock` unchanged:**
+  - `.venv` tree fingerprint, SHA-256 over sorted (path, size, mtime_ns) of 36,843 files: `d62c2738e7a18ecafe44d30357f65b8806a7fae071b79a77ba16d86f5aac0743` before and after;
+  - `uv.lock` `8cfba7914fe08a365b2efd87f65d6a864aa072bb1fb06c3b01e241038ebb0487`, `pyproject.toml` and `.venv/pyvenv.cfg` unchanged;
+  - the tracked tree was clean after the sync.
+- **Papermill:** a one-cell scratch notebook, run by the new venv's `papermill` with kernel `python3` and writing in `E:/EDI-1/scratch/papermill_check`, printed `sys.executable` = `E:/EDI-1/venv-py31311/Scripts/python.exe` and the `sys.version` above. The only kernel spec visible is the venv's own, `E:/EDI-1/venv-py31311/share/jupyter/kernels/python3`.
+
+**Test suite, 22:48:13–22:55:15 IST.**
+- Run detached at `pcv-code-v3` (`9451035`) on a clean tree, with `E:/EDI-1/venv-py31311/Scripts/pytest.exe`. Commit headroom before the run: 19.29 GB.
+- **Record:** the annotated tag `pcv-code-v3`, line 9 of its message (`git cat-file -p pcv-code-v3`): "full suite 499 passed, 1 skipped". DECISIONS.md records no count for this commit.
+- **Result:** "499 passed, 1 skipped in 414.46s (0:06:54)", exit 0. The skip is `tests/test_manuscript.py:65`, "experiment tables not present (full-data artifacts are not in CI)".
+- **Gate: pass.** The counts equal the record, there are no failures, and no tracked file changed (`git status --porcelain` empty; HEAD unchanged).
+- New files: four, all ignored by git, under `.pytest_cache/` (`.gitignore`, `CACHEDIR.TAG`, `README.md`, `v/cache/nodeids`). No other file in the repository, outside `.git` and `.venv`, was added or changed (path, size and mtime listing before and after).
+- Log: `E:/EDI-1/logs/pytest_venv_py31311_pcv-code-v3.log`.
+
+#### Stage 0 (§B), exactly as pre-registered
+
+**Input data. Gate: pass.** All 6 files in `reports/hashes/data_raw.sha256.csv` match on bytes, MD5 and SHA-256. Among them is `test_data_private.csv`, 3,042,300 bytes, `f623dd155544edad62ad606b821104488403a88f259fd6779eece454202641c9`. The record is identical at `9451035` and `ae2cb9a`.
+
+**Script.** `E:/EDI-1/scratch/e14c3a_stage0_validity.py`, SHA-256 `71fe47160ec00cd59566dd60db6a5a4df29e50f054af32b16c8c8cde05cf3bdd`.
+- The rows are read through the tag's `data.official_test_target_cdms(cfg)`, which reads the file whole. The script then keeps only `event_uid`, `target_log_risk` and the 21 input columns, and uses nothing else.
+- Criteria 1–4 are copied from `pcv_input_validity_check.py`. Criterion 5 calls the tag's `apply_convention(row, "C3a", mu_km3_s2=mu)` on the 21 inputs of each row; a raise counts.
+- mu = 398600.4418, read from the validation YAML. Its canonical SHA-256, `7c59124f9934cb89934e81b4cc90a3223e14f7ba9d85c4c9b2ae966260977a72`, was checked by the script. The YAML is not edited.
+- Bands use the tag's `assign_strata` with `pc_spike.risk_strata_edges` [−30, −15, −10, −6, 0]. A row above 0 or non-finite would have been labelled separately; there were none.
+- No Pc engine function is called. `pcv_conventions.csv` is not opened.
+
+**Selftest: pass**, with 11 synthetic rows: a valid row, rows for criteria 1–5 (one of them meets criterion 5 only), a check-6 row, and the band assignment.
+- **Mutation:** criterion 5 dropped (`mutate_e14c3a_stage0.py`, `342fdab93d367721cf2af58c037cb1467a12c1d932133e8b033127d1259749d4`). The selftest fails with exit 1; 6 cases fail, among them the criterion-5-only row.
+- SHA-256 before `71fe4716…`, under mutation `11cbb9ddd6c7c9ae3215fb8d54c9fea8df78db32f1e9de780a91eb525c05004f`, after `71fe4716…`: restored byte for byte.
+
+**Run.** Detached at `pcv-code-v3`, on `E:/EDI-1/venv-py31311`, under the 2-minute stop limit, with the 5-second sampler logging to `E:/EDI-1/logs/e14c3a_stage0_commit.log`.
+- Commit headroom before the run: 19.24 GB. Lowest sample during the run: 18.31 GB.
+- Run 1: 22:55:45.39–22:55:52.62 IST (7.2 s), exit 0, run once. Output `E:/EDI-1/runs/e14c3a_stage0/run1/e14c3a_stage0_results.json`, 3,173 bytes, SHA-256 `1ec82e7d3ae2b35c640370c4d883aefd51baa84a82e48f96b5c42b4b3d0caf81`.
+- A second run, into the separate folder `run2`, ran only to compare outputs: 22:56:14.07–22:56:20.11 IST, exit 0, lowest sample 18.50 GB (`E:/EDI-1/logs/e14c3a_stage0_run2_commit.log`). Its output is **byte-identical** to run 1's.
+- The script asserted 2,167 rows and 2,167 distinct `event_uid`.
+
+**Counts** (from the results file; criteria counts are per row and may overlap):
+
+| band | n | undefined | 1 non_finite | 2 sma | 3 sigma | 4 ang_mom | 5 rotated | check 6 | check 7 |
+|---|---|---|---|---|---|---|---|---|---|
+| floor (== −30) | 1,673 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| (−30, −15] | 108 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| (−15, −10] | 138 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| (−10, −6] | 98 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| (−6, 0] | 150 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **overall** | **2,167** | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+- **C3a-undefined rows: 0.** No `event_uid` to list. `apply_convention` raised for no row and emitted no numpy warning.
+- **Check 6** (a rotated chaser correlation with abs value > 1): 0 rows.
+- **Check 7** (`target_log_risk` > 0): 0 rows.
+- The per-band sizes equal the population sizes recorded in the validation YAML (floor 1,673; 108; 138; 98; 150).
+- Under §B's handling rule, 0 undefined rows means Stage 1 may proceed **if authorised**. It is not authorised by this entry.
+
+**Hash record:** `reports/hashes/E14C3A-stage0.sha256.csv`, one row, with the columns of `PCV-stage4.sha256.csv`. Status `first-recorded`; `identical_across_two_runs` True.
+
+**Other scratch scripts:** `compare_venv_to_lock.py` `e1804f50646c5fa3b0edc50d85600231497fab07f44e36c96bb4b0c5a2bd6608`; `venv_fingerprint.py` `acccb41f73a05aaac8b7adc9bac37f487408f313b4dcfb1aff4e3720c9251fb5`; `list_tree.py` `59ca314bfa46543ea51fc29d3ef3419d401a45a65c805437ab956b915041fa36`; `verify_data_raw_hashes.py` `1c2358c155a4707cb872620cc3cc2a88d3f458542799bd294bfebbc558b96b55`.
+
+**Not done:** Stage 1, H-b, Stage 2; `kc labelnoise`; any Pc engine or M-method evaluation; any change to repository code, tests, notebooks, config or YAMLs; any branch, merge or tag; any change to the system Python or the existing `.venv`; anything on `main`.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-05).
+
+
+### 2026-12-05 — AMENDMENT to the E14 re-run pre-registration: Stage 1 check 4, numbers that no output of the run holds or whose row the record does not fix
+
+**Status:** decided by Sidh as drafted, recorded by Claude Code on 2026-12-05 (draft 23:17 IST; recorded 23:18 IST, system clock). Insertion only. **No Stage 1 output exists:** neither run has started, and no `e14_*` table has been opened.
+- It amends check 4 of §C of `ae2cb9a`, as already amended in `c0f6549` ("T13 row 2" removed). Nothing else in §C changes.
+- Line numbers: DECISIONS.md at `aeea39d` (the pre-registration's basis); `reports/manuscript_captions.md` and `REVIEWER_CHECKLIST.md` at `d6a22bd` (identical at `9451035`).
+
+**Why.** Before writing the checker, every number in check 4's sources was mapped to the output of this run that holds it, by reading code only. Most map to one table row and column, or to rendered output. Nine items do not: five have no output of this run, and four could be held by more than one row, with nothing in the record or the code to say which. The full inventory is `E:/EDI-1/scratch/e14_stage1_check4_inventory.md`.
+
+#### Items with no output of this run
+
+| # | Source | As written | What it is |
+|---|---|---|---|
+| 1 | line 343 | "log10 Pc > 1" | the impossible median label of the anchored arm before the 2026-09-16 amendment; the current code does not produce it |
+| 2 | lines 1463, 1467, 341, 6320; checklist line 94 | "100", "75%" | E3 figures; `kc labelnoise` writes no E3 output |
+| 3 | lines 1467, 341, 6320 | "20×" | 2,167 / 100, rounded; its denominator is the E3 figure |
+| 4 | line 1477 | "one to two orders of magnitude" | a ratio of the interval width to the check-5 label shift, which is not regenerated |
+| 5 | lines 1451–1452 | "(iii) ... max abs Δ ≤ 1e-9" | a limit the code enforces: `labelnoise_runner.py` lines 325–330 raise a `ValueError` above it; no output records the maximum |
+
+**Decided (Sidh):**
+- **Items 1–4:** listed in the Stage 1 results as not held by any output of this run; reported, not part of pass or fail.
+- **Item 5:** part of pass or fail, as "each run completes without the `ValueError` of `labelnoise_runner.py` line 327". The run log is the evidence. A run that exits 0 meets it.
+- **Not chosen (alternative):** item 5 reported only, like items 1–4.
+
+#### Items whose output row the record does not fix
+
+**Decided rule (Sidh), one for all four:** where a source states a number without fixing its output row, and code does not fix it either, the number is reported beside the value of **every** candidate row at the written precision, and is **not part of pass or fail**. Where the same quantity appears elsewhere in the sources with its row fixed, that occurrence carries the pass or fail. No candidate row is chosen by comparing its value with the written number.
+
+| # | Source | As written | Candidate rows (all reported) | Row-fixed occurrence carrying pass or fail |
+|---|---|---|---|---|
+| 6 | lines 1476, 346; checklist line 94 | "43.4" (persistence's 90% interval width) | `e14_coverage` `median_width_mean`, E11_weighted_rule/persistence/0.9/s = 1.0: direct/m7_all; anchored/m7_all; direct/m7_high_risk; anchored/m7_high_risk | caption F07 (line 63): direct/m7_all/s = 1.0, fixed by `manuscript.py` lines 869–870 |
+| 7 | line 1522 | "GBM sd across 3 seeds is 0.001–0.003 for split conformal" | min and max of `coverage_sd` over the GBM rows of E10_naive_official and E11_weighted_rule: all rows; and per method, arm, population and level | **none.** This figure is reported only, with no pass or fail anywhere |
+| 8 | lines 344, 6323; checklist line 94 | "Spearman ρ = −1.00" (line 344: E11/GBM and E12/CQR; line 6323: "narrow-interval methods"; checklist: "all three") | `e14_trend` `spearman_rho` at nominal 0.9 for E11/GBM, E12/GBM and E10/GBM, in each arm and population | lines 1484–1487 (direct arm, whole set, nominal 90%, stated at line 1483) and caption F07 (`manuscript.py` lines 878–879) |
+| 9 | checklist lines 229, 318 | "0.467 [0.387, 0.544]", "0.200 [0.138, 0.262]", "0.967 [0.933, 0.993]"; "0.20–0.47", "0.97" | `e14_conditional_coverage_anomaly_ci`, both arms, for E11/GBM, E12/GBM and E11/persistence | lines 1511–1513 (arm stated per value) and caption F08 (`manuscript.py` lines 973–977) |
+
+**Not chosen (alternatives), per item:**
+- **Item 6:** (a) pass only if all four candidate widths round to 43.4; (b) map lines 1476 and 346 and checklist line 94 to direct/m7_all, as the caption code does.
+- **Item 7:** (a) pass only if the min and max over all E10 and E11 GBM rows, at 3 dp, are exactly 0.001 and 0.003; (b) a subset Sidh names.
+- **Item 8:** (a) map to direct/m7_all/0.9, as at lines 1483–1487 and in the caption code; (b) pass only if ρ = −1.00 in every arm and population for the pairs named.
+- **Item 9:** (a) map to the anchored arm; (b) pass only if both arms match.
+
+#### What does not change
+- The approximate figures of check 4 stay reported only, as listed in `ae2cb9a`.
+- Check 5's items stay excluded.
+- Every other number of check 4 keeps its mapping and written precision, as in the inventory.
+- Checks 1, 2, 3 and 6, the two runs, the stop limits, the headroom rule and the handling of a mismatch are unchanged.
+- No expected value, source line or comparison rule changes after any output of a run exists.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-05).
+
+
+### 2026-12-05 — Stage 1 of the E14 re-run under C3a: checker, wrapper and number list fixed before run 1
+
+**Status:** recorded by Claude Code on 2026-12-05 (system clock 23:37 IST), before either Stage 1 run. Insertion only. Pre-registration `ae2cb9a` §C, as amended in `c0f6549` and `9c9a3c3`. **No Stage 1 output exists.** No `e14_*` table or figure is on disk; `artifacts/` does not exist.
+
+**Sidh's decisions with the Stage 1 prompt (2026-12-05):**
+1. The environment and Stage 0 results (`d6a22bd`) are accepted.
+2. Stage 1 is authorised: run 1 and run 2, on `E:/EDI-1/venv-py31311`, detached at `pcv-code-v3`. Run 2 may start without a further message only if run 1 exits 0 and every check that can be evaluated after one run passes.
+3. `.pytest_cache/` is not deleted. Before each run a listing (path, size, mtime) of the repository outside `.git` is taken, so that check 6 is judged on what the run itself wrote.
+4. The runs set `PYTHONDONTWRITEBYTECODE=1`, so that no bytecode cache is written into the repository during a run.
+
+**Scripts (all in `E:/EDI-1/scratch`), SHA-256:**
+- checker `e14c3a_stage1_check.py`: `46d22dbca2da919b7bfc45cfb5fcc4e168f7424b710a087de039e6c2faa0dad6`;
+- mutation `mutate_e14c3a_stage1_check.py`: `b97d025af28c10ef2ea51fb8a5c269d8ff02b7af0086fe133205f74cf68bd120`;
+- wrapper `e14c3a_stage1_wrapper.py`: `559794e4c2cf4e1ccb13f43b2ae859dda13a0cd1320dd24a0c3d378b9df8316c`;
+- orchestrator `e14c3a_stage1_orchestrator.py`: `7276d0eff3a44fba3fcaab1365e8ffb7ac1a64b452fe47d6ea54d533cd17c11b`;
+- launcher `e14c3a_stage1_launch.ps1`: `540db863413f051f680f6efacbc40be6760f442a90050e795b9b7d104e7764ce`.
+
+#### Checker (checks 1, 2, 3, 4 and 6 of §C)
+- **Check 1:** SHA-256 of `e14_coverage.csv`, `e14_trend.csv` and `e14_conditional_coverage_anomaly_ci.csv` in each run equal the manifest values (`8282d5d9…`, `0dc9ba0d…`, `bfd04736…`).
+- **Check 2:** all 9 `e14_*` tables byte-identical across the two runs.
+- **Check 3:** in each run's cache file `best_objective_value` is `23.801101479171347` exactly (compared as `repr` of the parsed float); `best_params` and `best_objective_value` equal across runs. Cache file bytes are not compared.
+- **Check 4:** the 160 numbers below, in each run.
+- **Check 6:** the files changed between the two listings lie only under `reports/tables/`, `reports/figures/`, `artifacts/`, or are `reports/04_labelnoise.html` or the sidecar; `git status --porcelain` is empty after the sidecar restore; HEAD is `9451035` before and after.
+- **Item 5 of `9c9a3c3`:** the run exits 0 without a stop, and the run log does not contain "target-CDM labels disagree" (the `ValueError` of `labelnoise_runner.py` line 327).
+- **Comparison rule, fixed now:** the observed value is formatted at the written precision with Python's `format()` and compared as a string with the written number, after replacing the Unicode minus with "-" and dropping a trailing "%". A formatted negative zero ("-0.00") counts as "0.00". Integers compare as integers. Rows are selected by exact text match and `numpy.isclose` on `nominal` and `scale`; a selection that should hold one row and holds any other number is a failure. CSV reads use `float_precision="round_trip"`.
+- **Modes:** `after-run1` evaluates checks 1, 3, 4, 6 and item 5 on run 1; `full` evaluates everything on both runs. The checker writes `E:/EDI-1/runs/e14_c0_checks_<mode>.json` and refuses to evaluate if its selftest fails.
+
+**Number list (check 4).** DEC = DECISIONS.md at `aeea39d`; CAP = `reports/manuscript_captions.md`; RCL = `REVIEWER_CHECKLIST.md` (both identical at `9451035` and `9c9a3c3`). Rows of CAP numbers are those `manuscript.py` selects (lines 862–922 and 954–987). Coverage rows are at nominal 0.9 unless stated.
+
+| id | source | as written | compared as | precision | output |
+|---|---|---|---|---|---|
+| N001 | DEC 1447 | 24 | `24` | d | search cache `n_trials` |
+| N002 | DEC 1448 | 23.801101479171347 | `23.801101479171347` | repr | search cache `best_objective_value` |
+| N003 | DEC 1450 | 0.9239 | `0.9239` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = persistence, nominal = 0.9, scale = 1.0 |
+| N004 | DEC 1450 | 0.8920 | `0.8920` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9, scale = 1.0 |
+| N005 | DEC 1454 | 2,167 | `2,167` | ,d | `e14_eligibility` one row `n_m7_eligible` |
+| N006 | DEC 1454 | 2,167 | `2,167` | ,d | `e14_eligibility` one row `n_official_test` |
+| N007 | DEC 1455 | 0% | `0` | .0f | `e14_eligibility` one row `frac_m7_eligible` (1 - value) x 100 |
+| N008 | DEC 1457 | 0.0 | `0.0` | .1f | `e14_representativeness` every row (2) `ks_statistic` |
+| N009 | DEC 1457 | 1.0 | `1.0` | .1f | `e14_representativeness` every row (2) `ks_pvalue` |
+| N010 | DEC 1457 | 0.000 pp | `prevalence gap = 0.000 pp` | text | `e14_failure_check` one row, text contains `observed`; criterion = unrepresentative |
+| N011 | DEC 1458 | 150 | `150` | d | `e14_eligibility` one row `n_analysis_direct_high_risk` |
+| N012 | DEC 1458 | 150 | `150` | d | `e14_eligibility` one row `n_analysis_anchored_high_risk` |
+| N013 | DEC 1459 | 494 | `494` | d | `e14_eligibility` one row `n_analysis_anchored` |
+| N014 | DEC 1460 | 1,673 | `1,673` | ,d | `e14_anchor_agreement` one row `n`; stratum = floor (== -30) |
+| N015 | DEC 1460 | −30 | `-30` | count | `e14_anchor_agreement` at least one row; stratum = floor (== -30) |
+| N016 | DEC 1463 | 2,167 | `2,167` | ,d | `e14_anchor_agreement` one row `n`; stratum = ALL |
+| N017 | DEC 1464 | ±0.5 | `tolerance = +/-0.5 log10` | text | rendered `04_labelnoise.html` contains the text |
+| N018 | DEC 1464 | 89.8% | `89.8` | .1f | `e14_anchor_agreement` one row `frac_within_tolerance` x 100; stratum = ALL |
+| N019 | DEC 1465 | 99.1% | `99.1` | .1f | `e14_anchor_agreement` one row `frac_within_tolerance` x 100; stratum = floor (== -30) |
+| N020 | DEC 1465 | 1,673 | `1,673` | ,d | `e14_anchor_agreement` one row `n`; stratum = floor (== -30) |
+| N021 | DEC 1466 | 25.0% | `25.0` | .1f | `e14_anchor_agreement` one row `frac_within_tolerance` x 100; stratum = (-30, -15] |
+| N022 | DEC 1466 | 58.0% | `58.0` | .1f | `e14_anchor_agreement` one row `frac_within_tolerance` x 100; stratum = (-15, -10] |
+| N023 | DEC 1466 | 63.3% | `63.3` | .1f | `e14_anchor_agreement` one row `frac_within_tolerance` x 100; stratum = (-10, -6] |
+| N024 | DEC 1466 | 79.3% | `79.3` | .1f | `e14_anchor_agreement` one row `frac_within_tolerance` x 100; stratum = (-6, 0] |
+| N025 | DEC 1472 | 150 | `150` | d | `e14_coverage` every row (14) `n`; population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N026 | DEC 1472 | 90% | `90` | count | `e14_coverage` at least one row; nominal = 0.9 |
+| N027 | DEC 1473 | 0.9667 | `0.9667` | .4f | `e14_coverage` every row (7) `coverage_mean`; arm = direct, population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N028 | DEC 1473 | 0.9667 | `0.9667` | .4f | `e14_coverage` every row (7) `coverage_mean`; arm = anchored, population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N029 | DEC 1473 | seven | `7` | d | `e14_coverage` number of distinct `scale`; population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N030 | DEC 1473 | 0.00 | `0.00` | .2f | `e14_trend` one row `slope_per_unit_scale`; arm = direct, population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N031 | DEC 1473 | 0.00 pp | `0.00` | .2f | `e14_trend` one row `coverage_range_pp`; arm = direct, population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N032 | DEC 1473 | 0.00 | `0.00` | .2f | `e14_trend` one row `slope_per_unit_scale`; arm = anchored, population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N033 | DEC 1473 | 0.00 pp | `0.00` | .2f | `e14_trend` one row `coverage_range_pp`; arm = anchored, population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N034 | DEC 1475 | 0.8 | `0.8` | .1f | sidecar `scaling_grid` (min) |
+| N035 | DEC 1475 | 2.0 | `2.0` | .1f | sidecar `scaling_grid` (max) |
+| N036 | DEC 1483 | 2,167 | `2,167` | ,d | `e14_coverage` every row `n`; arm = direct, population = m7_all, nominal = 0.9 |
+| N037 | DEC 1483 | 0.8 | `0.8` | .1f | sidecar `scaling_grid` (min) |
+| N038 | DEC 1483 | 2.0 | `2.0` | .1f | sidecar `scaling_grid` (max) |
+| N039 | DEC 1484 | 0.8965 | `0.8965` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9, scale = 0.8 |
+| N040 | DEC 1484 | 0.8597 | `0.8597` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9, scale = 2.0 |
+| N041 | DEC 1484 | −0.031 | `-0.031` | +.3f | `e14_trend` one row `slope_per_unit_scale`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9 |
+| N042 | DEC 1484 | −0.034 | `-0.034` | +.3f | `e14_trend` one row `slope_lo`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9 |
+| N043 | DEC 1484 | −0.028 | `-0.028` | +.3f | `e14_trend` one row `slope_hi`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9 |
+| N044 | DEC 1484 | −1.00 | `-1.00` | +.2f | `e14_trend` one row `spearman_rho`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9 |
+| N045 | DEC 1484 | 0.8696 | `0.8696` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E12_cqr_weighted_rule, learner = gbm, nominal = 0.9, scale = 0.8 |
+| N046 | DEC 1484 | 0.8043 | `0.8043` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E12_cqr_weighted_rule, learner = gbm, nominal = 0.9, scale = 2.0 |
+| N047 | DEC 1484 | −0.056 | `-0.056` | +.3f | `e14_trend` one row `slope_per_unit_scale`; arm = direct, population = m7_all, method = E12_cqr_weighted_rule, learner = gbm, nominal = 0.9 |
+| N048 | DEC 1484 | −0.066 | `-0.066` | +.3f | `e14_trend` one row `slope_lo`; arm = direct, population = m7_all, method = E12_cqr_weighted_rule, learner = gbm, nominal = 0.9 |
+| N049 | DEC 1484 | −0.046 | `-0.046` | +.3f | `e14_trend` one row `slope_hi`; arm = direct, population = m7_all, method = E12_cqr_weighted_rule, learner = gbm, nominal = 0.9 |
+| N050 | DEC 1484 | −1.00 | `-1.00` | +.2f | `e14_trend` one row `spearman_rho`; arm = direct, population = m7_all, method = E12_cqr_weighted_rule, learner = gbm, nominal = 0.9 |
+| N051 | DEC 1484 | 0.8369 | `0.8369` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E10_naive_official, learner = gbm, nominal = 0.9, scale = 0.8 |
+| N052 | DEC 1484 | 0.7933 | `0.7933` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E10_naive_official, learner = gbm, nominal = 0.9, scale = 2.0 |
+| N053 | DEC 1484 | −0.037 | `-0.037` | +.3f | `e14_trend` one row `slope_per_unit_scale`; arm = direct, population = m7_all, method = E10_naive_official, learner = gbm, nominal = 0.9 |
+| N054 | DEC 1484 | −1.00 | `-1.00` | +.2f | `e14_trend` one row `spearman_rho`; arm = direct, population = m7_all, method = E10_naive_official, learner = gbm, nominal = 0.9 |
+| N055 | DEC 1484 | 0.9197 | `0.9197` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = persistence, nominal = 0.9, scale = 0.8 |
+| N056 | DEC 1484 | 0.9368 | `0.9368` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = persistence, nominal = 0.9, scale = 2.0 |
+| N057 | DEC 1484 | +1.00 | `+1.00` | +.2f | `e14_trend` one row `spearman_rho`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N058 | DEC 1489 | 494 | `494` | d | `e14_coverage` every row (7) `n`; arm = anchored, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9 |
+| N059 | DEC 1490 | 0.7335 | `0.7335` | .4f | `e14_coverage` one row `coverage_mean`; arm = anchored, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9, scale = 0.8 |
+| N060 | DEC 1490 | 0.5189 | `0.5189` | .4f | `e14_coverage` one row `coverage_mean`; arm = anchored, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9, scale = 2.0 |
+| N061 | DEC 1509 | 150 | `150` | d | `e14_conditional_coverage_anomaly_ci` every row (6) `n` |
+| N062 | DEC 1510 | 3 | `3` | d | `e14_conditional_coverage_anomaly_ci` every row (6) `n_seeds` |
+| N063 | DEC 1510 | 2,000 | `2,000` | ,d | sidecar `bootstrap_resamples` |
+| N064 | DEC 1511 | 0.467 | `0.467` | .3f | `e14_conditional_coverage_anomaly_ci` one row `coverage_mean`; arm = anchored, method = E11_weighted_rule, learner = gbm |
+| N065 | DEC 1511 | 0.387 | `0.387` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_lo_mean`; arm = anchored, method = E11_weighted_rule, learner = gbm |
+| N066 | DEC 1511 | 0.544 | `0.544` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_hi_mean`; arm = anchored, method = E11_weighted_rule, learner = gbm |
+| N067 | DEC 1511 | 0.500 | `0.500` | .3f | `e14_conditional_coverage_anomaly_ci` one row `coverage_mean`; arm = direct, method = E11_weighted_rule, learner = gbm |
+| N068 | DEC 1511 | 0.420 | `0.420` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_lo_mean`; arm = direct, method = E11_weighted_rule, learner = gbm |
+| N069 | DEC 1511 | 0.580 | `0.580` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_hi_mean`; arm = direct, method = E11_weighted_rule, learner = gbm |
+| N070 | DEC 1511 | 0.200 | `0.200` | .3f | `e14_conditional_coverage_anomaly_ci` one row `coverage_mean`; arm = anchored, method = E12_cqr_weighted_rule, learner = gbm |
+| N071 | DEC 1511 | 0.138 | `0.138` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_lo_mean`; arm = anchored, method = E12_cqr_weighted_rule, learner = gbm |
+| N072 | DEC 1511 | 0.262 | `0.262` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_hi_mean`; arm = anchored, method = E12_cqr_weighted_rule, learner = gbm |
+| N073 | DEC 1511 | 0.269 | `0.269` | .3f | `e14_conditional_coverage_anomaly_ci` one row `coverage_mean`; arm = direct, method = E12_cqr_weighted_rule, learner = gbm |
+| N074 | DEC 1511 | 0.200 | `0.200` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_lo_mean`; arm = direct, method = E12_cqr_weighted_rule, learner = gbm |
+| N075 | DEC 1511 | 0.340 | `0.340` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_hi_mean`; arm = direct, method = E12_cqr_weighted_rule, learner = gbm |
+| N076 | DEC 1511 | 0.967 | `0.967` | .3f | `e14_conditional_coverage_anomaly_ci` one row `coverage_mean`; arm = anchored, method = E11_weighted_rule, learner = persistence |
+| N077 | DEC 1511 | 0.933 | `0.933` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_lo_mean`; arm = anchored, method = E11_weighted_rule, learner = persistence |
+| N078 | DEC 1511 | 0.993 | `0.993` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_hi_mean`; arm = anchored, method = E11_weighted_rule, learner = persistence |
+| N079 | DEC 1511 | 0.967 | `0.967` | .3f | `e14_conditional_coverage_anomaly_ci` one row `coverage_mean`; arm = direct, method = E11_weighted_rule, learner = persistence |
+| N080 | DEC 1511 | 0.933 | `0.933` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_lo_mean`; arm = direct, method = E11_weighted_rule, learner = persistence |
+| N081 | DEC 1511 | 0.993 | `0.993` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_hi_mean`; arm = direct, method = E11_weighted_rule, learner = persistence |
+| N082 | DEC 1521 | 0.000 | `0.000` | .3f | `e14_coverage` every row `coverage_sd`; learner = persistence |
+| N083 | DEC 1522 | 3 | `3` | d | sidecar `seeds` (len) |
+| N084 | DEC 341 | 2,167 | `2,167` | ,d | `e14_eligibility` one row `n_official_test` |
+| N085 | DEC 342 | 2,167 | `2,167` | ,d | `e14_eligibility` one row `n_m7_eligible` |
+| N086 | DEC 342 | 0% | `0` | .0f | `e14_eligibility` one row `frac_m7_eligible` (1 - value) x 100 |
+| N087 | DEC 342 | 1.0 | `1.0` | .1f | `e14_representativeness` every row (2) `ks_pvalue` |
+| N088 | DEC 346 | 0.9667 | `0.9667` | .4f | `e14_coverage` every row (7) `coverage_mean`; arm = direct, population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N089 | DEC 346 | 0.9667 | `0.9667` | .4f | `e14_coverage` every row (7) `coverage_mean`; arm = anchored, population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N090 | DEC 346 | seven | `7` | d | `e14_coverage` number of distinct `scale`; population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N091 | DEC 6320 | 2,167 | `2,167` | ,d | `e14_eligibility` one row `n_official_test` |
+| N092 | DEC 6322 | 0% | `0` | .0f | `e14_eligibility` one row `frac_m7_eligible` (1 - value) x 100 |
+| N093 | DEC 6322 | 1.0 | `1.0` | .1f | `e14_representativeness` every row (2) `ks_pvalue` |
+| N094 | DEC 6324 | 0.9667 | `0.9667` | .4f | `e14_coverage` every row (7) `coverage_mean`; arm = direct, population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N095 | DEC 6324 | 0.9667 | `0.9667` | .4f | `e14_coverage` every row (7) `coverage_mean`; arm = anchored, population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N096 | DEC 6324 | seven | `7` | d | `e14_coverage` number of distinct `scale`; population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N097 | CAP 63 | 0.8 | `0.8` | g | `e14_coverage` minimum of `scale` |
+| N098 | CAP 63 | 2 | `2` | g | `e14_coverage` maximum of `scale` |
+| N099 | CAP 63 | 0.9667 | `0.9667` | .4f | `e14_coverage` every row (7) `coverage_mean`; arm = direct, population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N100 | CAP 63 | 0.9667 | `0.9667` | .4f | `e14_coverage` every row (7) `coverage_mean`; arm = anchored, population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N101 | CAP 63 | seven | `7` | d | `e14_coverage` number of distinct `scale`; population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N102 | CAP 63 | 43.4 | `43.4` | .1f | `e14_coverage` one row `median_width_mean`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = persistence, nominal = 0.9, scale = 1.0 |
+| N103 | CAP 63 | 23.6 | `23.6` | .1f | `e14_coverage` one row `median_width_mean`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9, scale = 1.0 |
+| N104 | CAP 63 | 5.5 | `5.5` | .1f | `e14_coverage` one row `median_width_mean`; arm = direct, population = m7_all, method = E12_cqr_weighted_rule, learner = gbm, nominal = 0.9, scale = 1.0 |
+| N105 | CAP 63 | 0.8965 | `0.8965` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9, scale = 0.8 |
+| N106 | CAP 63 | 0.8597 | `0.8597` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9, scale = 2.0 |
+| N107 | CAP 63 | −0.031 | `-0.031` | +.3f | `e14_trend` one row `slope_per_unit_scale`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9 |
+| N108 | CAP 63 | −0.034 | `-0.034` | +.3f | `e14_trend` one row `slope_lo`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9 |
+| N109 | CAP 63 | −0.028 | `-0.028` | +.3f | `e14_trend` one row `slope_hi`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9 |
+| N110 | CAP 63 | −1.00 | `-1.00` | +.2f | `e14_trend` one row `spearman_rho`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9 |
+| N111 | CAP 63 | 0.8696 | `0.8696` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E12_cqr_weighted_rule, learner = gbm, nominal = 0.9, scale = 0.8 |
+| N112 | CAP 63 | 0.8043 | `0.8043` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E12_cqr_weighted_rule, learner = gbm, nominal = 0.9, scale = 2.0 |
+| N113 | CAP 63 | −0.056 | `-0.056` | +.3f | `e14_trend` one row `slope_per_unit_scale`; arm = direct, population = m7_all, method = E12_cqr_weighted_rule, learner = gbm, nominal = 0.9 |
+| N114 | CAP 63 | −0.066 | `-0.066` | +.3f | `e14_trend` one row `slope_lo`; arm = direct, population = m7_all, method = E12_cqr_weighted_rule, learner = gbm, nominal = 0.9 |
+| N115 | CAP 63 | −0.046 | `-0.046` | +.3f | `e14_trend` one row `slope_hi`; arm = direct, population = m7_all, method = E12_cqr_weighted_rule, learner = gbm, nominal = 0.9 |
+| N116 | CAP 63 | −1.00 | `-1.00` | +.2f | `e14_trend` one row `spearman_rho`; arm = direct, population = m7_all, method = E12_cqr_weighted_rule, learner = gbm, nominal = 0.9 |
+| N117 | CAP 63 | 0.8369 | `0.8369` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E10_naive_official, learner = gbm, nominal = 0.9, scale = 0.8 |
+| N118 | CAP 63 | 0.7933 | `0.7933` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E10_naive_official, learner = gbm, nominal = 0.9, scale = 2.0 |
+| N119 | CAP 63 | −0.037 | `-0.037` | +.3f | `e14_trend` one row `slope_per_unit_scale`; arm = direct, population = m7_all, method = E10_naive_official, learner = gbm, nominal = 0.9 |
+| N120 | CAP 63 | −0.041 | `-0.041` | +.3f | `e14_trend` one row `slope_lo`; arm = direct, population = m7_all, method = E10_naive_official, learner = gbm, nominal = 0.9 |
+| N121 | CAP 63 | −0.033 | `-0.033` | +.3f | `e14_trend` one row `slope_hi`; arm = direct, population = m7_all, method = E10_naive_official, learner = gbm, nominal = 0.9 |
+| N122 | CAP 63 | −1.00 | `-1.00` | +.2f | `e14_trend` one row `spearman_rho`; arm = direct, population = m7_all, method = E10_naive_official, learner = gbm, nominal = 0.9 |
+| N123 | CAP 63 | 0.9197 | `0.9197` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = persistence, nominal = 0.9, scale = 0.8 |
+| N124 | CAP 63 | 0.9368 | `0.9368` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = persistence, nominal = 0.9, scale = 2.0 |
+| N125 | CAP 63 | +0.013 | `+0.013` | +.3f | `e14_trend` one row `slope_per_unit_scale`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N126 | CAP 63 | +0.011 | `+0.011` | +.3f | `e14_trend` one row `slope_lo`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N127 | CAP 63 | +0.015 | `+0.015` | +.3f | `e14_trend` one row `slope_hi`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N128 | CAP 63 | +1.00 | `+1.00` | +.2f | `e14_trend` one row `spearman_rho`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N129 | CAP 63 | 3 | `3` | d | sidecar `seeds` (len) |
+| N130 | CAP 71 | 2,167 | `2,167` | ,d | `e14_coverage` one row `n`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = persistence, nominal = 0.9, scale = 1.0 |
+| N131 | CAP 71 | 0.924 | `0.924` | .3f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = persistence, nominal = 0.9, scale = 1.0 |
+| N132 | CAP 71 | 0.892 | `0.892` | .3f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9, scale = 1.0 |
+| N133 | CAP 71 | 0.857 | `0.857` | .3f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E12_cqr_weighted_rule, learner = gbm, nominal = 0.9, scale = 1.0 |
+| N134 | CAP 71 | 150 | `150` | d | `e14_conditional_coverage_anomaly_ci` one row `n`; arm = anchored, method = E11_weighted_rule, learner = gbm |
+| N135 | CAP 71 | 0.467 | `0.467` | .3f | `e14_conditional_coverage_anomaly_ci` one row `coverage_mean`; arm = anchored, method = E11_weighted_rule, learner = gbm |
+| N136 | CAP 71 | 0.387 | `0.387` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_lo_mean`; arm = anchored, method = E11_weighted_rule, learner = gbm |
+| N137 | CAP 71 | 0.544 | `0.544` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_hi_mean`; arm = anchored, method = E11_weighted_rule, learner = gbm |
+| N138 | CAP 71 | 0.500 | `0.500` | .3f | `e14_conditional_coverage_anomaly_ci` one row `coverage_mean`; arm = direct, method = E11_weighted_rule, learner = gbm |
+| N139 | CAP 71 | 0.420 | `0.420` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_lo_mean`; arm = direct, method = E11_weighted_rule, learner = gbm |
+| N140 | CAP 71 | 0.580 | `0.580` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_hi_mean`; arm = direct, method = E11_weighted_rule, learner = gbm |
+| N141 | CAP 71 | 0.200 | `0.200` | .3f | `e14_conditional_coverage_anomaly_ci` one row `coverage_mean`; arm = anchored, method = E12_cqr_weighted_rule, learner = gbm |
+| N142 | CAP 71 | 0.138 | `0.138` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_lo_mean`; arm = anchored, method = E12_cqr_weighted_rule, learner = gbm |
+| N143 | CAP 71 | 0.262 | `0.262` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_hi_mean`; arm = anchored, method = E12_cqr_weighted_rule, learner = gbm |
+| N144 | CAP 71 | 0.269 | `0.269` | .3f | `e14_conditional_coverage_anomaly_ci` one row `coverage_mean`; arm = direct, method = E12_cqr_weighted_rule, learner = gbm |
+| N145 | CAP 71 | 0.200 | `0.200` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_lo_mean`; arm = direct, method = E12_cqr_weighted_rule, learner = gbm |
+| N146 | CAP 71 | 0.340 | `0.340` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_hi_mean`; arm = direct, method = E12_cqr_weighted_rule, learner = gbm |
+| N147 | CAP 71 | 0.967 | `0.967` | .3f | `e14_conditional_coverage_anomaly_ci` one row `coverage_mean`; arm = anchored, method = E11_weighted_rule, learner = persistence |
+| N148 | CAP 71 | 0.933 | `0.933` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_lo_mean`; arm = anchored, method = E11_weighted_rule, learner = persistence |
+| N149 | CAP 71 | 0.993 | `0.993` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_hi_mean`; arm = anchored, method = E11_weighted_rule, learner = persistence |
+| N150 | CAP 71 | 3 | `3` | d | sidecar `seeds` (len) |
+| N151 | RCL 94 | 0.8 | `0.8` | .1f | sidecar `scaling_grid` (min) |
+| N152 | RCL 94 | 2.0 | `2.0` | .1f | sidecar `scaling_grid` (max) |
+| N153 | RCL 94 | 0.9667 | `0.9667` | .4f | `e14_coverage` every row (7) `coverage_mean`; arm = direct, population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N154 | RCL 94 | 0.9667 | `0.9667` | .4f | `e14_coverage` every row (7) `coverage_mean`; arm = anchored, population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N155 | RCL 94 | seven | `7` | d | `e14_coverage` number of distinct `scale`; population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N156 | RCL 94 | ±0.5 | `tolerance = +/-0.5 log10` | text | rendered `04_labelnoise.html` contains the text |
+| N157 | RCL 94 | 2,167 | `2,167` | ,d | `e14_anchor_agreement` one row `n`; stratum = ALL |
+| N158 | RCL 94 | 79.3% | `79.3` | .1f | `e14_anchor_agreement` one row `frac_within_tolerance` x 100; stratum = (-6, 0] |
+| N159 | RCL 229 | 150 | `150` | d | `e14_conditional_coverage_anomaly_ci` every row (6) `n` |
+| N160 | RCL 318 | 150 | `150` | d | `e14_conditional_coverage_anomaly_ci` every row (6) `n` |
+
+**Reported, not part of pass or fail:**
+- Items 1–4 of `9c9a3c3` (DEC 343 "log10 Pc > 1"; the E3 figures "100" and "75%"; "20×"; "one to two orders of magnitude").
+- Items 6–9 of `9c9a3c3`, beside every candidate row: "43.4" (four `median_width_mean` rows); the GBM seed sd range (min and max of `coverage_sd` over all E10 and E11 GBM rows, and per method, arm, population and level); "ρ = −1.00" (`spearman_rho` for E11, E12 and E10 on GBM, each arm and population); the checklist's conditional-coverage values (both arms).
+- Approximate figures, beside their table values: DEC 1494, 348 and 6326 "≈ 0.47" (E11/GBM, anomaly table, both arms); "≈ 0.20–0.27" (E12/GBM, both arms); DEC 1495 "≈ 0.27–0.28" (E10/GBM, high-risk, s = 1, both arms, coverage table); DEC 1496, 348 and 6327 "≈ 0.96" (persistence, both arms); DEC 1522 "~0.027" (min and max of E12 `coverage_sd`); DEC 1501 "roughly half".
+- Check 5 items stay excluded: DEC 1475–1476 and 346 (median abs Δ ≤ 0.12; 95th percentile ≤ 1.9); DEC 1450 (0.926, 0.896).
+- **Classified here, before any run, open to Sidh:** the "95%" CI levels at DEC 1484–1486 and 1510 and CAP 63 and 71 are method constants in code (`labelnoise_runner.py` line 286; `coverage_with_ci`), not outputs of the run. They are listed, not compared. The "90%" and "s = 1.0" of the sources are the row filters above; one listed check (DEC 1472) requires rows at nominal 0.9 to exist.
+
+**Selftest: pass**, 16 cases on synthetic run folders built from the number list. Each case states exactly which flags must fail; every other flag must pass.
+- The clean case passes, with 0 of 160 numbers failing.
+- Check 4 fails, with only check 4 failing, for: a coverage value off in the 4th decimal (in both runs, and in run 1 in `after-run1` mode); ρ −0.99 instead of −1.00; a bootstrap bound rounding to 0.341; a duplicated row that makes a selection ambiguous; a different printed tolerance.
+- Check 1 fails for an expected hash that differs. Check 2 fails for one table that differs between runs.
+- Check 3 fails for a run-2 objective one representable double away, and for different `best_params`.
+- Check 6 fails for a file written outside the allowed paths, and for a tree not clean after the restore.
+- Item 5 fails for the label `ValueError` text in the log; the wrapper flag fails for an exit code of 1.
+- A negative-zero slope passes as "0.00".
+- **Mutation:** `compare()` made to return True always. The selftest then fails (exit 1): the four check-4 value cases and the objective case no longer fail as required. The file was restored byte for byte: SHA-256 `46d22dbc…` before and after; mutated `edbe2aa4e9be344213b488a2744a3ca215dd98c5716e2f052cdbd1ee7f116b98`.
+- Two selftest expectations were corrected before this entry: "23.801101479171348" parses to the same double as the recorded value, so that case uses `math.nextafter`; and one count of affected numbers was 3, not 4. A first mutation run was not caught because the negative cases were not isolated (a value edit also changed a hash); the selftest was rewritten to state the exact failing flags, and the mutation is now caught.
+
+#### Wrapper (one run, never retried)
+- **Gates before each run:** HEAD `9451035`; `git status --porcelain` empty; `artifacts/search_cache/` absent or empty; the 6 `data_raw` files and `events.parquet` (`f2f52564…`) match `reports/hashes`; no kc, papermill, pytest or kernel process running; commit headroom ≥ 6 GB; `PYTHONDONTWRITEBYTECODE=1` and `env.sh` variables present.
+- **During:** `E:/EDI-1/venv-py31311/Scripts/kc.exe labelnoise` from `E:/EDI-1/repo`, output to `E:/EDI-1/logs/e14c3a_stage1_run<n>_kc.log`. A 5-second sampler (`GetPerformanceInfo`) logs to `E:/EDI-1/logs/e14c3a_stage1_run<n>_commit.log`. Any sample below 6 GB, or 8 h elapsed, stops the whole process tree (`taskkill /T /F`).
+- **After an exit 0 without a stop (§C):**
+  - the 9 tables, the `e14_*` figures, `04_labelnoise.html` and the sidecar are copied to `E:/EDI-1/runs/e14_c0_run<n>/`, with a SHA-256 manifest;
+  - the sidecar is also kept in `E:/EDI-1/regenerated_sidecars/`;
+  - `git checkout -- reports/04_labelnoise_provenance.json`;
+  - the search cache must hold only `e6_gbm_00d1cb2ddd3bf10c_seed42.json`. Run 1 moves it (not deleted) to `E:/EDI-1/runs/e14_c0_run1/`. Run 2 leaves it in `artifacts/search_cache/` for Stage 2 and copies it for the checker. Its SHA-256 is recorded.
+- **After any other outcome:** facts only. Nothing is copied, restored or moved.
+- Start, end, exit code, lowest headroom sample and the stop reason go to `E:/EDI-1/runs/e14_c0_run<n>/wrapper_status.json`.
+
+**Stop paths, tested on a harmless dummy process tree (a Python process that starts a child; both sleep 600 s), not on kc:**
+- **Stop limit** (set to 8 s for the test): stopped at 10.7 s; `taskkill` ended 4 processes (two venv launchers and two interpreters); parent and child not alive afterwards. Exit code 1.
+- **Headroom** (threshold set to 100,000 GB for the test, checked from 4 s so the child exists): stopped at 5.5 s ("headroom 17.40 GB below 100000.0 GB"); 4 processes ended; parent and child not alive afterwards.
+- Both tests ran in the detached context below.
+
+**Detached start.**
+- The launcher calls `Win32_Process.Create` through CIM. It starts Git bash, which sources `E:/EDI-1/env.sh`, exports `PYTHONDONTWRITEBYTECODE=1` and runs the orchestrator with the venv's Python.
+- Verified on the test launch (bash PID 31712):
+  - bash's parent is `WmiPrvSE.exe`, and `IsProcessInJob` is False for bash and for the venv launcher it starts;
+  - the Claude Code chain (`claude.exe` to `cmd.exe` to `powershell.exe`) is in a job;
+  - the orchestrator's interpreter is in a job created by the venv launcher, whose own job status is False, so it cannot be the Claude Code job;
+  - the test kept running and writing its heartbeat after the launching call had returned;
+  - a one-cell papermill run in that context used the kernel `E:/EDI-1/venv-py31311/Scripts/python.exe` on 3.13.11;
+  - `git` was on the path, and the `env.sh` variables and `PYTHONDONTWRITEBYTECODE=1` were present.
+- **Orchestrator:** wrapper run 1, then checker `after-run1`, then wrapper run 2, then checker `full`. It stops at the first non-zero exit and never retries.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-05).
+
+
+### 2026-12-06 — RESULTS: E14 re-run under C3a, Stage 1 run 1 (facts only): check 4 failed on 1 of 160 (N059, a transcription error at line 1490); run 2 authorised after the result
+
+**Status:** facts and Sidh's decisions, recorded by Claude Code on 2026-12-06 (system clock 03:22 IST). Insertion only. Stage 1 as pre-registered in `ae2cb9a` §C, amended in `c0f6549` and `9c9a3c3`, with checker, wrapper and number list fixed in `b2a9305`. **Run 2 has not run.** Stage 1 is not complete; whether it counts as passed is Sidh's.
+
+**Sidh's decisions (2026-12-06, after run 1's result was seen):**
+1. Run 1's check 4 is recorded as **FAILED, 159 of 160**. No expected value, checker, source line or comparison rule is changed.
+2. The cause is recorded as a transcription error in the E14 findings entry, as confirmed below: 0.7335 is the anchored E11/GBM value at s = 1.0, while the value at s = 0.8 is 0.7557. Line 1490 is annotated, not edited.
+3. **Run 2 is authorised as an amendment to the earlier condition** (`b2a9305`, decision 2) that every after-run-1 check pass. **This amendment was decided after the result was seen.**
+
+#### Run 1 (detached at `pcv-code-v3`, `E:/EDI-1/venv-py31311`)
+- Launched 2026-12-06 02:31:15 IST, after a restart at 02:29:02 with sleep and hibernate on AC set to never. All pre-run gates passed: HEAD `9451035`, clean tree, `artifacts/` absent, the 6 `data_raw` files and `events.parquet` matching, no other kc, papermill, pytest or kernel process, headroom 27.43 GB, `PYTHONDONTWRITEBYTECODE=1`.
+- `kc labelnoise` ran from 02:31:22 to 03:06:58 IST: **2,135.8 s (35.6 min)**, exit 0, no stop. 428 samples; lowest headroom **19.46 GB**.
+- The GBM search ran from an empty cache. Its cache file (SHA-256 `1a288bfc98d69eab757682ad3600e4f39b97ab1642198467633798a033fcefbd`) was moved, not deleted, to `E:/EDI-1/runs/e14_c0_run1/`.
+- The sidecar was restored with `git checkout`; afterwards `git status --porcelain` was empty and HEAD was `9451035`. The regenerated sidecar is kept as `E:/EDI-1/regenerated_sidecars/04_labelnoise_provenance_e14c0_run1.json`.
+- Copied with SHA-256 to `E:/EDI-1/runs/e14_c0_run1/`: the 9 tables, 10 figures, `04_labelnoise.html` and the sidecar.
+
+**Checker `after-run1` (`E:/EDI-1/runs/e14_c0_checks_after-run1.json`), selftest pass:**
+- **Check 1: pass.** `e14_coverage.csv` `8282d5d9…`, `e14_trend.csv` `0dc9ba0d…`, `e14_conditional_coverage_anomaly_ci.csv` `bfd04736…` equal the manifest values.
+- **Check 3: pass.** `best_objective_value` `23.801101479171347`. `best_params`: learning_rate 0.02, num_leaves 63, min_data_in_leaf 40, feature_fraction 0.5, bagging_fraction 1.0, lambda_l2 0.0. This is the first committed record of these values.
+- **Check 6: pass.** 22 paths changed between the listings, all under the allowed paths.
+- **Item 5: pass.** Exit 0, and no label `ValueError` in the log.
+- **Check 4: FAILED, 159 of 160.** N059, DECISIONS.md line 1490 at `aeea39d`: written 0.7335, observed **0.7557** (anchored, m7_all, E11_weighted_rule, GBM, nominal 0.9, s = 0.8). Every other number matched at its written precision, including N060 (0.5189 at s = 2.0).
+- The orchestrator stopped at 03:07:35 IST, as built. Nothing further ran.
+
+**The other 6 tables of run 1, SHA-256:**
+- `e14_representativeness` and `e14_m7_representativeness`: `d9abc47790ff14334ea0ae9f3e1aa0b9b97487b6683495963a87bd9fad442ee0`;
+- `e14_anchor_agreement`: `ae520749d1dbf9d7b6e5fc71601070d8698364b2d7ef9e42df823e3b4aab4f67`;
+- `e14_failure_check`: `07c568148312ca3194e710041dbbe13d60fcb5678183a846511384dbb5bcdc93`;
+- `e14_eligibility`: `6f10dae887098234d02ac592084c44c791d48a4dcf1d6c3504b2ac6eb1da3011`;
+- `e14_scaling_sensitivity`: `b14cb2d895a01f6148d7fc4d69b658ac550c3fbecf95e23059fde281744d8c11`.
+
+#### The cause of the N059 failure (read-only check before this entry)
+- Run 1's `e14_coverage.csv` is byte-identical to the table the manifest pins (`8282d5d9…`, check 1). Its rows for anchored, m7_all, E11_weighted_rule, GBM, nominal 0.9 (n = 494):
+  - s = 0.8: `0.7557354925775979`, **0.7557** at 4 dp;
+  - s = 1.0: `0.733468286099865`, **0.7335**;
+  - s = 2.0: `0.5188933873144399`, **0.5189**.
+- 0.7335 at 4 dp occurs in no other row of the table.
+- The cause is as stated in decision (2): line 1490 writes "0.7335 → 0.5189" for s = 0.8 → 2.0, while 0.7335 is the value at s = 1.0.
+- Line 1490 was written in commit `7c9c50d` (2026-09-12 20:56 +0530, under a heading dated 2026-09-16; on dates see the 2026-10-14 date-provenance entry).
+- **Where the figure appears.** No match for 0.7335, or for any figure derived from it, in `reports/manuscript_captions.md`, `REVIEWER_CHECKLIST.md` or `README.md`, on `phase5` or at `pcv-code-v3`. Searched: 0.7335, 0.734, 0.73, 73.35, 73.4%, 0.7557, 0.756, 0.2146, 0.215, 21.4–21.5 pp, 0.5189, 0.519. Across all tracked files, 0.7335 occurs only in DECISIONS.md:
+  - line 1490, the original;
+  - line 6498, a verbatim quotation of line 1490 in the F3 row of the C3a pre-registration (`ae2cb9a`); F3 reports the anchored 494-event curve beside C0, with no rule;
+  - line 6898, N059 in the Stage 1 number list (`b2a9305`).
+
+> **[ANNOTATION 2026-12-06 — DECISIONS.md line 1490, E14 finding 4]** "(E11/GBM **0.7335 → 0.5189**)" is written for s = 0.8 → 2.0. In the table the manifest pins (`e14_coverage.csv`, `8282d5d9…`; anchored arm, all M7 events, n = 494, E11_weighted_rule, GBM, nominal 90%), the value at s = 0.8 is **0.7557**. 0.7335 is the value at s = 1.0. The value at s = 2.0 is 0.5189, as written. Line 1490 is not edited. The quotation at line 6498 carries the same figure. Found by Stage 1 check 4 (N059), run 1.
+
+**Not done:** run 2 (it follows this entry), H-b, Stage 2; any C3a label or coverage; opening `pcv_conventions.csv`; any change to code, tests, notebooks, config, YAMLs, the checker or the wrapper; any branch, merge or tag; anything on `main`.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
+
+
+### 2026-12-06 — RESULTS: E14 re-run under C3a, Stage 1 (C0 reproduction gate), both runs (facts only)
+
+**Status:** facts only, recorded by Claude Code on 2026-12-06 (system clock 03:57 IST). Insertion only. Stage 1 as pre-registered in `ae2cb9a` §C, amended in `c0f6549` and `9c9a3c3`, with checker, wrapper and number list fixed in `b2a9305`. Run 1 and the authorisation of run 2 after its result are in `2402fb4`. **Whether Stage 1 counts as passed is Sidh's.** H-b and Stage 2 have not run.
+
+#### Runs
+| | run 1 | run 2 |
+|---|---|---|
+| kc start | 2026-12-06T02:31:22+05:30 | 2026-12-06T03:24:00+05:30 |
+| kc end | 2026-12-06T03:06:58+05:30 | 2026-12-06T03:56:31+05:30 |
+| duration | 2135.8 s (35.6 min) | 1950.5 s (32.5 min) |
+| exit code, stop | 0, none | 0, none |
+| headroom before; lowest of samples | 27.43 GB; 19.46 GB of 428 | 22.43 GB; 16.99 GB of 391 |
+| pre-run gates | all pass | all pass |
+| files changed between listings (check 6) | 22 | 22 |
+| search cache file SHA-256 | `1a288bfc98d69eab757682ad3600e4f39b97ab1642198467633798a033fcefbd` (moved to `E:/EDI-1/runs/e14_c0_run1/`) | `7569e7a4123f05c8090f8bdb7f4205e160b16435e671fb7b4e3d9211cca8f1a4` (stays in `artifacts/search_cache/` for Stage 2) |
+
+- Interpreter: `3.13.11 (tags/v3.13.11:6278944, Dec  5 2025, 16:26:58) [MSC v.1944 64 bit (AMD64)]` (`E:/EDI-1/venv-py31311`; the sidecar records "3.13.11"). Both runs detached at `pcv-code-v3` (`9451035`), launched detached through WMI, `PYTHONDONTWRITEBYTECODE=1`.
+- Run 2 was started by `e14c3a_stage1_run2_orchestrator.py` (`9bec66619f7d8b73d6a77f6fa33e25e89b29cd443d00a3ae79fe4ade574c80aa`) through `e14c3a_stage1_launch_run2.ps1` (`203292f5eaa53e26dce4ace85ac8a7c6d70fc748565a1c84fb3b75d1568986b3`). The wrapper (`559794e4c2cf4e1c…`) and checker (`46d22dbca2da919b…`) are the files recorded in `b2a9305`, unchanged.
+- Before run 2, `PendingFileRenameOperations` held 13 queued operations, all delayed deletes: Gaming Services and Microsoft Office update leftovers, Office font files and a printer-driver folder. The Windows Update and servicing restart flags were absent. As before run 1, this was judged not to be a pending restart; that judgement is open to Sidh.
+- Sleep and hibernate on AC were never; the machine was on AC throughout.
+
+#### Checks
+| check | run 1 | run 2 |
+|---|---|---|
+| wrapper (exit 0, no stop, post-steps done) | **pass** | **pass** |
+| 1: three table hashes equal the manifest | **pass** | **pass** |
+| 3: `best_objective_value` = 23.801101479171347 | **pass** | **pass** |
+| 4: 160 numbers at written precision | **FAIL**, 159 of 160 | **FAIL**, 159 of 160 |
+| item 5: no label `ValueError` | **pass** | **pass** |
+| 6: writes only to allowed paths; clean tree; HEAD unchanged | **pass** | **pass** |
+| 2: all 9 tables byte-identical across runs | **pass** (both) | |
+| 3: `best_params` and `best_objective_value` equal across runs | **pass** (both) | |
+
+- **Checker overall (full mode): all pass = False.** Results file `E:/EDI-1/runs/e14_c0_checks_full.json`.
+- **Run 1, failed:** N059, DEC line 1490: written 0.7335, observed 0.7557.
+- **Run 2, failed:** N059, DEC line 1490: written 0.7335, observed 0.7557.
+- `best_params` run 1: `{"learning_rate": 0.02, "num_leaves": 63, "min_data_in_leaf": 40, "feature_fraction": 0.5, "bagging_fraction": 1.0, "lambda_l2": 0.0}`; run 2: `{"learning_rate": 0.02, "num_leaves": 63, "min_data_in_leaf": 40, "feature_fraction": 0.5, "bagging_fraction": 1.0, "lambda_l2": 0.0}`. `best_objective_value` run 1 23.801101479171347, run 2 23.801101479171347.
+- Tables not byte-identical across runs: none.
+- Other outputs across runs: the 5 PNG figures are byte-identical. The rest differ only in run metadata: the sidecar in `executed_utc` only; the cache file in `wall_clock_seconds` only (as `runner.py` line 567 leads one to expect); the 5 PDF figures are byte-identical once `/CreationDate` is removed; `04_labelnoise.html` differs in 12 lines: `executed_utc` and the kernel's temporary folder name (`ipykernel_<pid>`) in 5 printed matplotlib warnings.
+
+#### Stage 2 stop limit (§J)
+§J gives Stage 2 a stop limit of 1 h 05 min, replaced by twice the measured Stage 1 time of the longer run where that is larger. The longer run is run 1, 2135.8 s; twice that is 4271.6 s (71.2 min). **Stage 2 stop limit: 4271.6 s (71.2 min)**, the replacement.
+
+#### Every listed number (check 4)
+DEC = DECISIONS.md at `aeea39d`; CAP = `reports/manuscript_captions.md`; RCL = `REVIEWER_CHECKLIST.md`. Mapping as listed in `b2a9305`.
+
+| id | source | written | compared as | run 1 observed | run 2 observed | result |
+|---|---|---|---|---|---|---|
+| N001 | DEC 1447 | 24 | `24` | 24 | 24 | pass |
+| N002 | DEC 1448 | 23.801101479171347 | `23.801101479171347` | 23.801101479171347 | 23.801101479171347 | pass |
+| N003 | DEC 1450 | 0.9239 | `0.9239` | 0.9239 | 0.9239 | pass |
+| N004 | DEC 1450 | 0.8920 | `0.8920` | 0.8920 | 0.8920 | pass |
+| N005 | DEC 1454 | 2,167 | `2,167` | 2,167 | 2,167 | pass |
+| N006 | DEC 1454 | 2,167 | `2,167` | 2,167 | 2,167 | pass |
+| N007 | DEC 1455 | 0% | `0` | 0 | 0 | pass |
+| N008 | DEC 1457 | 0.0 | `0.0` | 0.0 over 2 rows | 0.0 over 2 rows | pass |
+| N009 | DEC 1457 | 1.0 | `1.0` | 1.0 over 2 rows | 1.0 over 2 rows | pass |
+| N010 | DEC 1457 | 0.000 pp | `prevalence gap = 0.000 pp` | KS p = 1, prevalence gap = 0.000 pp | KS p = 1, prevalence gap = 0.000 pp | pass |
+| N011 | DEC 1458 | 150 | `150` | 150 | 150 | pass |
+| N012 | DEC 1458 | 150 | `150` | 150 | 150 | pass |
+| N013 | DEC 1459 | 494 | `494` | 494 | 494 | pass |
+| N014 | DEC 1460 | 1,673 | `1,673` | 1,673 | 1,673 | pass |
+| N015 | DEC 1460 | −30 | `-30` | 1 rows | 1 rows | pass |
+| N016 | DEC 1463 | 2,167 | `2,167` | 2,167 | 2,167 | pass |
+| N017 | DEC 1464 | ±0.5 | `tolerance = +/-0.5 log10` | found | found | pass |
+| N018 | DEC 1464 | 89.8% | `89.8` | 89.8 | 89.8 | pass |
+| N019 | DEC 1465 | 99.1% | `99.1` | 99.1 | 99.1 | pass |
+| N020 | DEC 1465 | 1,673 | `1,673` | 1,673 | 1,673 | pass |
+| N021 | DEC 1466 | 25.0% | `25.0` | 25.0 | 25.0 | pass |
+| N022 | DEC 1466 | 58.0% | `58.0` | 58.0 | 58.0 | pass |
+| N023 | DEC 1466 | 63.3% | `63.3` | 63.3 | 63.3 | pass |
+| N024 | DEC 1466 | 79.3% | `79.3` | 79.3 | 79.3 | pass |
+| N025 | DEC 1472 | 150 | `150` | 150 over 14 rows | 150 over 14 rows | pass |
+| N026 | DEC 1472 | 90% | `90` | 140 rows | 140 rows | pass |
+| N027 | DEC 1473 | 0.9667 | `0.9667` | 0.9667 over 7 rows | 0.9667 over 7 rows | pass |
+| N028 | DEC 1473 | 0.9667 | `0.9667` | 0.9667 over 7 rows | 0.9667 over 7 rows | pass |
+| N029 | DEC 1473 | seven | `7` | 7 | 7 | pass |
+| N030 | DEC 1473 | 0.00 | `0.00` | 0.00 | 0.00 | pass |
+| N031 | DEC 1473 | 0.00 pp | `0.00` | 0.00 | 0.00 | pass |
+| N032 | DEC 1473 | 0.00 | `0.00` | 0.00 | 0.00 | pass |
+| N033 | DEC 1473 | 0.00 pp | `0.00` | 0.00 | 0.00 | pass |
+| N034 | DEC 1475 | 0.8 | `0.8` | 0.8 | 0.8 | pass |
+| N035 | DEC 1475 | 2.0 | `2.0` | 2.0 | 2.0 | pass |
+| N036 | DEC 1483 | 2,167 | `2,167` | 2,167 over 35 rows | 2,167 over 35 rows | pass |
+| N037 | DEC 1483 | 0.8 | `0.8` | 0.8 | 0.8 | pass |
+| N038 | DEC 1483 | 2.0 | `2.0` | 2.0 | 2.0 | pass |
+| N039 | DEC 1484 | 0.8965 | `0.8965` | 0.8965 | 0.8965 | pass |
+| N040 | DEC 1484 | 0.8597 | `0.8597` | 0.8597 | 0.8597 | pass |
+| N041 | DEC 1484 | −0.031 | `-0.031` | -0.031 | -0.031 | pass |
+| N042 | DEC 1484 | −0.034 | `-0.034` | -0.034 | -0.034 | pass |
+| N043 | DEC 1484 | −0.028 | `-0.028` | -0.028 | -0.028 | pass |
+| N044 | DEC 1484 | −1.00 | `-1.00` | -1.00 | -1.00 | pass |
+| N045 | DEC 1484 | 0.8696 | `0.8696` | 0.8696 | 0.8696 | pass |
+| N046 | DEC 1484 | 0.8043 | `0.8043` | 0.8043 | 0.8043 | pass |
+| N047 | DEC 1484 | −0.056 | `-0.056` | -0.056 | -0.056 | pass |
+| N048 | DEC 1484 | −0.066 | `-0.066` | -0.066 | -0.066 | pass |
+| N049 | DEC 1484 | −0.046 | `-0.046` | -0.046 | -0.046 | pass |
+| N050 | DEC 1484 | −1.00 | `-1.00` | -1.00 | -1.00 | pass |
+| N051 | DEC 1484 | 0.8369 | `0.8369` | 0.8369 | 0.8369 | pass |
+| N052 | DEC 1484 | 0.7933 | `0.7933` | 0.7933 | 0.7933 | pass |
+| N053 | DEC 1484 | −0.037 | `-0.037` | -0.037 | -0.037 | pass |
+| N054 | DEC 1484 | −1.00 | `-1.00` | -1.00 | -1.00 | pass |
+| N055 | DEC 1484 | 0.9197 | `0.9197` | 0.9197 | 0.9197 | pass |
+| N056 | DEC 1484 | 0.9368 | `0.9368` | 0.9368 | 0.9368 | pass |
+| N057 | DEC 1484 | +1.00 | `+1.00` | +1.00 | +1.00 | pass |
+| N058 | DEC 1489 | 494 | `494` | 494 over 7 rows | 494 over 7 rows | pass |
+| N059 | DEC 1490 | 0.7335 | `0.7335` | 0.7557 | 0.7557 | **FAIL** |
+| N060 | DEC 1490 | 0.5189 | `0.5189` | 0.5189 | 0.5189 | pass |
+| N061 | DEC 1509 | 150 | `150` | 150 over 6 rows | 150 over 6 rows | pass |
+| N062 | DEC 1510 | 3 | `3` | 3 over 6 rows | 3 over 6 rows | pass |
+| N063 | DEC 1510 | 2,000 | `2,000` | 2,000 | 2,000 | pass |
+| N064 | DEC 1511 | 0.467 | `0.467` | 0.467 | 0.467 | pass |
+| N065 | DEC 1511 | 0.387 | `0.387` | 0.387 | 0.387 | pass |
+| N066 | DEC 1511 | 0.544 | `0.544` | 0.544 | 0.544 | pass |
+| N067 | DEC 1511 | 0.500 | `0.500` | 0.500 | 0.500 | pass |
+| N068 | DEC 1511 | 0.420 | `0.420` | 0.420 | 0.420 | pass |
+| N069 | DEC 1511 | 0.580 | `0.580` | 0.580 | 0.580 | pass |
+| N070 | DEC 1511 | 0.200 | `0.200` | 0.200 | 0.200 | pass |
+| N071 | DEC 1511 | 0.138 | `0.138` | 0.138 | 0.138 | pass |
+| N072 | DEC 1511 | 0.262 | `0.262` | 0.262 | 0.262 | pass |
+| N073 | DEC 1511 | 0.269 | `0.269` | 0.269 | 0.269 | pass |
+| N074 | DEC 1511 | 0.200 | `0.200` | 0.200 | 0.200 | pass |
+| N075 | DEC 1511 | 0.340 | `0.340` | 0.340 | 0.340 | pass |
+| N076 | DEC 1511 | 0.967 | `0.967` | 0.967 | 0.967 | pass |
+| N077 | DEC 1511 | 0.933 | `0.933` | 0.933 | 0.933 | pass |
+| N078 | DEC 1511 | 0.993 | `0.993` | 0.993 | 0.993 | pass |
+| N079 | DEC 1511 | 0.967 | `0.967` | 0.967 | 0.967 | pass |
+| N080 | DEC 1511 | 0.933 | `0.933` | 0.933 | 0.933 | pass |
+| N081 | DEC 1511 | 0.993 | `0.993` | 0.993 | 0.993 | pass |
+| N082 | DEC 1521 | 0.000 | `0.000` | 0.000 over 168 rows | 0.000 over 168 rows | pass |
+| N083 | DEC 1522 | 3 | `3` | 3 | 3 | pass |
+| N084 | DEC 341 | 2,167 | `2,167` | 2,167 | 2,167 | pass |
+| N085 | DEC 342 | 2,167 | `2,167` | 2,167 | 2,167 | pass |
+| N086 | DEC 342 | 0% | `0` | 0 | 0 | pass |
+| N087 | DEC 342 | 1.0 | `1.0` | 1.0 over 2 rows | 1.0 over 2 rows | pass |
+| N088 | DEC 346 | 0.9667 | `0.9667` | 0.9667 over 7 rows | 0.9667 over 7 rows | pass |
+| N089 | DEC 346 | 0.9667 | `0.9667` | 0.9667 over 7 rows | 0.9667 over 7 rows | pass |
+| N090 | DEC 346 | seven | `7` | 7 | 7 | pass |
+| N091 | DEC 6320 | 2,167 | `2,167` | 2,167 | 2,167 | pass |
+| N092 | DEC 6322 | 0% | `0` | 0 | 0 | pass |
+| N093 | DEC 6322 | 1.0 | `1.0` | 1.0 over 2 rows | 1.0 over 2 rows | pass |
+| N094 | DEC 6324 | 0.9667 | `0.9667` | 0.9667 over 7 rows | 0.9667 over 7 rows | pass |
+| N095 | DEC 6324 | 0.9667 | `0.9667` | 0.9667 over 7 rows | 0.9667 over 7 rows | pass |
+| N096 | DEC 6324 | seven | `7` | 7 | 7 | pass |
+| N097 | CAP 63 | 0.8 | `0.8` | 0.8 | 0.8 | pass |
+| N098 | CAP 63 | 2 | `2` | 2 | 2 | pass |
+| N099 | CAP 63 | 0.9667 | `0.9667` | 0.9667 over 7 rows | 0.9667 over 7 rows | pass |
+| N100 | CAP 63 | 0.9667 | `0.9667` | 0.9667 over 7 rows | 0.9667 over 7 rows | pass |
+| N101 | CAP 63 | seven | `7` | 7 | 7 | pass |
+| N102 | CAP 63 | 43.4 | `43.4` | 43.4 | 43.4 | pass |
+| N103 | CAP 63 | 23.6 | `23.6` | 23.6 | 23.6 | pass |
+| N104 | CAP 63 | 5.5 | `5.5` | 5.5 | 5.5 | pass |
+| N105 | CAP 63 | 0.8965 | `0.8965` | 0.8965 | 0.8965 | pass |
+| N106 | CAP 63 | 0.8597 | `0.8597` | 0.8597 | 0.8597 | pass |
+| N107 | CAP 63 | −0.031 | `-0.031` | -0.031 | -0.031 | pass |
+| N108 | CAP 63 | −0.034 | `-0.034` | -0.034 | -0.034 | pass |
+| N109 | CAP 63 | −0.028 | `-0.028` | -0.028 | -0.028 | pass |
+| N110 | CAP 63 | −1.00 | `-1.00` | -1.00 | -1.00 | pass |
+| N111 | CAP 63 | 0.8696 | `0.8696` | 0.8696 | 0.8696 | pass |
+| N112 | CAP 63 | 0.8043 | `0.8043` | 0.8043 | 0.8043 | pass |
+| N113 | CAP 63 | −0.056 | `-0.056` | -0.056 | -0.056 | pass |
+| N114 | CAP 63 | −0.066 | `-0.066` | -0.066 | -0.066 | pass |
+| N115 | CAP 63 | −0.046 | `-0.046` | -0.046 | -0.046 | pass |
+| N116 | CAP 63 | −1.00 | `-1.00` | -1.00 | -1.00 | pass |
+| N117 | CAP 63 | 0.8369 | `0.8369` | 0.8369 | 0.8369 | pass |
+| N118 | CAP 63 | 0.7933 | `0.7933` | 0.7933 | 0.7933 | pass |
+| N119 | CAP 63 | −0.037 | `-0.037` | -0.037 | -0.037 | pass |
+| N120 | CAP 63 | −0.041 | `-0.041` | -0.041 | -0.041 | pass |
+| N121 | CAP 63 | −0.033 | `-0.033` | -0.033 | -0.033 | pass |
+| N122 | CAP 63 | −1.00 | `-1.00` | -1.00 | -1.00 | pass |
+| N123 | CAP 63 | 0.9197 | `0.9197` | 0.9197 | 0.9197 | pass |
+| N124 | CAP 63 | 0.9368 | `0.9368` | 0.9368 | 0.9368 | pass |
+| N125 | CAP 63 | +0.013 | `+0.013` | +0.013 | +0.013 | pass |
+| N126 | CAP 63 | +0.011 | `+0.011` | +0.011 | +0.011 | pass |
+| N127 | CAP 63 | +0.015 | `+0.015` | +0.015 | +0.015 | pass |
+| N128 | CAP 63 | +1.00 | `+1.00` | +1.00 | +1.00 | pass |
+| N129 | CAP 63 | 3 | `3` | 3 | 3 | pass |
+| N130 | CAP 71 | 2,167 | `2,167` | 2,167 | 2,167 | pass |
+| N131 | CAP 71 | 0.924 | `0.924` | 0.924 | 0.924 | pass |
+| N132 | CAP 71 | 0.892 | `0.892` | 0.892 | 0.892 | pass |
+| N133 | CAP 71 | 0.857 | `0.857` | 0.857 | 0.857 | pass |
+| N134 | CAP 71 | 150 | `150` | 150 | 150 | pass |
+| N135 | CAP 71 | 0.467 | `0.467` | 0.467 | 0.467 | pass |
+| N136 | CAP 71 | 0.387 | `0.387` | 0.387 | 0.387 | pass |
+| N137 | CAP 71 | 0.544 | `0.544` | 0.544 | 0.544 | pass |
+| N138 | CAP 71 | 0.500 | `0.500` | 0.500 | 0.500 | pass |
+| N139 | CAP 71 | 0.420 | `0.420` | 0.420 | 0.420 | pass |
+| N140 | CAP 71 | 0.580 | `0.580` | 0.580 | 0.580 | pass |
+| N141 | CAP 71 | 0.200 | `0.200` | 0.200 | 0.200 | pass |
+| N142 | CAP 71 | 0.138 | `0.138` | 0.138 | 0.138 | pass |
+| N143 | CAP 71 | 0.262 | `0.262` | 0.262 | 0.262 | pass |
+| N144 | CAP 71 | 0.269 | `0.269` | 0.269 | 0.269 | pass |
+| N145 | CAP 71 | 0.200 | `0.200` | 0.200 | 0.200 | pass |
+| N146 | CAP 71 | 0.340 | `0.340` | 0.340 | 0.340 | pass |
+| N147 | CAP 71 | 0.967 | `0.967` | 0.967 | 0.967 | pass |
+| N148 | CAP 71 | 0.933 | `0.933` | 0.933 | 0.933 | pass |
+| N149 | CAP 71 | 0.993 | `0.993` | 0.993 | 0.993 | pass |
+| N150 | CAP 71 | 3 | `3` | 3 | 3 | pass |
+| N151 | RCL 94 | 0.8 | `0.8` | 0.8 | 0.8 | pass |
+| N152 | RCL 94 | 2.0 | `2.0` | 2.0 | 2.0 | pass |
+| N153 | RCL 94 | 0.9667 | `0.9667` | 0.9667 over 7 rows | 0.9667 over 7 rows | pass |
+| N154 | RCL 94 | 0.9667 | `0.9667` | 0.9667 over 7 rows | 0.9667 over 7 rows | pass |
+| N155 | RCL 94 | seven | `7` | 7 | 7 | pass |
+| N156 | RCL 94 | ±0.5 | `tolerance = +/-0.5 log10` | found | found | pass |
+| N157 | RCL 94 | 2,167 | `2,167` | 2,167 | 2,167 | pass |
+| N158 | RCL 94 | 79.3% | `79.3` | 79.3 | 79.3 | pass |
+| N159 | RCL 229 | 150 | `150` | 150 over 6 rows | 150 over 6 rows | pass |
+| N160 | RCL 318 | 150 | `150` | 150 over 6 rows | 150 over 6 rows | pass |
+
+#### Reported, not part of pass or fail (run 1; run 2's tables are identical where check 2 passed)
+- Items 1–4 of `9c9a3c3`: not held by any output of this run.
+- **Item 6, "43.4"** (DEC 1476, 346; RCL 94), `median_width_mean` of E11/persistence at 90%, s = 1.0: direct/m7_all 43.4458; direct/m7_high_risk 43.4458; anchored/m7_all 43.4458; anchored/m7_high_risk 43.4458.
+- **Item 7, GBM seed sd "0.001–0.003"** (DEC 1522), min and max of `coverage_sd`: all E10+E11 GBM rows 0.0000–0.0416; E10_naive_official/anchored/m7_all/0.8 0.0012–0.0082; E10_naive_official/anchored/m7_all/0.9 0.0058–0.0155; E10_naive_official/anchored/m7_all/0.95 0.0042–0.0162; E10_naive_official/anchored/m7_high_risk/0.8 0.0038–0.0115; E10_naive_official/anchored/m7_high_risk/0.9 0.0154–0.0234; E10_naive_official/anchored/m7_high_risk/0.95 0.0102–0.0214; E10_naive_official/direct/m7_all/0.8 0.0005–0.0029; E10_naive_official/direct/m7_all/0.9 0.0027–0.0037; E10_naive_official/direct/m7_all/0.95 0.0010–0.0040; E10_naive_official/direct/m7_high_risk/0.8 0.0067–0.0139; E10_naive_official/direct/m7_high_risk/0.9 0.0200–0.0416; E10_naive_official/direct/m7_high_risk/0.95 0.0168–0.0346; E11_weighted_rule/anchored/m7_all/0.8 0.0107–0.0203; E11_weighted_rule/anchored/m7_all/0.9 0.0031–0.0100; E11_weighted_rule/anchored/m7_all/0.95 0.0051–0.0126; E11_weighted_rule/anchored/m7_high_risk/0.8 0.0067–0.0176; E11_weighted_rule/anchored/m7_high_risk/0.9 0.0000–0.0077; E11_weighted_rule/anchored/m7_high_risk/0.95 0.0168–0.0278; E11_weighted_rule/direct/m7_all/0.8 0.0057–0.0078; E11_weighted_rule/direct/m7_all/0.9 0.0003–0.0030; E11_weighted_rule/direct/m7_all/0.95 0.0017–0.0026; E11_weighted_rule/direct/m7_high_risk/0.8 0.0133–0.0168; E11_weighted_rule/direct/m7_high_risk/0.9 0.0038–0.0204; E11_weighted_rule/direct/m7_high_risk/0.95 0.0102–0.0192.
+- **Item 8, "ρ = −1.00"** (DEC 344, 6323; RCL 94), `spearman_rho` at 90%: E11_weighted_rule/gbm/direct/m7_all -1.0000; E11_weighted_rule/gbm/direct/m7_high_risk -0.9370; E11_weighted_rule/gbm/anchored/m7_all -1.0000; E11_weighted_rule/gbm/anchored/m7_high_risk -0.9910; E12_cqr_weighted_rule/gbm/direct/m7_all -1.0000; E12_cqr_weighted_rule/gbm/direct/m7_high_risk -0.5766; E12_cqr_weighted_rule/gbm/anchored/m7_all -1.0000; E12_cqr_weighted_rule/gbm/anchored/m7_high_risk -0.3706; E10_naive_official/gbm/direct/m7_all -1.0000; E10_naive_official/gbm/direct/m7_high_risk -0.9636; E10_naive_official/gbm/anchored/m7_all -1.0000; E10_naive_official/gbm/anchored/m7_high_risk -0.9643.
+- **Item 9, the checklist's conditional coverage** (RCL 229, 318), coverage [bootstrap lo, hi], both arms: E11_weighted_rule/gbm/direct 0.5000 [0.4200, 0.5800]; E11_weighted_rule/gbm/anchored 0.4667 [0.3867, 0.5444]; E12_cqr_weighted_rule/gbm/direct 0.2689 [0.2000, 0.3401]; E12_cqr_weighted_rule/gbm/anchored 0.2000 [0.1378, 0.2623]; E11_weighted_rule/persistence/direct 0.9667 [0.9333, 0.9933]; E11_weighted_rule/persistence/anchored 0.9667 [0.9333, 0.9933].
+- **Approximate figures beside table values:**
+  - DEC 1494; 348; 6326, "≈ 0.47 (E11/GBM)": direct 0.5000; anchored 0.4667.
+  - DEC 1495; 348; 6326, "≈ 0.20–0.27 (E12/GBM)": direct 0.2689; anchored 0.2000.
+  - DEC 1495, "≈ 0.27–0.28 (E10/GBM)": direct 0.2800; anchored 0.2711.
+  - DEC 1496; 348; 6327, "≈ 0.96 (persistence)": direct 0.9667; anchored 0.9667.
+  - DEC 1501, "roughly half (learned models)": direct E11_weighted_rule 0.5000; direct E12_cqr_weighted_rule 0.2689; anchored E11_weighted_rule 0.4667; anchored E12_cqr_weighted_rule 0.2000.
+  - DEC 1522, "~0.027 (CQR seed sd)": E12 coverage_sd min 0.0005; E12 coverage_sd max 0.0619.
+- Check 5 stays excluded (median abs Δ ≤ 0.12, 95th percentile ≤ 1.9; 0.926, 0.896). The "95%" CI levels are listed, not compared.
+
+**Hashes:** every table, figure, `04_labelnoise.html`, the regenerated sidecar and both cache files are in `reports/hashes/E14-C0-stage1.sha256.csv`. The regenerated sidecars are kept in `E:/EDI-1/regenerated_sidecars/`; the copies and SHA-256 manifests are in `E:/EDI-1/runs/e14_c0_run1/` and `e14_c0_run2/`.
+
+**Not done:** H-b, Stage 2; any C3a label or coverage; opening `pcv_conventions.csv`; any change to code, tests, notebooks, config, YAMLs, the checker or the wrapper; any rerun; any branch, merge or tag; anything on `main`.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
+
+
+### 2026-12-06 — E14 re-run under C3a: Stage 1 recorded as NOT PASSED as pre-registered; going on to H-b as a stated deviation (decided after the result)
+
+**Status:** Sidh's decisions, recorded by Claude Code on 2026-12-06 (system clock 04:08 IST). Insertion only. They refer to the Stage 1 results in `b5e8ac8`, the run 1 entry and line 1490 annotation in `2402fb4`, and the pre-registration in `ae2cb9a` §C, as amended in `c0f6549` and `9c9a3c3`.
+
+**Decisions (Sidh, 2026-12-06):**
+1. **Stage 1 is recorded as NOT PASSED as pre-registered.** Check 4 failed on one number, N059, in both runs (DECISIONS.md line 1490 at `aeea39d`: written 0.7335, observed 0.7557). The cause is the transcription error annotated in `2402fb4`. Checks 1, 2, 3 and 6 and item 5 passed in both runs.
+2. **Decided after seeing the result, and labelled so:** the C0 reproduction is accepted as sufficient to go on to H-b and, later, Stage 2, **as a stated deviation from §C**. §C (line 6426): "No Stage 2 code is written before Stage 1 passes, unless Sidh says otherwise." §J (line 6618): "Stage 2 does not start unless Stage 1 passed, H-b's facts are recorded, ...". The failure stays visible and **is to be disclosed wherever Stage 2 is reported.**
+3. The judgement that the queued file operations (`PendingFileRenameOperations`) before run 1 and run 2 were not a pending restart is accepted.
+4. The run 2 search cache, `artifacts/search_cache/e6_gbm_00d1cb2ddd3bf10c_seed42.json` (SHA-256 `7569e7a4123f05c8090f8bdb7f4205e160b16435e671fb7b4e3d9211cca8f1a4`), is kept for Stage 2. The run 1 cache stays in `E:/EDI-1/runs/e14_c0_run1/` (SHA-256 `1a288bfc98d69eab757682ad3600e4f39b97ab1642198467633798a033fcefbd`).
+
+**What follows:** a DRAFT pre-registration for H-b (§H, K9 of `ae2cb9a`) is written to `E:/EDI-1/scratch`, not committed. Nothing is run. H-b and Stage 2 each still need Sidh's authorisation, and Stage 2 still needs H-b's facts recorded first (§J of `ae2cb9a`).
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
+
+
+### 2026-12-06 — PRE-REGISTRATION: H-b, independent M1 and M3 on C3a-assembled official-test target CDMs at s = 1 (E14 re-run under C3a)
+
+**Status:** PRE-REGISTRATION, recorded by Claude Code on 2026-12-06 (system clock 04:30 IST) at Sidh's instruction, from the reviewed draft of the same day (SHA-256 `feca9adf…`) with Sidh's decisions written in. Insertion only. **Nothing in it has run; no H-b result exists.** No code existed when the decisions were made.
+- Scope as fixed in §H (K9) of `ae2cb9a`; nothing fixed there is changed here.
+- Every choice not fixed by a source was a numbered question in §M; Sidh's decisions are recorded below and marked in §M.
+- Line numbers: DECISIONS.md at `7ae3628` (lines up to 6807 are the same at `ae2cb9a`). Code and YAML at tag `pcv-code-v3` (`9451035`) unless stated.
+
+**Sidh's decisions (2026-12-06, made before any H-b result exists):**
+1. Questions 1, 2, 3, 5, 6, 7, 8, 9, 10, 11 and 13: option (a).
+2. Question 4: option (a), **plus one more stop condition:** any floor-stratum row where the engine, M1 or M3 value is above −30 and the engine differs from a valid M1 or M3 value by more than `max_abs_any` (0.1), whatever the stratum's classification. These are rows that could change an E14 label. This uses no new threshold.
+3. Question 12: the linking check is added now, not later. Stage 2's unfloored C3a labels at s = 1 must equal H-b's engine values exactly, else stop. It is recorded as a separate amendment to `ae2cb9a`, decided before any H-b result.
+
+#### A. Scope, as fixed (not changed here)
+DECISIONS.md lines 6537–6541, §H of `ae2cb9a` (K9):
+- "**Chosen: H-b**, over all 2,167 official-test target CDMs at s = 1 on C3a-assembled rows, M1 and M3, under item 9's agreement rule (≥ 95% within tau_s, none beyond 0.1, median ≤ 0.005)."
+- "It gets its own pre-registration before any code, and its own authorisation."
+- "**Stage 2 is not authorised until its facts are recorded.**"
+- "On any disagreement or engine error: stop, and Sidh decides."
+- "**Disclosed:** it does not validate the rotation, which is shared code (`apply_convention`), and s other than 1 stays outside it."
+- Line 6608 (§J): "| H-b | its own estimate | its own stop limit, in its own pre-registration |".
+
+Following from this: M2 is not part of H-b; the E3 training-pool set is not part of H-b; s = 1 only.
+
+#### B. What is already known before H-b, and what is not blind
+- **C0, sampled rows** (compare step, lines 5568–5577): every stratum "agree", except the official floor stratum, "not informative" (8 of 30 events lack an M3 value; `agree_m1` False, max |d| 0.1152).
+- **Stage 0** (`d6a22bd`): C3a is defined on all 2,167 rows (0 undefined by criteria 1–5); no rotated correlation with abs value > 1; no `target_log_risk` > 0.
+- **C3a labels at s = 1 for the 270 official sampled rows exist** in `pcv_conventions.csv` (line 6342). H-b does not open that file; the K7 cross-check stays in Stage 2 (lines 6485 and 6630).
+- **Disclosed in advance:** H-b's engine values on C3a rows at s = 1 are, row for row, the unfloored direct-arm C3a labels at s = 1 that Stage 2 will compute.
+  - `rescale.py` builds `y_direct` as `np.maximum(unfloored, floor_sentinel)` from `recompute_pc_for_row(row, ..., covariance_scale=s)` at 200 × 360.
+  - H-b's `engine_eval` calls the same function at the same grid (runner lines 430–440).
+  - Line 6348 lists "any C3a label at s = 1 for the 1,897 official-test target CDMs outside the sample" as not computed by anyone. **H-b computes them.** No coverage is computed, and §M question 11 (option (a), decided) fixes what H-b may report about them.
+
+#### C. Rows, loader, transform, methods
+- **Rows:** every row of `data.official_test_target_cdms(cfg)` (`data.py` line 244): "The target-defining CDM of every official-test event, one row per event." E14 reads the same frame (`labelnoise_runner.py` line 321). The run asserts 2,167 rows and 2,167 distinct `event_uid`, as Stage 0 did.
+- **Row index:** the loader's row position (0 to 2,166), recorded per row. It is used only for seeds (§J; question 6).
+- **C3a transform:** the tag's `apply_convention(row, "C3a", mu_km3_s2=mu)` (runner lines 372–393), **imported and called, not rewritten**. It uses `c3a_source_rotation` (lines 331–351).
+  - mu = 398600.4418 from the YAML (`constants.mu_earth_km3_s2`, line 95).
+  - The returned covariance scale is asserted to be 1.0.
+  - Only the six `c_*` covariance fields may differ from the input row; this is asserted.
+- **Engine:** `engine_eval(new_row, n_radial=200, n_angular=360)` (runner lines 430–440; YAML lines 29–30), covariance scale 1. "errors are captured per event, never raised" (line 431).
+- **Refined engine, for e_s:** the same at `refined_factor` 2, 400 × 720 (YAML line 31).
+- **Independent assembly:** `pc_independent.geometry_from_row(new_row)` (lines 117–126): "Convention C0, assembled independently of the engine: covariances summed, HBR = mean span". On a C3a row it sums the target covariance and the **already-rotated** chaser covariance; this is what "C3a-assembled" means here.
+- **M1:** `log10_pc_m1(g, epsrel=1e-10, limit=500, peak_grid_points=2001)` (lines 173–198; YAML lines 55–64). Non-convergence "is an EVENT-LEVEL FAILURE of M1 for that event" (YAML lines 58–59).
+- **M3:** `log10_pc_m3(g, seed=..., n_samples=1000000, n_escalated=10000000, rel_se_target=0.005, chunk=1000000)` (lines 247–257; YAML lines 66–77). An event still above target at 1e7 is "not informative" for M3 (YAML lines 68–70).
+- **Not used:** M2; `pcv_conventions.csv`; the reported label (except for the strata, §D); `max_risk_*`.
+- **Parameters:** read from `config/experiments/pc_validation.yaml` **at the tag, unchanged** (canonical SHA-256 `7c59124f9934cb89934e81b4cc90a3223e14f7ba9d85c4c9b2ae966260977a72`; question 8).
+
+#### D. Strata
+- The five published bands of the reported label `target_log_risk`, by the tag's `assign_strata` (runner lines 173–186) with `pc_spike.risk_strata_edges` [−30, −15, −10, −6, 0] (`config/default.yaml` line 233).
+- Sizes (YAML line 17, confirmed by Stage 0, `d6a22bd`): floor (== −30) 1,673; (−30, −15] 108; (−15, −10] 138; (−10, −6] 98; (−6, 0] 150.
+- Stratifying by the reported label, not by the C3a engine value, keeps the strata of the C0 comparison and E14's populations (question 1).
+
+#### E. e_s and tau_s for C3a rows
+- **Definition, as fixed** (lines 3489–3491): "`recompute_pc_for_row` and `log10_pc_unfloored` are run at the configured grid of 200 × 360 and at 2× (400 × 720). For each stratum, e_s is the 95th percentile of |Δlog10|."
+- Line 3496: "**Per stratum:** τ_s = max(0.01, 3·e_s) log10." YAML lines 37–38: `tau_floor: 0.01`, `tau_mult: 3.0`.
+- **Code:** `self_convergence_e_s` (runner lines 212–218), "over pairs where both are finite"; `tau_s` (lines 221–222).
+- **For H-b (question 2, option (a), decided):** e_s is recomputed per stratum from the engine at 1× and 2× on **the C3a rows themselves, all rows of the stratum**. The C0 values (lines 5344–5348, from 30 or 150 sampled C0 rows) are reported beside them, not used.
+- The count of non-finite pairs per stratum is reported, as in the C0 table (line 5342).
+
+#### F. Gate: M1 against M3
+- Line 3492: "**M1 vs M3 gate.** The median |Δlog10| must be ≤ 0.005, else **outcome b′**." YAML lines 33–34; `m1_m3_gate` (runner lines 225–232), over events where both are valid.
+- **H-b:** one set, the 2,167 C3a rows. Outcome b′ is a stop (§I).
+
+#### G. Agreement rule (item 9, as fixed)
+- Lines 3497–3502: "**"Agree"** means all three hold: ≥ 95% of the stratum's events lie within τ_s; no event lies beyond 0.1; the median |Δ| is ≤ 0.005." "**Every** out-of-tolerance event is listed." "**The floor stratum is judged on unfloored values.**"
+- Line 4212, item 9 amended: "engine evaluation errors **count as disagreements**; agreement **requires both M1 and M3**".
+- YAML lines 44–53: `require_both_m1_m3: true`; `engine_errors_count_as_disagreement: true`; `missing_independent_value_policy: exclude`; `list_excluded_events_per_stratum: true`; `not_informative_if_frac_missing_above: 0.10`. Set by Sidh on 2026-10-25 "before any real-data run" (lines 4427–4434).
+- **Code:** `classify_stratum` (runner lines 261–300), applied unchanged to d = engine (unfloored) − method, per stratum, with that stratum's tau_s.
+  - A stratum is "not informative" if more than 10% of its events lack an M1 or an M3 value. Otherwise it is "agree" (both methods) or "disagree".
+  - Engine values: unfloored (`engine_log10` = `log10_pc_unfloored`, runner line 547).
+- **Outputs per stratum,** as the C0 compare step: counts, missing counts, fractions within tau_s, medians, maxima, `agree_m1`, `agree_m3`, classification, the out-of-tolerance list, the excluded list.
+
+#### H. The floor stratum
+- **Facts:**
+  - The floor holds 1,673 of the 2,167 rows (77.2%).
+  - In the C0 comparison on 30 sampled floor rows it was "not informative": 8 / 30 = 0.2667 > 0.10 lacked an M3 value (line 5585). `agree_m1` was False, because one event, `test_858`, had |engine − M1| = 0.1152 > 0.1 (lines 5586–5596).
+  - Floor e_s was 4.710e-2, so tau_s was 0.1413 (line 5344), against 0.01 in every other official stratum.
+  - M1 values in the floor reach far below double precision, e.g. "M1 −2426.749" (line 5667); 22 of the 30 sampled floor events had M1 below about −323.3 (lines 5654 and 5666).
+  - M3 escalated for 12 of the 30 (line 5364). At 1e7 the relative SE of the 8 non-informative events ranged 0.005119 to 0.023067 (line 5452).
+- **What the floor means for E14:** E14's direct label is `max(unfloored, −30)` (`rescale.py`, `y_direct`). The anchored arm is undefined where the reported label is at the sentinel (`anchored_defined = np.isfinite(anchor) & (y_reported > floor_sentinel)`). A disagreement between unfloored values that both lie below −30 cannot change an E14 label.
+- **Rule (question 3, option (a), decided):** the floor stratum is classified by item 9 exactly as above, on unfloored values (line 3502), including the 10% "not informative" rule. This follows the C0 precedent: "**The official floor stratum will be classified by the rule exactly as the compare step computes it.** That classification is not a new decision." (`b3aef60`, line 5413).
+- **Reported beside it, descriptive only, not part of any classification:**
+  - the number of floor rows where the engine or a valid M1 or M3 value lies above −30;
+  - among those, the number where |d| > tau_s or > 0.1.
+- These are the rows where a floor disagreement could reach an E14 direct label.
+- **Decision 2:** any such floor row where the engine differs from a valid M1 or M3 value by more than 0.1 is a stop (§I), whatever the stratum's classification.
+
+#### I. Stop rules
+- K9 (line 6540): "On any disagreement or engine error: stop, and Sidh decides."
+- **Decided (question 4, option (a), plus decision 2):** H-b's outcome is "stop" if any of these holds:
+  - any engine evaluation error, at 1× or 2×, on any row;
+  - gate outcome b′;
+  - any stratum classified "disagree";
+  - any floor-stratum row where the engine, M1 or M3 value is above −30 and the engine differs from a valid M1 or M3 value by more than `max_abs_any` (0.1), whatever the stratum's classification (decision 2).
+- A stratum classed "not informative" is reported with its denominators. It is not by itself a stop: the C0 precedent above was not a stop. Question 4 lists the stricter options, including whether `agree_m1` or `agree_m3` False inside a "not informative" stratum is a stop.
+- **When (question 5, option (a), decided):** the run evaluates all 2,167 rows to completion and classifies, so that the facts are complete. "Stop" means nothing further runs (no second run, no Stage 2), a facts-only entry is written, and Sidh decides.
+- An exception raised by the run itself (not an engine evaluation error, which is captured per event) ends the run at once. Its facts are recorded.
+- **Also stops:** the stop limit (§K), commit headroom below 6 GB on the 5-second sampler, any `.write_lock` conflict, a failed guard.
+- No retry. No threshold or rule changes after any output exists.
+
+#### J. Code plan, tests, tag, seeds, outputs, hashes (nothing is written in this step)
+- **Branch and tag (question 7, option (a), decided):**
+  - the branch `e14-c3a` that §I of `ae2cb9a` already plans, from tag `pcv-code-v3`;
+  - merge `phase5/e15-decision-cost` once it holds the committed H-b pre-registration, so that it is an ancestor of HEAD (precedent `718bc7c`, line 6551);
+  - annotated tag `e14c3a-hb-v1` where the full suite passes;
+  - Stage 2's `e14c3a-code-v1` (line 6586) comes later on the same branch;
+  - nothing touches `main`.
+- **New module** `src/kelvins_conformal/models/pcv_c3a_hb.py`. It **imports, not copies**, from `pc_validation_runner`: `apply_convention`, `engine_eval`, `self_convergence_e_s`, `tau_s`, `m1_m3_gate`, `classify_stratum`, `assign_strata`, `load_pcv_config`, `canonical_sha256`, `_resolve_commit`, `_is_ancestor`. From `pc_independent`: `geometry_from_row`, `log10_pc_m1`, `log10_pc_m3`. From `data`: `official_test_target_cdms`.
+  - **Steps:**
+    1. `engine`: C3a transform; engine at 1× and 2× for all rows; per-stratum e_s, tau_s.
+    2. `independent`: M1 and M3 for all rows.
+    3. `compare`: gate, per-stratum classification, out-of-tolerance and excluded lists, the floor descriptive counts (§H), the H-b outcome flag (§I).
+  - **CLI:** `kc pc-validate-c3a <step> --prereg-commit <sha>`.
+- **Guard:**
+  - `--prereg-commit` required; it resolves to an ancestor of HEAD;
+  - DECISIONS.md at that commit holds the H-b pre-registration heading as a heading line, not a mention;
+  - the validation YAML's canonical SHA-256 equals `7c59124f…`.
+  - Same design as §I (line 6568); it reuses `_resolve_commit`, `_is_ancestor`, `canonical_sha256`. `verify_prereg` itself is not reused: it requires the Pc-validation headings.
+- **Unchanged, asserted by a test against the tag's blob hashes:** `pc_foster.py`, `pc_independent.py`, `pc_validation_runner.py`, `rescale.py`, `data.py`, `config/experiments/pc_validation.yaml`, `config/default.yaml`.
+- **Seeds (question 6, option (a), decided):** M3 seed = `seed` + `m3.seed_offset` + row index = 42 + 0 + loader position. This is the YAML rule (lines 76–77), with the loader position in place of the sample index. M3 is the only stochastic part; each row's seed is recorded.
+- **Tests, written first and committed failing; then the code:**
+  1. The imported functions are the runner's and `pc_independent`'s objects (identity), not copies.
+  2. On a synthetic row with an offset chaser, the C3a row differs from the input in exactly the six `c_*` fields, and the scale is 1.0.
+  3. `geometry_from_row` on the C3a row differs from that on the C0 row (an offset chaser), and equals a hand assembly of C_target + R·C_chaser·Rᵀ on that row.
+  4. On synthetic rows, the module's engine value equals `engine_eval(apply_convention(row, "C3a")[0])` exactly.
+  5. Seeds: 42 + position, recorded per row.
+  6. The outcome flag: an engine error at 1× or 2× gives "stop"; gate b′ gives "stop"; a "disagree" stratum gives "stop"; a "not informative" stratum alone does not (question 4, option (a)).
+  7. The floor descriptive counts on a synthetic set with values on both sides of −30.
+  8. The guard refuses: no commit, a non-ancestor, a missing heading, a mention instead of a heading, a changed YAML.
+  9. The unchanged-files assertion.
+  10. Output paths: `pcvc3a_*` tables only, written atomically. The module never opens `pcv_conventions.csv`; a test asserts the file name does not occur in the module.
+  11. Decision 2: on a synthetic floor set, a row with an engine, M1 or M3 value above −30 and |engine − valid M1 or M3| > 0.1 gives "stop" even when the stratum is "not informative" or "agree"; the same difference with all three values at or below −30 does not; an invalid M1 or M3 value is not compared.
+- **One mutation:** replace `"C3a"` with `"C0"` in the transform call. Tests 2, 3 and 4 must fail. Then the file is restored byte for byte.
+- **Outputs (question 9, option (a), decided):** `reports/tables/` (gitignored), as the Pc-validation steps did:
+  - `pcvc3a_engine.csv`, `pcvc3a_self_convergence.csv`, `pcvc3a_independent.csv`, `pcvc3a_gate.csv`, `pcvc3a_agreement.csv`, `pcvc3a_out_of_tolerance.csv`, `pcvc3a_excluded.csv`, `pcvc3a_floor_descriptive.csv`;
+  - one provenance JSON per step (commit, prereg commit, YAML SHA-256, base config hash, input file SHA-256, `sys.version`).
+- **Determinism (question 10, option (a), decided):** a second run at the same commit into a separate folder. All CSV tables byte-identical across the two, as for the Pc-validation stages (line 5375).
+- **Hashes:** `reports/hashes/PCVC3A-hb.sha256.csv`, columns as `PCV-stage4.sha256.csv`, with `identical_across_two_runs`.
+- **Input check before the run:** the 6 `data_raw` files and `events.parquet` against `reports/hashes`, as for Stage 0 and Stage 1.
+- **Environment:** `E:/EDI-1/venv-py31311` (CPython `3.13.11 (tags/v3.13.11:6278944, Dec  5 2025, 16:26:58) [MSC v.1944 64 bit (AMD64)]`); every command sources `E:/EDI-1/env.sh`; `PYTHONDONTWRITEBYTECODE=1`; detached start, as for Stage 1.
+
+#### K. Runtime and stop limit
+- **Source:** `E:/EDI-1/scratch/pcv_timing.json` (SHA-256 `22d792cda5472513614cbe0b2c3e607bf074064bb618b3b5b8f2a912bdfbf7b1`, measured 2026-10-25 on Python 3.13.11):
+  - engine 1× median 3.08 ms, max 5.88 ms;
+  - engine 2× median 20.5 ms, max 37.9 ms;
+  - M1 median 2.23 ms, bound 13.0 ms;
+  - M3 0.0787 s at 1e6 and 0.7827 s at 1e7.
+
+| Part, 2,167 rows | Typical | Upper |
+|---|---|---|
+| engine 1× | 6.7 s | 12.8 s |
+| engine 2× | 44.4 s | 82.2 s |
+| M1 | 4.8 s | 28.3 s (bound) |
+| M3 | 170.5 s (no escalation) | 1,866.6 s (every row escalates: 2,167 × (0.0787 + 0.7827) s) |
+| load, transform, classify | about 60 s | about 60 s |
+| **Total, one run** | **about 4.8 min** | **about 34.2 min (2,049.8 s)** |
+
+- The upper figure matches §H's "M3 about 3 min, up to about 31 min if every row escalates" (line 6543).
+- **Stop limit:** 2× the upper estimate, as in line 5331 ("a step over 2x that upper bound"): **4,099.6 s (68.3 min) per run.**
+- Commit headroom ≥ 6 GB before each run; the 5-second sampler for the whole run, logging to `E:/EDI-1/logs/pcvc3a_hb_run<n>_commit.log`. Any sample below 6 GB stops the run.
+
+#### L. What H-b cannot show
+- **It does not validate the rotation.** `apply_convention` and `c3a_source_rotation` are shared: the engine and M1/M3 both receive the same rotated `c_*` fields. The rotation is covered only by the tag's tests, e.g. `test_c3a_source_formulation_is_exact_for_circular_orbits_1_km_apart` (`tests/test_pc_validation_c3_geometry.py` line 152).
+- **It does not show that C3a is the right convention.** That rests on the ESA Space Debris Office, personal communication, 26 October 2026, and the amendments of 2026-10-26 and 2026-10-27 (lines 4705, 4808).
+- **It does not cover s ≠ 1**, where Stage 2 also evaluates the engine.
+- **It shares the model with the engine:** both sides use the 2D short-encounter Gaussian-over-disk formulation, the same row fields, and the summed covariance with HBR = mean span ("It implements the **same conventions** as the engine", line 3464 onwards, quoted at line 6527). It tests the integration and the code on C3a inputs, not the physics.
+- **It runs no M2.**
+- **It cannot be blind:**
+  - the C0 comparison on the sampled rows is public (lines 5568–5577);
+  - C3a labels at s = 1 exist for the 270 official sampled rows (line 6342);
+  - H-b itself computes the direct-arm C3a labels at s = 1 for every row before Stage 2 (§B).
+- **It probably cannot classify the floor stratum.** On C0 it was "not informative" for lack of M3 values (§H); with 1,673 rows the same rule applies, and a "not informative" floor is not an agreement.
+- It says nothing about coverage, about E3, E14, Gate 3 or Contribution 2, or about Stage 1, which is recorded as not passed (`7ae3628`).
+
+#### M. Questions put to Sidh, and the decisions recorded
+1. **Strata.** (a) The five published bands of the reported label, as in the C0 comparison and E14 (**chosen**). (b) Bands of the C3a engine value. (c) No strata, one pooled classification.
+2. **e_s and tau_s for C3a rows.**
+   - (a) **Chosen:** recompute e_s per stratum from the engine at 1× and 2× on all C3a rows of the stratum; tau_s = max(0.01, 3·e_s); the C0 sample values reported beside them.
+   - (b) Reuse the C0 sample's tau_s (lines 5344–5348).
+   - (c) The larger of (a) and (b) per stratum.
+3. **Floor stratum.**
+   - (a) **Chosen:** classified by item 9 unchanged, on unfloored values, including the 10% "not informative" rule, as in the C0 precedent (line 5413); plus the descriptive counts of §H (rows above −30), reported only.
+   - (b) As (a), but the floor's classification is reported only and does not enter the stop rule.
+   - (c) Judge the floor on floored values. This would contradict line 3502 ("judged on unfloored values"), so it needs an amendment to item 9 and is **not recommended**.
+4. **What stops H-b.**
+   - (a) **Chosen, plus decision 2:** any engine error (1× or 2×), gate b′, or any stratum "disagree"; "not informative" alone does not stop. Decision 2 adds: any floor row with an engine, M1 or M3 value above −30 and |engine − valid M1 or M3| > 0.1.
+   - (b) As (a), plus any "not informative" stratum.
+   - (c) As (b), plus `agree_m1` or `agree_m3` False in any stratum, whatever its classification (in C0 this would have stopped on the floor's `agree_m1` False).
+   - (d) Engine errors at 1× only (the 2× run feeds only e_s).
+5. **When to stop.** (a) **Chosen:** evaluate all rows, classify, then stop the progression; facts-only entry. (b) Abort the run at the first engine error.
+6. **M3 seeds.**
+   - (a) **Chosen:** 42 + loader position (0 to 2,166).
+   - (b) 42 + position after sorting by `event_uid`.
+   - (c) A new offset (for example `m3.seed_offset` + 2,000,000) so that no H-b seed equals a seed of the C0 sample. That requires a new constant, since the YAML is not changed.
+7. **Branch and tag.**
+   - (a) **Chosen:** branch `e14-c3a` (planned in §I) with the H-b module first; tag `e14c3a-hb-v1`.
+   - (b) A new step inside `pc_validation_runner.py` on `pc-validation`, tag `pcv-code-v4`. This changes a file that Stage 2's unchanged-files test lists, so it is **not recommended**.
+8. **Parameters.**
+   - (a) **Chosen:** the pre-registered YAML at the tag, unchanged (`7c59124f…`); the H-b scope (rows, s = 1, M1 and M3) fixed in code and in this entry.
+   - (b) A new YAML for H-b that copies the needed keys.
+9. **Output location.** (a) **Chosen:** `reports/tables/pcvc3a_*` (gitignored), as the Pc-validation steps did. (b) An `--out-dir` outside the repository, as K5 does for Stage 2.
+10. **Determinism check.** (a) **Chosen:** a second run into a separate folder, all CSV tables byte-identical. (b) One run only.
+11. **What the H-b results entry may report about the C3a values themselves.**
+    - (a) **Chosen:** agreement statistics, out-of-tolerance, excluded and error lists, the floor descriptive counts, and hashes; no comparison of the C3a engine values with the reported labels and no within-0.5 figure; the per-event table is hashed, not summarised.
+    - (b) Also per-stratum medians of the C3a engine values.
+    - (c) No restriction.
+12. **A later check linking H-b to Stage 2.** Stage 2's unfloored C3a labels at s = 1 should equal H-b's engine values exactly. This would add a check to §E or §I of `ae2cb9a`, which this draft does not change.
+    - (a) Not chosen: propose it as a separate amendment after H-b's facts are recorded.
+    - (b) Not chosen: do not add it.
+    - **Chosen (decision 3):** added now, before any H-b result, as a separate amendment to `ae2cb9a` recorded with this entry.
+13. **Stop limit.** (a) **Chosen:** 2× the upper estimate, 4,099.6 s (68.3 min) per run. (b) A different multiple.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
+
+
+### 2026-12-06 — AMENDMENT to the E14 re-run pre-registration (ae2cb9a): Stage 2's C3a labels at s = 1 must equal H-b's engine values
+
+**Status:** decided by Sidh on 2026-12-06 **before any H-b result exists** (decision 3 of the H-b pre-registration recorded immediately above). Recorded by Claude Code; insertion only. It adds one check to Stage 2 of `ae2cb9a` (§D, §E, §I). Nothing else in `ae2cb9a` changes.
+
+**The check.**
+- For each of the 2,167 official-test target CDMs, Stage 2's unfloored C3a label at s = 1 (`log10_pc_unfloored` from `rescale.regenerate_labels` on the C3a frame) must equal H-b's engine value (`engine_log10` in H-b's `pcvc3a_engine.csv`, run 1, the file hashed in H-b's hash record) **exactly**.
+- Rows are matched on `event_uid`; both sets must hold the same 2,167 `event_uid`.
+- Equality is float equality of the parsed values (`float_precision="round_trip"`). Equal infinities count as equal. A NaN on either side is a mismatch.
+- **Any mismatch, or a missing row on either side: stop**, before any C3a coverage is computed. Facts only; Sidh decides.
+
+**Why both should be equal.** Both call `pc_foster.recompute_pc_for_row` on the row from the tag's `apply_convention(row, "C3a", mu_km3_s2=398600.4418)`, at 200 × 360 and covariance scale 1. H-b uses `engine_eval` (runner lines 430–440); Stage 2 uses `rescale.regenerate_labels` (lines 117–120). Unequal values would mean the two paths do not evaluate the same thing.
+
+**Where it runs.** In Stage 2's order of work (`ae2cb9a` §D):
+- immediately after the C3a labels exist, beside the K7 cross-check, and before any C3a coverage is computed;
+- it is part of the in-process checks of §E, so a mismatch writes no `e14c3a_*` coverage table.
+
+**Code and test (for Stage 2's code round, under §I of `ae2cb9a`):**
+- the Stage 2 runner reads H-b's `pcvc3a_engine.csv` from a path given on the command line and checks its SHA-256 against H-b's hash record before use;
+- one more test: on a synthetic set, an exact match passes; one differing value, a NaN, or a missing `event_uid` stops before any coverage is computed.
+
+**Not changed:** the K7 cross-check, every other check of §E, the F rules, §J's stop limits and order, and H-b itself.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
+
+
 ## Gate Outcomes
 
 *(Populated at each gate: date, gate number, decision — GO / PIVOT / NO-GO, summary evidence, decided by.)*
