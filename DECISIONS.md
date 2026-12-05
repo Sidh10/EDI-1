@@ -7328,6 +7328,21 @@ DEC = DECISIONS.md at `aeea39d`; CAP = `reports/manuscript_captions.md`; RCL = `
 **Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
 
 
+### 2026-12-06 — E14 re-run under C3a: Stage 1 recorded as NOT PASSED as pre-registered; going on to H-b as a stated deviation (decided after the result)
+
+**Status:** Sidh's decisions, recorded by Claude Code on 2026-12-06 (system clock 04:08 IST). Insertion only. They refer to the Stage 1 results in `b5e8ac8`, the run 1 entry and line 1490 annotation in `2402fb4`, and the pre-registration in `ae2cb9a` §C, as amended in `c0f6549` and `9c9a3c3`.
+
+**Decisions (Sidh, 2026-12-06):**
+1. **Stage 1 is recorded as NOT PASSED as pre-registered.** Check 4 failed on one number, N059, in both runs (DECISIONS.md line 1490 at `aeea39d`: written 0.7335, observed 0.7557). The cause is the transcription error annotated in `2402fb4`. Checks 1, 2, 3 and 6 and item 5 passed in both runs.
+2. **Decided after seeing the result, and labelled so:** the C0 reproduction is accepted as sufficient to go on to H-b and, later, Stage 2, **as a stated deviation from §C**. §C (line 6426): "No Stage 2 code is written before Stage 1 passes, unless Sidh says otherwise." §J (line 6618): "Stage 2 does not start unless Stage 1 passed, H-b's facts are recorded, ...". The failure stays visible and **is to be disclosed wherever Stage 2 is reported.**
+3. The judgement that the queued file operations (`PendingFileRenameOperations`) before run 1 and run 2 were not a pending restart is accepted.
+4. The run 2 search cache, `artifacts/search_cache/e6_gbm_00d1cb2ddd3bf10c_seed42.json` (SHA-256 `7569e7a4123f05c8090f8bdb7f4205e160b16435e671fb7b4e3d9211cca8f1a4`), is kept for Stage 2. The run 1 cache stays in `E:/EDI-1/runs/e14_c0_run1/` (SHA-256 `1a288bfc98d69eab757682ad3600e4f39b97ab1642198467633798a033fcefbd`).
+
+**What follows:** a DRAFT pre-registration for H-b (§H, K9 of `ae2cb9a`) is written to `E:/EDI-1/scratch`, not committed. Nothing is run. H-b and Stage 2 each still need Sidh's authorisation, and Stage 2 still needs H-b's facts recorded first (§J of `ae2cb9a`).
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
+
+
 ## Gate Outcomes
 
 *(Populated at each gate: date, gate number, decision — GO / PIVOT / NO-GO, summary evidence, decided by.)*
