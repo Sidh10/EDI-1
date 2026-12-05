@@ -6258,6 +6258,53 @@ The script uses only the C0 rows of the E3 set, and prints only these checks. **
 **Recorded by:** Claude Code, at Sidh's instruction (2026-11-01).
 
 
+### 2026-12-05 — Pc validation: review of E3 and E14 after the conventions flags - E14 re-run under C3a to be pre-registered
+
+**Status:** DECISION (Sidh), recorded by Claude Code on 2026-12-05 at Sidh's instruction. Insertion only. **Facts only.**
+- **Nothing was run.** No experiment, no `kc labelnoise`, no Pc engine evaluation on real events.
+- **Not changed:** code, tests, notebooks, config, YAMLs, tags, branches, `main`.
+- **Heads when recorded:** `phase5/e15-decision-cost` `aeea39d`; `pc-validation` `9451035` (tag `pcv-code-v3`); `main` `640fda6`.
+
+**The rules that require this review,** verbatim (line breaks joined):
+- Confirmation entry (`d181408`), "Decision rule (fixed before running)", lines 4377–4382 at `aeea39d`: "**If any convention other than C1 changes overall within-0.5 agreement, in either set, by more than 10 percentage points relative to C0:**" / "report it as a **finding**;" / "**flag E3's partial-hold disposition** (Assumption A4: 65.0% against an 80% bar) for Sidh's review;" / "**flag E14** for Sidh's review, since its labels come from the same engine and the same C0 input assembly (`rescale.py:117–120`)."
+- Same entry, lines 4392–4394: "**C4a vs C4b** are reported side by side against `max_risk_estimate`. If they differ by more than 10 pp, that is a finding on scaling semantics, flagged against E14's Q-LBL-02 resolution for Sidh's review."
+- C3a amendment (`fb4f957`), line 4718: "6. **The existing 10 pp flag rule applies to C3a.** If C3a changes overall within-0.5 agreement, in either set, by more than 10 percentage points relative to C0, it is reported as a finding, and E3's partial-hold disposition and E14 are flagged for Sidh's review."
+
+**The rule outcomes that triggered it,** quoted from "RESULTS: Pc validation, conventions step (definitions fixed in 60445bb)" (`aeea39d`, lines 6162–6177, flagged rows only, and lines 6229–6230):
+
+| Set | Convention | Rows | Within | Primary overall | Change vs C0 (pp) | 95% CP (descriptive) | `finding_flag_e3_e14` |
+|---|---|---|---|---|---|---|---|
+| official | C3a | 270 | 261 | 0.9667 | +26.296 | [0.9377, 0.9846] | **yes** |
+| official | C4a | 270 | 236 | 0.8741 | +17.037 | [0.8285, 0.9112] | **yes** |
+| official | C4b | 270 | 138 | 0.5111 | −19.259 | [0.4498, 0.5722] | **yes** |
+| e3 | C3a | 100 | 97 | 0.9700 | +32.000 | [0.9148, 0.9938] | **yes** |
+| e3 | C4a | 100 | 88 | 0.8800 | +23.000 | [0.7998, 0.9364] | **yes** |
+| e3 | C4b | 100 | 31 | 0.3100 | −34.000 | [0.2213, 0.4103] | **yes** |
+
+- "**official:** 0.8741 vs 0.5111, a difference of **36.296 pp**; exceeds 10 pp: **yes**."
+- "**e3:** 0.8800 vs 0.3100, a difference of **57.000 pp**; exceeds 10 pp: **yes**."
+
+**Decisions recorded by Sidh in sending this instruction:**
+1. **In the review of E3's partial hold and E14 that the flag rules require: pre-register a re-run of E14 under C3a, and keep the C0 results on record.**
+2. **The recorded C0 results for E3 and E14, E3's partial-hold disposition and the Gate 3 decision stand as recorded.** This step replaces none of them and reopens none of them.
+3. **E3 under C3a is already known from the conventions step (97 of 100 on the E3 set).** No revised E3 verdict is made here. Any later one must be labelled post hoc.
+4. **The re-run keeps E14's scaling grid and variance-scale semantics (Q-LBL-02 (a)) unchanged.** The review of Q-LBL-02 raised by the C4a-vs-C4b rule stays open.
+
+**What is already known at this commit:**
+- **C3a recomputed values at s = 1 exist for the sampled rows of the conventions step:** 270 official-test target CDMs and the 100 E3 training CDMs, in `pcv_conventions.csv` (SHA-256 `a83d82e4408e05ebc3e0be786f306700421537aab544bbfdf83c46c7068f13f5`), floored (`log10_pc`) and unfloored (`log10_pc_unfloored`).
+  - The official sample's (−6, 0] stratum has n = 150: all 150 official high-risk events (decision 3 of `60445bb`, line 6052: "the top stratum is 55.6% of the sample (150 of 270) against 6.9% of the population (150 of 2,167)").
+  - **A pre-registration of the E14 re-run is therefore not blind to those labels.**
+- The C3a per-stratum within-0.5 agreement for both sets is on record (results entry, lines 6187 and 6194).
+- **No E14 quantity under C3a has been computed as coverage.** No C3a label has been computed at any s other than 1, and none at s = 1 for the 1,897 official-test target CDMs outside the sample.
+
+**What stands and what stays open:**
+- The C0 results of E3 and E14, the 2026-09-16 A4 / Q-LBL-01 entry (PARTIAL HOLD) and both 2026-09-18 Gate 3 entries are unchanged (decision 2).
+- The Q-LBL-02 review raised by the C4a-vs-C4b rule stays open (decision 4).
+- The draft pre-registration is written outside the repository, to `E:/EDI-1/scratch/e14_c3a_prereg_draft.md`, and is not committed with this entry.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-05).
+
+
 ## Gate Outcomes
 
 *(Populated at each gate: date, gate number, decision — GO / PIVOT / NO-GO, summary evidence, decided by.)*
