@@ -7097,6 +7097,237 @@ Each is an exact-equality test (`numpy.array_equal` on float64, or byte equality
 **Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
 
 
+### 2026-12-06 — RESULTS: E14 re-run under C3a, Stage 1 (C0 reproduction gate), both runs (facts only)
+
+**Status:** facts only, recorded by Claude Code on 2026-12-06 (system clock 03:57 IST). Insertion only. Stage 1 as pre-registered in `ae2cb9a` §C, amended in `c0f6549` and `9c9a3c3`, with checker, wrapper and number list fixed in `b2a9305`. Run 1 and the authorisation of run 2 after its result are in `2402fb4`. **Whether Stage 1 counts as passed is Sidh's.** H-b and Stage 2 have not run.
+
+#### Runs
+| | run 1 | run 2 |
+|---|---|---|
+| kc start | 2026-12-06T02:31:22+05:30 | 2026-12-06T03:24:00+05:30 |
+| kc end | 2026-12-06T03:06:58+05:30 | 2026-12-06T03:56:31+05:30 |
+| duration | 2135.8 s (35.6 min) | 1950.5 s (32.5 min) |
+| exit code, stop | 0, none | 0, none |
+| headroom before; lowest of samples | 27.43 GB; 19.46 GB of 428 | 22.43 GB; 16.99 GB of 391 |
+| pre-run gates | all pass | all pass |
+| files changed between listings (check 6) | 22 | 22 |
+| search cache file SHA-256 | `1a288bfc98d69eab757682ad3600e4f39b97ab1642198467633798a033fcefbd` (moved to `E:/EDI-1/runs/e14_c0_run1/`) | `7569e7a4123f05c8090f8bdb7f4205e160b16435e671fb7b4e3d9211cca8f1a4` (stays in `artifacts/search_cache/` for Stage 2) |
+
+- Interpreter: `3.13.11 (tags/v3.13.11:6278944, Dec  5 2025, 16:26:58) [MSC v.1944 64 bit (AMD64)]` (`E:/EDI-1/venv-py31311`; the sidecar records "3.13.11"). Both runs detached at `pcv-code-v3` (`9451035`), launched detached through WMI, `PYTHONDONTWRITEBYTECODE=1`.
+- Run 2 was started by `e14c3a_stage1_run2_orchestrator.py` (`9bec66619f7d8b73d6a77f6fa33e25e89b29cd443d00a3ae79fe4ade574c80aa`) through `e14c3a_stage1_launch_run2.ps1` (`203292f5eaa53e26dce4ace85ac8a7c6d70fc748565a1c84fb3b75d1568986b3`). The wrapper (`559794e4c2cf4e1c…`) and checker (`46d22dbca2da919b…`) are the files recorded in `b2a9305`, unchanged.
+- Before run 2, `PendingFileRenameOperations` held 13 queued operations, all delayed deletes: Gaming Services and Microsoft Office update leftovers, Office font files and a printer-driver folder. The Windows Update and servicing restart flags were absent. As before run 1, this was judged not to be a pending restart; that judgement is open to Sidh.
+- Sleep and hibernate on AC were never; the machine was on AC throughout.
+
+#### Checks
+| check | run 1 | run 2 |
+|---|---|---|
+| wrapper (exit 0, no stop, post-steps done) | **pass** | **pass** |
+| 1: three table hashes equal the manifest | **pass** | **pass** |
+| 3: `best_objective_value` = 23.801101479171347 | **pass** | **pass** |
+| 4: 160 numbers at written precision | **FAIL**, 159 of 160 | **FAIL**, 159 of 160 |
+| item 5: no label `ValueError` | **pass** | **pass** |
+| 6: writes only to allowed paths; clean tree; HEAD unchanged | **pass** | **pass** |
+| 2: all 9 tables byte-identical across runs | **pass** (both) | |
+| 3: `best_params` and `best_objective_value` equal across runs | **pass** (both) | |
+
+- **Checker overall (full mode): all pass = False.** Results file `E:/EDI-1/runs/e14_c0_checks_full.json`.
+- **Run 1, failed:** N059, DEC line 1490: written 0.7335, observed 0.7557.
+- **Run 2, failed:** N059, DEC line 1490: written 0.7335, observed 0.7557.
+- `best_params` run 1: `{"learning_rate": 0.02, "num_leaves": 63, "min_data_in_leaf": 40, "feature_fraction": 0.5, "bagging_fraction": 1.0, "lambda_l2": 0.0}`; run 2: `{"learning_rate": 0.02, "num_leaves": 63, "min_data_in_leaf": 40, "feature_fraction": 0.5, "bagging_fraction": 1.0, "lambda_l2": 0.0}`. `best_objective_value` run 1 23.801101479171347, run 2 23.801101479171347.
+- Tables not byte-identical across runs: none.
+- Other outputs across runs: the 5 PNG figures are byte-identical. The rest differ only in run metadata: the sidecar in `executed_utc` only; the cache file in `wall_clock_seconds` only (as `runner.py` line 567 leads one to expect); the 5 PDF figures are byte-identical once `/CreationDate` is removed; `04_labelnoise.html` differs in 12 lines: `executed_utc` and the kernel's temporary folder name (`ipykernel_<pid>`) in 5 printed matplotlib warnings.
+
+#### Stage 2 stop limit (§J)
+§J gives Stage 2 a stop limit of 1 h 05 min, replaced by twice the measured Stage 1 time of the longer run where that is larger. The longer run is run 1, 2135.8 s; twice that is 4271.6 s (71.2 min). **Stage 2 stop limit: 4271.6 s (71.2 min)**, the replacement.
+
+#### Every listed number (check 4)
+DEC = DECISIONS.md at `aeea39d`; CAP = `reports/manuscript_captions.md`; RCL = `REVIEWER_CHECKLIST.md`. Mapping as listed in `b2a9305`.
+
+| id | source | written | compared as | run 1 observed | run 2 observed | result |
+|---|---|---|---|---|---|---|
+| N001 | DEC 1447 | 24 | `24` | 24 | 24 | pass |
+| N002 | DEC 1448 | 23.801101479171347 | `23.801101479171347` | 23.801101479171347 | 23.801101479171347 | pass |
+| N003 | DEC 1450 | 0.9239 | `0.9239` | 0.9239 | 0.9239 | pass |
+| N004 | DEC 1450 | 0.8920 | `0.8920` | 0.8920 | 0.8920 | pass |
+| N005 | DEC 1454 | 2,167 | `2,167` | 2,167 | 2,167 | pass |
+| N006 | DEC 1454 | 2,167 | `2,167` | 2,167 | 2,167 | pass |
+| N007 | DEC 1455 | 0% | `0` | 0 | 0 | pass |
+| N008 | DEC 1457 | 0.0 | `0.0` | 0.0 over 2 rows | 0.0 over 2 rows | pass |
+| N009 | DEC 1457 | 1.0 | `1.0` | 1.0 over 2 rows | 1.0 over 2 rows | pass |
+| N010 | DEC 1457 | 0.000 pp | `prevalence gap = 0.000 pp` | KS p = 1, prevalence gap = 0.000 pp | KS p = 1, prevalence gap = 0.000 pp | pass |
+| N011 | DEC 1458 | 150 | `150` | 150 | 150 | pass |
+| N012 | DEC 1458 | 150 | `150` | 150 | 150 | pass |
+| N013 | DEC 1459 | 494 | `494` | 494 | 494 | pass |
+| N014 | DEC 1460 | 1,673 | `1,673` | 1,673 | 1,673 | pass |
+| N015 | DEC 1460 | −30 | `-30` | 1 rows | 1 rows | pass |
+| N016 | DEC 1463 | 2,167 | `2,167` | 2,167 | 2,167 | pass |
+| N017 | DEC 1464 | ±0.5 | `tolerance = +/-0.5 log10` | found | found | pass |
+| N018 | DEC 1464 | 89.8% | `89.8` | 89.8 | 89.8 | pass |
+| N019 | DEC 1465 | 99.1% | `99.1` | 99.1 | 99.1 | pass |
+| N020 | DEC 1465 | 1,673 | `1,673` | 1,673 | 1,673 | pass |
+| N021 | DEC 1466 | 25.0% | `25.0` | 25.0 | 25.0 | pass |
+| N022 | DEC 1466 | 58.0% | `58.0` | 58.0 | 58.0 | pass |
+| N023 | DEC 1466 | 63.3% | `63.3` | 63.3 | 63.3 | pass |
+| N024 | DEC 1466 | 79.3% | `79.3` | 79.3 | 79.3 | pass |
+| N025 | DEC 1472 | 150 | `150` | 150 over 14 rows | 150 over 14 rows | pass |
+| N026 | DEC 1472 | 90% | `90` | 140 rows | 140 rows | pass |
+| N027 | DEC 1473 | 0.9667 | `0.9667` | 0.9667 over 7 rows | 0.9667 over 7 rows | pass |
+| N028 | DEC 1473 | 0.9667 | `0.9667` | 0.9667 over 7 rows | 0.9667 over 7 rows | pass |
+| N029 | DEC 1473 | seven | `7` | 7 | 7 | pass |
+| N030 | DEC 1473 | 0.00 | `0.00` | 0.00 | 0.00 | pass |
+| N031 | DEC 1473 | 0.00 pp | `0.00` | 0.00 | 0.00 | pass |
+| N032 | DEC 1473 | 0.00 | `0.00` | 0.00 | 0.00 | pass |
+| N033 | DEC 1473 | 0.00 pp | `0.00` | 0.00 | 0.00 | pass |
+| N034 | DEC 1475 | 0.8 | `0.8` | 0.8 | 0.8 | pass |
+| N035 | DEC 1475 | 2.0 | `2.0` | 2.0 | 2.0 | pass |
+| N036 | DEC 1483 | 2,167 | `2,167` | 2,167 over 35 rows | 2,167 over 35 rows | pass |
+| N037 | DEC 1483 | 0.8 | `0.8` | 0.8 | 0.8 | pass |
+| N038 | DEC 1483 | 2.0 | `2.0` | 2.0 | 2.0 | pass |
+| N039 | DEC 1484 | 0.8965 | `0.8965` | 0.8965 | 0.8965 | pass |
+| N040 | DEC 1484 | 0.8597 | `0.8597` | 0.8597 | 0.8597 | pass |
+| N041 | DEC 1484 | −0.031 | `-0.031` | -0.031 | -0.031 | pass |
+| N042 | DEC 1484 | −0.034 | `-0.034` | -0.034 | -0.034 | pass |
+| N043 | DEC 1484 | −0.028 | `-0.028` | -0.028 | -0.028 | pass |
+| N044 | DEC 1484 | −1.00 | `-1.00` | -1.00 | -1.00 | pass |
+| N045 | DEC 1484 | 0.8696 | `0.8696` | 0.8696 | 0.8696 | pass |
+| N046 | DEC 1484 | 0.8043 | `0.8043` | 0.8043 | 0.8043 | pass |
+| N047 | DEC 1484 | −0.056 | `-0.056` | -0.056 | -0.056 | pass |
+| N048 | DEC 1484 | −0.066 | `-0.066` | -0.066 | -0.066 | pass |
+| N049 | DEC 1484 | −0.046 | `-0.046` | -0.046 | -0.046 | pass |
+| N050 | DEC 1484 | −1.00 | `-1.00` | -1.00 | -1.00 | pass |
+| N051 | DEC 1484 | 0.8369 | `0.8369` | 0.8369 | 0.8369 | pass |
+| N052 | DEC 1484 | 0.7933 | `0.7933` | 0.7933 | 0.7933 | pass |
+| N053 | DEC 1484 | −0.037 | `-0.037` | -0.037 | -0.037 | pass |
+| N054 | DEC 1484 | −1.00 | `-1.00` | -1.00 | -1.00 | pass |
+| N055 | DEC 1484 | 0.9197 | `0.9197` | 0.9197 | 0.9197 | pass |
+| N056 | DEC 1484 | 0.9368 | `0.9368` | 0.9368 | 0.9368 | pass |
+| N057 | DEC 1484 | +1.00 | `+1.00` | +1.00 | +1.00 | pass |
+| N058 | DEC 1489 | 494 | `494` | 494 over 7 rows | 494 over 7 rows | pass |
+| N059 | DEC 1490 | 0.7335 | `0.7335` | 0.7557 | 0.7557 | **FAIL** |
+| N060 | DEC 1490 | 0.5189 | `0.5189` | 0.5189 | 0.5189 | pass |
+| N061 | DEC 1509 | 150 | `150` | 150 over 6 rows | 150 over 6 rows | pass |
+| N062 | DEC 1510 | 3 | `3` | 3 over 6 rows | 3 over 6 rows | pass |
+| N063 | DEC 1510 | 2,000 | `2,000` | 2,000 | 2,000 | pass |
+| N064 | DEC 1511 | 0.467 | `0.467` | 0.467 | 0.467 | pass |
+| N065 | DEC 1511 | 0.387 | `0.387` | 0.387 | 0.387 | pass |
+| N066 | DEC 1511 | 0.544 | `0.544` | 0.544 | 0.544 | pass |
+| N067 | DEC 1511 | 0.500 | `0.500` | 0.500 | 0.500 | pass |
+| N068 | DEC 1511 | 0.420 | `0.420` | 0.420 | 0.420 | pass |
+| N069 | DEC 1511 | 0.580 | `0.580` | 0.580 | 0.580 | pass |
+| N070 | DEC 1511 | 0.200 | `0.200` | 0.200 | 0.200 | pass |
+| N071 | DEC 1511 | 0.138 | `0.138` | 0.138 | 0.138 | pass |
+| N072 | DEC 1511 | 0.262 | `0.262` | 0.262 | 0.262 | pass |
+| N073 | DEC 1511 | 0.269 | `0.269` | 0.269 | 0.269 | pass |
+| N074 | DEC 1511 | 0.200 | `0.200` | 0.200 | 0.200 | pass |
+| N075 | DEC 1511 | 0.340 | `0.340` | 0.340 | 0.340 | pass |
+| N076 | DEC 1511 | 0.967 | `0.967` | 0.967 | 0.967 | pass |
+| N077 | DEC 1511 | 0.933 | `0.933` | 0.933 | 0.933 | pass |
+| N078 | DEC 1511 | 0.993 | `0.993` | 0.993 | 0.993 | pass |
+| N079 | DEC 1511 | 0.967 | `0.967` | 0.967 | 0.967 | pass |
+| N080 | DEC 1511 | 0.933 | `0.933` | 0.933 | 0.933 | pass |
+| N081 | DEC 1511 | 0.993 | `0.993` | 0.993 | 0.993 | pass |
+| N082 | DEC 1521 | 0.000 | `0.000` | 0.000 over 168 rows | 0.000 over 168 rows | pass |
+| N083 | DEC 1522 | 3 | `3` | 3 | 3 | pass |
+| N084 | DEC 341 | 2,167 | `2,167` | 2,167 | 2,167 | pass |
+| N085 | DEC 342 | 2,167 | `2,167` | 2,167 | 2,167 | pass |
+| N086 | DEC 342 | 0% | `0` | 0 | 0 | pass |
+| N087 | DEC 342 | 1.0 | `1.0` | 1.0 over 2 rows | 1.0 over 2 rows | pass |
+| N088 | DEC 346 | 0.9667 | `0.9667` | 0.9667 over 7 rows | 0.9667 over 7 rows | pass |
+| N089 | DEC 346 | 0.9667 | `0.9667` | 0.9667 over 7 rows | 0.9667 over 7 rows | pass |
+| N090 | DEC 346 | seven | `7` | 7 | 7 | pass |
+| N091 | DEC 6320 | 2,167 | `2,167` | 2,167 | 2,167 | pass |
+| N092 | DEC 6322 | 0% | `0` | 0 | 0 | pass |
+| N093 | DEC 6322 | 1.0 | `1.0` | 1.0 over 2 rows | 1.0 over 2 rows | pass |
+| N094 | DEC 6324 | 0.9667 | `0.9667` | 0.9667 over 7 rows | 0.9667 over 7 rows | pass |
+| N095 | DEC 6324 | 0.9667 | `0.9667` | 0.9667 over 7 rows | 0.9667 over 7 rows | pass |
+| N096 | DEC 6324 | seven | `7` | 7 | 7 | pass |
+| N097 | CAP 63 | 0.8 | `0.8` | 0.8 | 0.8 | pass |
+| N098 | CAP 63 | 2 | `2` | 2 | 2 | pass |
+| N099 | CAP 63 | 0.9667 | `0.9667` | 0.9667 over 7 rows | 0.9667 over 7 rows | pass |
+| N100 | CAP 63 | 0.9667 | `0.9667` | 0.9667 over 7 rows | 0.9667 over 7 rows | pass |
+| N101 | CAP 63 | seven | `7` | 7 | 7 | pass |
+| N102 | CAP 63 | 43.4 | `43.4` | 43.4 | 43.4 | pass |
+| N103 | CAP 63 | 23.6 | `23.6` | 23.6 | 23.6 | pass |
+| N104 | CAP 63 | 5.5 | `5.5` | 5.5 | 5.5 | pass |
+| N105 | CAP 63 | 0.8965 | `0.8965` | 0.8965 | 0.8965 | pass |
+| N106 | CAP 63 | 0.8597 | `0.8597` | 0.8597 | 0.8597 | pass |
+| N107 | CAP 63 | −0.031 | `-0.031` | -0.031 | -0.031 | pass |
+| N108 | CAP 63 | −0.034 | `-0.034` | -0.034 | -0.034 | pass |
+| N109 | CAP 63 | −0.028 | `-0.028` | -0.028 | -0.028 | pass |
+| N110 | CAP 63 | −1.00 | `-1.00` | -1.00 | -1.00 | pass |
+| N111 | CAP 63 | 0.8696 | `0.8696` | 0.8696 | 0.8696 | pass |
+| N112 | CAP 63 | 0.8043 | `0.8043` | 0.8043 | 0.8043 | pass |
+| N113 | CAP 63 | −0.056 | `-0.056` | -0.056 | -0.056 | pass |
+| N114 | CAP 63 | −0.066 | `-0.066` | -0.066 | -0.066 | pass |
+| N115 | CAP 63 | −0.046 | `-0.046` | -0.046 | -0.046 | pass |
+| N116 | CAP 63 | −1.00 | `-1.00` | -1.00 | -1.00 | pass |
+| N117 | CAP 63 | 0.8369 | `0.8369` | 0.8369 | 0.8369 | pass |
+| N118 | CAP 63 | 0.7933 | `0.7933` | 0.7933 | 0.7933 | pass |
+| N119 | CAP 63 | −0.037 | `-0.037` | -0.037 | -0.037 | pass |
+| N120 | CAP 63 | −0.041 | `-0.041` | -0.041 | -0.041 | pass |
+| N121 | CAP 63 | −0.033 | `-0.033` | -0.033 | -0.033 | pass |
+| N122 | CAP 63 | −1.00 | `-1.00` | -1.00 | -1.00 | pass |
+| N123 | CAP 63 | 0.9197 | `0.9197` | 0.9197 | 0.9197 | pass |
+| N124 | CAP 63 | 0.9368 | `0.9368` | 0.9368 | 0.9368 | pass |
+| N125 | CAP 63 | +0.013 | `+0.013` | +0.013 | +0.013 | pass |
+| N126 | CAP 63 | +0.011 | `+0.011` | +0.011 | +0.011 | pass |
+| N127 | CAP 63 | +0.015 | `+0.015` | +0.015 | +0.015 | pass |
+| N128 | CAP 63 | +1.00 | `+1.00` | +1.00 | +1.00 | pass |
+| N129 | CAP 63 | 3 | `3` | 3 | 3 | pass |
+| N130 | CAP 71 | 2,167 | `2,167` | 2,167 | 2,167 | pass |
+| N131 | CAP 71 | 0.924 | `0.924` | 0.924 | 0.924 | pass |
+| N132 | CAP 71 | 0.892 | `0.892` | 0.892 | 0.892 | pass |
+| N133 | CAP 71 | 0.857 | `0.857` | 0.857 | 0.857 | pass |
+| N134 | CAP 71 | 150 | `150` | 150 | 150 | pass |
+| N135 | CAP 71 | 0.467 | `0.467` | 0.467 | 0.467 | pass |
+| N136 | CAP 71 | 0.387 | `0.387` | 0.387 | 0.387 | pass |
+| N137 | CAP 71 | 0.544 | `0.544` | 0.544 | 0.544 | pass |
+| N138 | CAP 71 | 0.500 | `0.500` | 0.500 | 0.500 | pass |
+| N139 | CAP 71 | 0.420 | `0.420` | 0.420 | 0.420 | pass |
+| N140 | CAP 71 | 0.580 | `0.580` | 0.580 | 0.580 | pass |
+| N141 | CAP 71 | 0.200 | `0.200` | 0.200 | 0.200 | pass |
+| N142 | CAP 71 | 0.138 | `0.138` | 0.138 | 0.138 | pass |
+| N143 | CAP 71 | 0.262 | `0.262` | 0.262 | 0.262 | pass |
+| N144 | CAP 71 | 0.269 | `0.269` | 0.269 | 0.269 | pass |
+| N145 | CAP 71 | 0.200 | `0.200` | 0.200 | 0.200 | pass |
+| N146 | CAP 71 | 0.340 | `0.340` | 0.340 | 0.340 | pass |
+| N147 | CAP 71 | 0.967 | `0.967` | 0.967 | 0.967 | pass |
+| N148 | CAP 71 | 0.933 | `0.933` | 0.933 | 0.933 | pass |
+| N149 | CAP 71 | 0.993 | `0.993` | 0.993 | 0.993 | pass |
+| N150 | CAP 71 | 3 | `3` | 3 | 3 | pass |
+| N151 | RCL 94 | 0.8 | `0.8` | 0.8 | 0.8 | pass |
+| N152 | RCL 94 | 2.0 | `2.0` | 2.0 | 2.0 | pass |
+| N153 | RCL 94 | 0.9667 | `0.9667` | 0.9667 over 7 rows | 0.9667 over 7 rows | pass |
+| N154 | RCL 94 | 0.9667 | `0.9667` | 0.9667 over 7 rows | 0.9667 over 7 rows | pass |
+| N155 | RCL 94 | seven | `7` | 7 | 7 | pass |
+| N156 | RCL 94 | ±0.5 | `tolerance = +/-0.5 log10` | found | found | pass |
+| N157 | RCL 94 | 2,167 | `2,167` | 2,167 | 2,167 | pass |
+| N158 | RCL 94 | 79.3% | `79.3` | 79.3 | 79.3 | pass |
+| N159 | RCL 229 | 150 | `150` | 150 over 6 rows | 150 over 6 rows | pass |
+| N160 | RCL 318 | 150 | `150` | 150 over 6 rows | 150 over 6 rows | pass |
+
+#### Reported, not part of pass or fail (run 1; run 2's tables are identical where check 2 passed)
+- Items 1–4 of `9c9a3c3`: not held by any output of this run.
+- **Item 6, "43.4"** (DEC 1476, 346; RCL 94), `median_width_mean` of E11/persistence at 90%, s = 1.0: direct/m7_all 43.4458; direct/m7_high_risk 43.4458; anchored/m7_all 43.4458; anchored/m7_high_risk 43.4458.
+- **Item 7, GBM seed sd "0.001–0.003"** (DEC 1522), min and max of `coverage_sd`: all E10+E11 GBM rows 0.0000–0.0416; E10_naive_official/anchored/m7_all/0.8 0.0012–0.0082; E10_naive_official/anchored/m7_all/0.9 0.0058–0.0155; E10_naive_official/anchored/m7_all/0.95 0.0042–0.0162; E10_naive_official/anchored/m7_high_risk/0.8 0.0038–0.0115; E10_naive_official/anchored/m7_high_risk/0.9 0.0154–0.0234; E10_naive_official/anchored/m7_high_risk/0.95 0.0102–0.0214; E10_naive_official/direct/m7_all/0.8 0.0005–0.0029; E10_naive_official/direct/m7_all/0.9 0.0027–0.0037; E10_naive_official/direct/m7_all/0.95 0.0010–0.0040; E10_naive_official/direct/m7_high_risk/0.8 0.0067–0.0139; E10_naive_official/direct/m7_high_risk/0.9 0.0200–0.0416; E10_naive_official/direct/m7_high_risk/0.95 0.0168–0.0346; E11_weighted_rule/anchored/m7_all/0.8 0.0107–0.0203; E11_weighted_rule/anchored/m7_all/0.9 0.0031–0.0100; E11_weighted_rule/anchored/m7_all/0.95 0.0051–0.0126; E11_weighted_rule/anchored/m7_high_risk/0.8 0.0067–0.0176; E11_weighted_rule/anchored/m7_high_risk/0.9 0.0000–0.0077; E11_weighted_rule/anchored/m7_high_risk/0.95 0.0168–0.0278; E11_weighted_rule/direct/m7_all/0.8 0.0057–0.0078; E11_weighted_rule/direct/m7_all/0.9 0.0003–0.0030; E11_weighted_rule/direct/m7_all/0.95 0.0017–0.0026; E11_weighted_rule/direct/m7_high_risk/0.8 0.0133–0.0168; E11_weighted_rule/direct/m7_high_risk/0.9 0.0038–0.0204; E11_weighted_rule/direct/m7_high_risk/0.95 0.0102–0.0192.
+- **Item 8, "ρ = −1.00"** (DEC 344, 6323; RCL 94), `spearman_rho` at 90%: E11_weighted_rule/gbm/direct/m7_all -1.0000; E11_weighted_rule/gbm/direct/m7_high_risk -0.9370; E11_weighted_rule/gbm/anchored/m7_all -1.0000; E11_weighted_rule/gbm/anchored/m7_high_risk -0.9910; E12_cqr_weighted_rule/gbm/direct/m7_all -1.0000; E12_cqr_weighted_rule/gbm/direct/m7_high_risk -0.5766; E12_cqr_weighted_rule/gbm/anchored/m7_all -1.0000; E12_cqr_weighted_rule/gbm/anchored/m7_high_risk -0.3706; E10_naive_official/gbm/direct/m7_all -1.0000; E10_naive_official/gbm/direct/m7_high_risk -0.9636; E10_naive_official/gbm/anchored/m7_all -1.0000; E10_naive_official/gbm/anchored/m7_high_risk -0.9643.
+- **Item 9, the checklist's conditional coverage** (RCL 229, 318), coverage [bootstrap lo, hi], both arms: E11_weighted_rule/gbm/direct 0.5000 [0.4200, 0.5800]; E11_weighted_rule/gbm/anchored 0.4667 [0.3867, 0.5444]; E12_cqr_weighted_rule/gbm/direct 0.2689 [0.2000, 0.3401]; E12_cqr_weighted_rule/gbm/anchored 0.2000 [0.1378, 0.2623]; E11_weighted_rule/persistence/direct 0.9667 [0.9333, 0.9933]; E11_weighted_rule/persistence/anchored 0.9667 [0.9333, 0.9933].
+- **Approximate figures beside table values:**
+  - DEC 1494; 348; 6326, "≈ 0.47 (E11/GBM)": direct 0.5000; anchored 0.4667.
+  - DEC 1495; 348; 6326, "≈ 0.20–0.27 (E12/GBM)": direct 0.2689; anchored 0.2000.
+  - DEC 1495, "≈ 0.27–0.28 (E10/GBM)": direct 0.2800; anchored 0.2711.
+  - DEC 1496; 348; 6327, "≈ 0.96 (persistence)": direct 0.9667; anchored 0.9667.
+  - DEC 1501, "roughly half (learned models)": direct E11_weighted_rule 0.5000; direct E12_cqr_weighted_rule 0.2689; anchored E11_weighted_rule 0.4667; anchored E12_cqr_weighted_rule 0.2000.
+  - DEC 1522, "~0.027 (CQR seed sd)": E12 coverage_sd min 0.0005; E12 coverage_sd max 0.0619.
+- Check 5 stays excluded (median abs Δ ≤ 0.12, 95th percentile ≤ 1.9; 0.926, 0.896). The "95%" CI levels are listed, not compared.
+
+**Hashes:** every table, figure, `04_labelnoise.html`, the regenerated sidecar and both cache files are in `reports/hashes/E14-C0-stage1.sha256.csv`. The regenerated sidecars are kept in `E:/EDI-1/regenerated_sidecars/`; the copies and SHA-256 manifests are in `E:/EDI-1/runs/e14_c0_run1/` and `e14_c0_run2/`.
+
+**Not done:** H-b, Stage 2; any C3a label or coverage; opening `pcv_conventions.csv`; any change to code, tests, notebooks, config, YAMLs, the checker or the wrapper; any rerun; any branch, merge or tag; anything on `main`.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
+
+
 ## Gate Outcomes
 
 *(Populated at each gate: date, gate number, decision — GO / PIVOT / NO-GO, summary evidence, decided by.)*
