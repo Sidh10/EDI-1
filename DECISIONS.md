@@ -7343,6 +7343,221 @@ DEC = DECISIONS.md at `aeea39d`; CAP = `reports/manuscript_captions.md`; RCL = `
 **Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
 
 
+### 2026-12-06 — PRE-REGISTRATION: H-b, independent M1 and M3 on C3a-assembled official-test target CDMs at s = 1 (E14 re-run under C3a)
+
+**Status:** PRE-REGISTRATION, recorded by Claude Code on 2026-12-06 (system clock 04:30 IST) at Sidh's instruction, from the reviewed draft of the same day (SHA-256 `feca9adf…`) with Sidh's decisions written in. Insertion only. **Nothing in it has run; no H-b result exists.** No code existed when the decisions were made.
+- Scope as fixed in §H (K9) of `ae2cb9a`; nothing fixed there is changed here.
+- Every choice not fixed by a source was a numbered question in §M; Sidh's decisions are recorded below and marked in §M.
+- Line numbers: DECISIONS.md at `7ae3628` (lines up to 6807 are the same at `ae2cb9a`). Code and YAML at tag `pcv-code-v3` (`9451035`) unless stated.
+
+**Sidh's decisions (2026-12-06, made before any H-b result exists):**
+1. Questions 1, 2, 3, 5, 6, 7, 8, 9, 10, 11 and 13: option (a).
+2. Question 4: option (a), **plus one more stop condition:** any floor-stratum row where the engine, M1 or M3 value is above −30 and the engine differs from a valid M1 or M3 value by more than `max_abs_any` (0.1), whatever the stratum's classification. These are rows that could change an E14 label. This uses no new threshold.
+3. Question 12: the linking check is added now, not later. Stage 2's unfloored C3a labels at s = 1 must equal H-b's engine values exactly, else stop. It is recorded as a separate amendment to `ae2cb9a`, decided before any H-b result.
+
+#### A. Scope, as fixed (not changed here)
+DECISIONS.md lines 6537–6541, §H of `ae2cb9a` (K9):
+- "**Chosen: H-b**, over all 2,167 official-test target CDMs at s = 1 on C3a-assembled rows, M1 and M3, under item 9's agreement rule (≥ 95% within tau_s, none beyond 0.1, median ≤ 0.005)."
+- "It gets its own pre-registration before any code, and its own authorisation."
+- "**Stage 2 is not authorised until its facts are recorded.**"
+- "On any disagreement or engine error: stop, and Sidh decides."
+- "**Disclosed:** it does not validate the rotation, which is shared code (`apply_convention`), and s other than 1 stays outside it."
+- Line 6608 (§J): "| H-b | its own estimate | its own stop limit, in its own pre-registration |".
+
+Following from this: M2 is not part of H-b; the E3 training-pool set is not part of H-b; s = 1 only.
+
+#### B. What is already known before H-b, and what is not blind
+- **C0, sampled rows** (compare step, lines 5568–5577): every stratum "agree", except the official floor stratum, "not informative" (8 of 30 events lack an M3 value; `agree_m1` False, max |d| 0.1152).
+- **Stage 0** (`d6a22bd`): C3a is defined on all 2,167 rows (0 undefined by criteria 1–5); no rotated correlation with abs value > 1; no `target_log_risk` > 0.
+- **C3a labels at s = 1 for the 270 official sampled rows exist** in `pcv_conventions.csv` (line 6342). H-b does not open that file; the K7 cross-check stays in Stage 2 (lines 6485 and 6630).
+- **Disclosed in advance:** H-b's engine values on C3a rows at s = 1 are, row for row, the unfloored direct-arm C3a labels at s = 1 that Stage 2 will compute.
+  - `rescale.py` builds `y_direct` as `np.maximum(unfloored, floor_sentinel)` from `recompute_pc_for_row(row, ..., covariance_scale=s)` at 200 × 360.
+  - H-b's `engine_eval` calls the same function at the same grid (runner lines 430–440).
+  - Line 6348 lists "any C3a label at s = 1 for the 1,897 official-test target CDMs outside the sample" as not computed by anyone. **H-b computes them.** No coverage is computed, and §M question 11 (option (a), decided) fixes what H-b may report about them.
+
+#### C. Rows, loader, transform, methods
+- **Rows:** every row of `data.official_test_target_cdms(cfg)` (`data.py` line 244): "The target-defining CDM of every official-test event, one row per event." E14 reads the same frame (`labelnoise_runner.py` line 321). The run asserts 2,167 rows and 2,167 distinct `event_uid`, as Stage 0 did.
+- **Row index:** the loader's row position (0 to 2,166), recorded per row. It is used only for seeds (§J; question 6).
+- **C3a transform:** the tag's `apply_convention(row, "C3a", mu_km3_s2=mu)` (runner lines 372–393), **imported and called, not rewritten**. It uses `c3a_source_rotation` (lines 331–351).
+  - mu = 398600.4418 from the YAML (`constants.mu_earth_km3_s2`, line 95).
+  - The returned covariance scale is asserted to be 1.0.
+  - Only the six `c_*` covariance fields may differ from the input row; this is asserted.
+- **Engine:** `engine_eval(new_row, n_radial=200, n_angular=360)` (runner lines 430–440; YAML lines 29–30), covariance scale 1. "errors are captured per event, never raised" (line 431).
+- **Refined engine, for e_s:** the same at `refined_factor` 2, 400 × 720 (YAML line 31).
+- **Independent assembly:** `pc_independent.geometry_from_row(new_row)` (lines 117–126): "Convention C0, assembled independently of the engine: covariances summed, HBR = mean span". On a C3a row it sums the target covariance and the **already-rotated** chaser covariance; this is what "C3a-assembled" means here.
+- **M1:** `log10_pc_m1(g, epsrel=1e-10, limit=500, peak_grid_points=2001)` (lines 173–198; YAML lines 55–64). Non-convergence "is an EVENT-LEVEL FAILURE of M1 for that event" (YAML lines 58–59).
+- **M3:** `log10_pc_m3(g, seed=..., n_samples=1000000, n_escalated=10000000, rel_se_target=0.005, chunk=1000000)` (lines 247–257; YAML lines 66–77). An event still above target at 1e7 is "not informative" for M3 (YAML lines 68–70).
+- **Not used:** M2; `pcv_conventions.csv`; the reported label (except for the strata, §D); `max_risk_*`.
+- **Parameters:** read from `config/experiments/pc_validation.yaml` **at the tag, unchanged** (canonical SHA-256 `7c59124f9934cb89934e81b4cc90a3223e14f7ba9d85c4c9b2ae966260977a72`; question 8).
+
+#### D. Strata
+- The five published bands of the reported label `target_log_risk`, by the tag's `assign_strata` (runner lines 173–186) with `pc_spike.risk_strata_edges` [−30, −15, −10, −6, 0] (`config/default.yaml` line 233).
+- Sizes (YAML line 17, confirmed by Stage 0, `d6a22bd`): floor (== −30) 1,673; (−30, −15] 108; (−15, −10] 138; (−10, −6] 98; (−6, 0] 150.
+- Stratifying by the reported label, not by the C3a engine value, keeps the strata of the C0 comparison and E14's populations (question 1).
+
+#### E. e_s and tau_s for C3a rows
+- **Definition, as fixed** (lines 3489–3491): "`recompute_pc_for_row` and `log10_pc_unfloored` are run at the configured grid of 200 × 360 and at 2× (400 × 720). For each stratum, e_s is the 95th percentile of |Δlog10|."
+- Line 3496: "**Per stratum:** τ_s = max(0.01, 3·e_s) log10." YAML lines 37–38: `tau_floor: 0.01`, `tau_mult: 3.0`.
+- **Code:** `self_convergence_e_s` (runner lines 212–218), "over pairs where both are finite"; `tau_s` (lines 221–222).
+- **For H-b (question 2, option (a), decided):** e_s is recomputed per stratum from the engine at 1× and 2× on **the C3a rows themselves, all rows of the stratum**. The C0 values (lines 5344–5348, from 30 or 150 sampled C0 rows) are reported beside them, not used.
+- The count of non-finite pairs per stratum is reported, as in the C0 table (line 5342).
+
+#### F. Gate: M1 against M3
+- Line 3492: "**M1 vs M3 gate.** The median |Δlog10| must be ≤ 0.005, else **outcome b′**." YAML lines 33–34; `m1_m3_gate` (runner lines 225–232), over events where both are valid.
+- **H-b:** one set, the 2,167 C3a rows. Outcome b′ is a stop (§I).
+
+#### G. Agreement rule (item 9, as fixed)
+- Lines 3497–3502: "**"Agree"** means all three hold: ≥ 95% of the stratum's events lie within τ_s; no event lies beyond 0.1; the median |Δ| is ≤ 0.005." "**Every** out-of-tolerance event is listed." "**The floor stratum is judged on unfloored values.**"
+- Line 4212, item 9 amended: "engine evaluation errors **count as disagreements**; agreement **requires both M1 and M3**".
+- YAML lines 44–53: `require_both_m1_m3: true`; `engine_errors_count_as_disagreement: true`; `missing_independent_value_policy: exclude`; `list_excluded_events_per_stratum: true`; `not_informative_if_frac_missing_above: 0.10`. Set by Sidh on 2026-10-25 "before any real-data run" (lines 4427–4434).
+- **Code:** `classify_stratum` (runner lines 261–300), applied unchanged to d = engine (unfloored) − method, per stratum, with that stratum's tau_s.
+  - A stratum is "not informative" if more than 10% of its events lack an M1 or an M3 value. Otherwise it is "agree" (both methods) or "disagree".
+  - Engine values: unfloored (`engine_log10` = `log10_pc_unfloored`, runner line 547).
+- **Outputs per stratum,** as the C0 compare step: counts, missing counts, fractions within tau_s, medians, maxima, `agree_m1`, `agree_m3`, classification, the out-of-tolerance list, the excluded list.
+
+#### H. The floor stratum
+- **Facts:**
+  - The floor holds 1,673 of the 2,167 rows (77.2%).
+  - In the C0 comparison on 30 sampled floor rows it was "not informative": 8 / 30 = 0.2667 > 0.10 lacked an M3 value (line 5585). `agree_m1` was False, because one event, `test_858`, had |engine − M1| = 0.1152 > 0.1 (lines 5586–5596).
+  - Floor e_s was 4.710e-2, so tau_s was 0.1413 (line 5344), against 0.01 in every other official stratum.
+  - M1 values in the floor reach far below double precision, e.g. "M1 −2426.749" (line 5667); 22 of the 30 sampled floor events had M1 below about −323.3 (lines 5654 and 5666).
+  - M3 escalated for 12 of the 30 (line 5364). At 1e7 the relative SE of the 8 non-informative events ranged 0.005119 to 0.023067 (line 5452).
+- **What the floor means for E14:** E14's direct label is `max(unfloored, −30)` (`rescale.py`, `y_direct`). The anchored arm is undefined where the reported label is at the sentinel (`anchored_defined = np.isfinite(anchor) & (y_reported > floor_sentinel)`). A disagreement between unfloored values that both lie below −30 cannot change an E14 label.
+- **Rule (question 3, option (a), decided):** the floor stratum is classified by item 9 exactly as above, on unfloored values (line 3502), including the 10% "not informative" rule. This follows the C0 precedent: "**The official floor stratum will be classified by the rule exactly as the compare step computes it.** That classification is not a new decision." (`b3aef60`, line 5413).
+- **Reported beside it, descriptive only, not part of any classification:**
+  - the number of floor rows where the engine or a valid M1 or M3 value lies above −30;
+  - among those, the number where |d| > tau_s or > 0.1.
+- These are the rows where a floor disagreement could reach an E14 direct label.
+- **Decision 2:** any such floor row where the engine differs from a valid M1 or M3 value by more than 0.1 is a stop (§I), whatever the stratum's classification.
+
+#### I. Stop rules
+- K9 (line 6540): "On any disagreement or engine error: stop, and Sidh decides."
+- **Decided (question 4, option (a), plus decision 2):** H-b's outcome is "stop" if any of these holds:
+  - any engine evaluation error, at 1× or 2×, on any row;
+  - gate outcome b′;
+  - any stratum classified "disagree";
+  - any floor-stratum row where the engine, M1 or M3 value is above −30 and the engine differs from a valid M1 or M3 value by more than `max_abs_any` (0.1), whatever the stratum's classification (decision 2).
+- A stratum classed "not informative" is reported with its denominators. It is not by itself a stop: the C0 precedent above was not a stop. Question 4 lists the stricter options, including whether `agree_m1` or `agree_m3` False inside a "not informative" stratum is a stop.
+- **When (question 5, option (a), decided):** the run evaluates all 2,167 rows to completion and classifies, so that the facts are complete. "Stop" means nothing further runs (no second run, no Stage 2), a facts-only entry is written, and Sidh decides.
+- An exception raised by the run itself (not an engine evaluation error, which is captured per event) ends the run at once. Its facts are recorded.
+- **Also stops:** the stop limit (§K), commit headroom below 6 GB on the 5-second sampler, any `.write_lock` conflict, a failed guard.
+- No retry. No threshold or rule changes after any output exists.
+
+#### J. Code plan, tests, tag, seeds, outputs, hashes (nothing is written in this step)
+- **Branch and tag (question 7, option (a), decided):**
+  - the branch `e14-c3a` that §I of `ae2cb9a` already plans, from tag `pcv-code-v3`;
+  - merge `phase5/e15-decision-cost` once it holds the committed H-b pre-registration, so that it is an ancestor of HEAD (precedent `718bc7c`, line 6551);
+  - annotated tag `e14c3a-hb-v1` where the full suite passes;
+  - Stage 2's `e14c3a-code-v1` (line 6586) comes later on the same branch;
+  - nothing touches `main`.
+- **New module** `src/kelvins_conformal/models/pcv_c3a_hb.py`. It **imports, not copies**, from `pc_validation_runner`: `apply_convention`, `engine_eval`, `self_convergence_e_s`, `tau_s`, `m1_m3_gate`, `classify_stratum`, `assign_strata`, `load_pcv_config`, `canonical_sha256`, `_resolve_commit`, `_is_ancestor`. From `pc_independent`: `geometry_from_row`, `log10_pc_m1`, `log10_pc_m3`. From `data`: `official_test_target_cdms`.
+  - **Steps:**
+    1. `engine`: C3a transform; engine at 1× and 2× for all rows; per-stratum e_s, tau_s.
+    2. `independent`: M1 and M3 for all rows.
+    3. `compare`: gate, per-stratum classification, out-of-tolerance and excluded lists, the floor descriptive counts (§H), the H-b outcome flag (§I).
+  - **CLI:** `kc pc-validate-c3a <step> --prereg-commit <sha>`.
+- **Guard:**
+  - `--prereg-commit` required; it resolves to an ancestor of HEAD;
+  - DECISIONS.md at that commit holds the H-b pre-registration heading as a heading line, not a mention;
+  - the validation YAML's canonical SHA-256 equals `7c59124f…`.
+  - Same design as §I (line 6568); it reuses `_resolve_commit`, `_is_ancestor`, `canonical_sha256`. `verify_prereg` itself is not reused: it requires the Pc-validation headings.
+- **Unchanged, asserted by a test against the tag's blob hashes:** `pc_foster.py`, `pc_independent.py`, `pc_validation_runner.py`, `rescale.py`, `data.py`, `config/experiments/pc_validation.yaml`, `config/default.yaml`.
+- **Seeds (question 6, option (a), decided):** M3 seed = `seed` + `m3.seed_offset` + row index = 42 + 0 + loader position. This is the YAML rule (lines 76–77), with the loader position in place of the sample index. M3 is the only stochastic part; each row's seed is recorded.
+- **Tests, written first and committed failing; then the code:**
+  1. The imported functions are the runner's and `pc_independent`'s objects (identity), not copies.
+  2. On a synthetic row with an offset chaser, the C3a row differs from the input in exactly the six `c_*` fields, and the scale is 1.0.
+  3. `geometry_from_row` on the C3a row differs from that on the C0 row (an offset chaser), and equals a hand assembly of C_target + R·C_chaser·Rᵀ on that row.
+  4. On synthetic rows, the module's engine value equals `engine_eval(apply_convention(row, "C3a")[0])` exactly.
+  5. Seeds: 42 + position, recorded per row.
+  6. The outcome flag: an engine error at 1× or 2× gives "stop"; gate b′ gives "stop"; a "disagree" stratum gives "stop"; a "not informative" stratum alone does not (question 4, option (a)).
+  7. The floor descriptive counts on a synthetic set with values on both sides of −30.
+  8. The guard refuses: no commit, a non-ancestor, a missing heading, a mention instead of a heading, a changed YAML.
+  9. The unchanged-files assertion.
+  10. Output paths: `pcvc3a_*` tables only, written atomically. The module never opens `pcv_conventions.csv`; a test asserts the file name does not occur in the module.
+  11. Decision 2: on a synthetic floor set, a row with an engine, M1 or M3 value above −30 and |engine − valid M1 or M3| > 0.1 gives "stop" even when the stratum is "not informative" or "agree"; the same difference with all three values at or below −30 does not; an invalid M1 or M3 value is not compared.
+- **One mutation:** replace `"C3a"` with `"C0"` in the transform call. Tests 2, 3 and 4 must fail. Then the file is restored byte for byte.
+- **Outputs (question 9, option (a), decided):** `reports/tables/` (gitignored), as the Pc-validation steps did:
+  - `pcvc3a_engine.csv`, `pcvc3a_self_convergence.csv`, `pcvc3a_independent.csv`, `pcvc3a_gate.csv`, `pcvc3a_agreement.csv`, `pcvc3a_out_of_tolerance.csv`, `pcvc3a_excluded.csv`, `pcvc3a_floor_descriptive.csv`;
+  - one provenance JSON per step (commit, prereg commit, YAML SHA-256, base config hash, input file SHA-256, `sys.version`).
+- **Determinism (question 10, option (a), decided):** a second run at the same commit into a separate folder. All CSV tables byte-identical across the two, as for the Pc-validation stages (line 5375).
+- **Hashes:** `reports/hashes/PCVC3A-hb.sha256.csv`, columns as `PCV-stage4.sha256.csv`, with `identical_across_two_runs`.
+- **Input check before the run:** the 6 `data_raw` files and `events.parquet` against `reports/hashes`, as for Stage 0 and Stage 1.
+- **Environment:** `E:/EDI-1/venv-py31311` (CPython `3.13.11 (tags/v3.13.11:6278944, Dec  5 2025, 16:26:58) [MSC v.1944 64 bit (AMD64)]`); every command sources `E:/EDI-1/env.sh`; `PYTHONDONTWRITEBYTECODE=1`; detached start, as for Stage 1.
+
+#### K. Runtime and stop limit
+- **Source:** `E:/EDI-1/scratch/pcv_timing.json` (SHA-256 `22d792cda5472513614cbe0b2c3e607bf074064bb618b3b5b8f2a912bdfbf7b1`, measured 2026-10-25 on Python 3.13.11):
+  - engine 1× median 3.08 ms, max 5.88 ms;
+  - engine 2× median 20.5 ms, max 37.9 ms;
+  - M1 median 2.23 ms, bound 13.0 ms;
+  - M3 0.0787 s at 1e6 and 0.7827 s at 1e7.
+
+| Part, 2,167 rows | Typical | Upper |
+|---|---|---|
+| engine 1× | 6.7 s | 12.8 s |
+| engine 2× | 44.4 s | 82.2 s |
+| M1 | 4.8 s | 28.3 s (bound) |
+| M3 | 170.5 s (no escalation) | 1,866.6 s (every row escalates: 2,167 × (0.0787 + 0.7827) s) |
+| load, transform, classify | about 60 s | about 60 s |
+| **Total, one run** | **about 4.8 min** | **about 34.2 min (2,049.8 s)** |
+
+- The upper figure matches §H's "M3 about 3 min, up to about 31 min if every row escalates" (line 6543).
+- **Stop limit:** 2× the upper estimate, as in line 5331 ("a step over 2x that upper bound"): **4,099.6 s (68.3 min) per run.**
+- Commit headroom ≥ 6 GB before each run; the 5-second sampler for the whole run, logging to `E:/EDI-1/logs/pcvc3a_hb_run<n>_commit.log`. Any sample below 6 GB stops the run.
+
+#### L. What H-b cannot show
+- **It does not validate the rotation.** `apply_convention` and `c3a_source_rotation` are shared: the engine and M1/M3 both receive the same rotated `c_*` fields. The rotation is covered only by the tag's tests, e.g. `test_c3a_source_formulation_is_exact_for_circular_orbits_1_km_apart` (`tests/test_pc_validation_c3_geometry.py` line 152).
+- **It does not show that C3a is the right convention.** That rests on the ESA Space Debris Office, personal communication, 26 October 2026, and the amendments of 2026-10-26 and 2026-10-27 (lines 4705, 4808).
+- **It does not cover s ≠ 1**, where Stage 2 also evaluates the engine.
+- **It shares the model with the engine:** both sides use the 2D short-encounter Gaussian-over-disk formulation, the same row fields, and the summed covariance with HBR = mean span ("It implements the **same conventions** as the engine", line 3464 onwards, quoted at line 6527). It tests the integration and the code on C3a inputs, not the physics.
+- **It runs no M2.**
+- **It cannot be blind:**
+  - the C0 comparison on the sampled rows is public (lines 5568–5577);
+  - C3a labels at s = 1 exist for the 270 official sampled rows (line 6342);
+  - H-b itself computes the direct-arm C3a labels at s = 1 for every row before Stage 2 (§B).
+- **It probably cannot classify the floor stratum.** On C0 it was "not informative" for lack of M3 values (§H); with 1,673 rows the same rule applies, and a "not informative" floor is not an agreement.
+- It says nothing about coverage, about E3, E14, Gate 3 or Contribution 2, or about Stage 1, which is recorded as not passed (`7ae3628`).
+
+#### M. Questions put to Sidh, and the decisions recorded
+1. **Strata.** (a) The five published bands of the reported label, as in the C0 comparison and E14 (**chosen**). (b) Bands of the C3a engine value. (c) No strata, one pooled classification.
+2. **e_s and tau_s for C3a rows.**
+   - (a) **Chosen:** recompute e_s per stratum from the engine at 1× and 2× on all C3a rows of the stratum; tau_s = max(0.01, 3·e_s); the C0 sample values reported beside them.
+   - (b) Reuse the C0 sample's tau_s (lines 5344–5348).
+   - (c) The larger of (a) and (b) per stratum.
+3. **Floor stratum.**
+   - (a) **Chosen:** classified by item 9 unchanged, on unfloored values, including the 10% "not informative" rule, as in the C0 precedent (line 5413); plus the descriptive counts of §H (rows above −30), reported only.
+   - (b) As (a), but the floor's classification is reported only and does not enter the stop rule.
+   - (c) Judge the floor on floored values. This would contradict line 3502 ("judged on unfloored values"), so it needs an amendment to item 9 and is **not recommended**.
+4. **What stops H-b.**
+   - (a) **Chosen, plus decision 2:** any engine error (1× or 2×), gate b′, or any stratum "disagree"; "not informative" alone does not stop. Decision 2 adds: any floor row with an engine, M1 or M3 value above −30 and |engine − valid M1 or M3| > 0.1.
+   - (b) As (a), plus any "not informative" stratum.
+   - (c) As (b), plus `agree_m1` or `agree_m3` False in any stratum, whatever its classification (in C0 this would have stopped on the floor's `agree_m1` False).
+   - (d) Engine errors at 1× only (the 2× run feeds only e_s).
+5. **When to stop.** (a) **Chosen:** evaluate all rows, classify, then stop the progression; facts-only entry. (b) Abort the run at the first engine error.
+6. **M3 seeds.**
+   - (a) **Chosen:** 42 + loader position (0 to 2,166).
+   - (b) 42 + position after sorting by `event_uid`.
+   - (c) A new offset (for example `m3.seed_offset` + 2,000,000) so that no H-b seed equals a seed of the C0 sample. That requires a new constant, since the YAML is not changed.
+7. **Branch and tag.**
+   - (a) **Chosen:** branch `e14-c3a` (planned in §I) with the H-b module first; tag `e14c3a-hb-v1`.
+   - (b) A new step inside `pc_validation_runner.py` on `pc-validation`, tag `pcv-code-v4`. This changes a file that Stage 2's unchanged-files test lists, so it is **not recommended**.
+8. **Parameters.**
+   - (a) **Chosen:** the pre-registered YAML at the tag, unchanged (`7c59124f…`); the H-b scope (rows, s = 1, M1 and M3) fixed in code and in this entry.
+   - (b) A new YAML for H-b that copies the needed keys.
+9. **Output location.** (a) **Chosen:** `reports/tables/pcvc3a_*` (gitignored), as the Pc-validation steps did. (b) An `--out-dir` outside the repository, as K5 does for Stage 2.
+10. **Determinism check.** (a) **Chosen:** a second run into a separate folder, all CSV tables byte-identical. (b) One run only.
+11. **What the H-b results entry may report about the C3a values themselves.**
+    - (a) **Chosen:** agreement statistics, out-of-tolerance, excluded and error lists, the floor descriptive counts, and hashes; no comparison of the C3a engine values with the reported labels and no within-0.5 figure; the per-event table is hashed, not summarised.
+    - (b) Also per-stratum medians of the C3a engine values.
+    - (c) No restriction.
+12. **A later check linking H-b to Stage 2.** Stage 2's unfloored C3a labels at s = 1 should equal H-b's engine values exactly. This would add a check to §E or §I of `ae2cb9a`, which this draft does not change.
+    - (a) Not chosen: propose it as a separate amendment after H-b's facts are recorded.
+    - (b) Not chosen: do not add it.
+    - **Chosen (decision 3):** added now, before any H-b result, as a separate amendment to `ae2cb9a` recorded with this entry.
+13. **Stop limit.** (a) **Chosen:** 2× the upper estimate, 4,099.6 s (68.3 min) per run. (b) A different multiple.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
+
+
 ## Gate Outcomes
 
 *(Populated at each gate: date, gate number, decision — GO / PIVOT / NO-GO, summary evidence, decided by.)*
