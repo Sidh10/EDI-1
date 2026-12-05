@@ -6634,6 +6634,33 @@ Each is an exact-equality test (`numpy.array_equal` on float64, or byte equality
 **Recorded by:** Claude Code, at Sidh's instruction (2026-12-05).
 
 
+### 2026-12-05 — AMENDMENT to the E14 re-run pre-registration (Stage 1 check 4); environment build and Stage 0 authorised
+
+**Status:** decisions by Sidh, recorded by Claude Code on 2026-12-05 (system clock 22:38 IST) before any download, environment build or run. Insertion only. They refer to the pre-registration in `ae2cb9a` (DECISIONS.md lines 6308–6634 at that commit).
+
+**(1) AMENDMENT to Stage 1 check 4 (§C).** "T13 row 2" is removed from the list of committed number sources.
+- Reason: the T13 table is not committed. `reports/manuscript_tables/` is ignored by git (`.gitignore` line 13).
+- T13 is built from `e14_conditional_coverage_anomaly_ci`. `reports/manuscript_manifest.json` pins that table's SHA-256 for T13 (`T13_five_manifestations`, lines 408 and 426): `bfd0473611bfb78ad6c54c796bc8b44e6a625732f7c51c6a3968620be97eac67`. Stage 1 check 1 already requires that table byte for byte.
+- Nothing else in check 4 changes.
+- **No Stage 1 result exists at the time of this amendment.** Stage 1 has not run.
+
+**(2) Two details added in `ae2cb9a` are accepted:**
+- F2a counts are `n_covered` in the per-seed raw rows, at every seed.
+- The Stage 2 stop limit uses the longer of the two Stage 1 runs.
+
+**(3) One download is authorised:** `python.3.13.11.nupkg` from `https://api.nuget.org/v3-flatcontainer/python/3.13.11/python.3.13.11.nupkg`, 14,244,897 bytes. Gate: size and the published SHA-512 (base64) `8SIimxFpKP3QBWntIg3MZ2Y3Zf+ePq0+fcaZaV7OmBTeAZHFuZg9f2vxjyg7nKz16N0ChBtDwrqfdNyJCOQB7w==`; otherwise stop. Before `tools/python.exe` is run, its Authenticode signature must be Valid with signer Python Software Foundation; otherwise stop.
+
+**(4) `uv sync --locked --offline` is allowed once,** to build `E:/EDI-1/venv-py31311`, as an exception to the command rule (extras `models`, `notebooks`, `dev`; `UV_PYTHON_DOWNLOADS=never`). No online sync and no other download. If the sync fails for a missing wheel or build backend: stop and list what is missing; fetch nothing.
+
+**(5) Stage 0 (§B) is authorised** on the new venv, if every environment gate passes: package versions equal `uv.lock`; the existing `.venv` and `uv.lock` unchanged; a papermill kernel running inside the new venv; the full test suite at `pcv-code-v3` matching its recorded pass and skip counts with no failures and no tracked file changed. Stage 0 runs once, under the 2-minute stop limit and the headroom sampler. Whatever the count of undefined rows, the work stops after a facts-only results entry.
+
+**(6) The bare vertical bars in the F2b and F7 table cells stay.** DECISIONS.md is append-only.
+
+**Not authorised:** Stage 1, H-b, Stage 2; `kc labelnoise`; any Pc engine or M-method evaluation on real events; changes to repository code, tests, notebooks, config or YAMLs; new branches, merges or tags; changes to the system Python or the existing `.venv`; anything touching `main`.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-05).
+
+
 ## Gate Outcomes
 
 *(Populated at each gate: date, gate number, decision — GO / PIVOT / NO-GO, summary evidence, decided by.)*
