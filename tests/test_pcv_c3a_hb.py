@@ -47,7 +47,7 @@ def _frame(n_per: int = 3, seed: int = 7) -> pd.DataFrame:
         reported += list(np.linspace(lo + 0.5, hi - 0.5, n_per))
     n = len(reported)
     rows = []
-    for i in range(n):
+    for _ in range(n):
         rows.append(_row(relative_position_r=float(rng.normal(0, 300)), relative_position_t=float(rng.normal(0, 300)),
                          relative_position_n=float(rng.normal(0, 300)),
                          relative_velocity_r=float(rng.normal(0, 4000)), relative_velocity_t=float(rng.normal(0, 4000)),

@@ -429,5 +429,46 @@ def pc_validate(
     typer.echo(f"[pc-validate] {step}: wrote {len(written)} table(s). Interpretation is Sidh's (CLAUDE.md §13).")
 
 
+@app.command("pc-validate-c3a")
+def pc_validate_c3a(
+    step: str = typer.Argument(..., help="One of: engine, independent, compare (in that order)."),
+    config: Path | None = typer.Option(None, "--config", help="Path to a config YAML."),
+    prereg_commit: str | None = typer.Option(
+        None, "--prereg-commit",
+        help="Commit holding the H-b pre-registration: must be an ancestor of HEAD, its DECISIONS.md must hold "
+             "the H-b heading line, and the validation YAML in use must match the one committed there "
+             "(canonical SHA-256 7c59124f...)."),
+) -> None:
+    """H-b: independent M1 and M3 on C3a-assembled official-test target CDMs at s = 1 (E14 re-run under C3a).
+
+    Writes ``pcvc3a_*`` tables and ``pcvc3a_provenance_<step>.json`` to the tables directory; ``compare`` records
+    the outcome ("stop" / "no stop") and its reasons in its provenance. The guard runs before the output lock.
+    """
+    import time as _time
+
+    from .models import pc_validation_runner as pvr
+    from .models import pcv_c3a_hb as hb
+    from .reporting import OutputLockError, output_lock
+
+    if step not in hb.STEPS:
+        raise typer.BadParameter(f"step must be one of: {', '.join(hb.STEPS)}")
+    try:
+        hb.verify_hb_prereg(prereg_commit)
+    except pvr.PreregGuardError as exc:
+        typer.echo(f"[pc-validate-c3a] refused: {exc}", err=True)
+        raise typer.Exit(code=3) from exc
+    cfg = load_config(config)
+    run_id = f"pcvc3a-{step}-{cfg.config_hash[:12]}-{int(_time.time())}"
+    try:
+        with output_lock(cfg.path("tables_dir"), run_id):
+            written = hb.run_step(cfg, step, prereg_commit=prereg_commit)
+    except OutputLockError as exc:
+        raise typer.Exit(code=1) from exc
+    except pvr.PreregGuardError as exc:
+        typer.echo(f"[pc-validate-c3a] refused: {exc}", err=True)
+        raise typer.Exit(code=3) from exc
+    typer.echo(f"[pc-validate-c3a] {step}: wrote {len(written)} table(s). Interpretation is Sidh's (CLAUDE.md §13).")
+
+
 if __name__ == "__main__":
     app()
