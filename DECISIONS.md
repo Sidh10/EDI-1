@@ -6806,6 +6806,246 @@ Each is an exact-equality test (`numpy.array_equal` on float64, or byte equality
 **Recorded by:** Claude Code, at Sidh's instruction (2026-12-05).
 
 
+### 2026-12-05 — Stage 1 of the E14 re-run under C3a: checker, wrapper and number list fixed before run 1
+
+**Status:** recorded by Claude Code on 2026-12-05 (system clock 23:37 IST), before either Stage 1 run. Insertion only. Pre-registration `ae2cb9a` §C, as amended in `c0f6549` and `9c9a3c3`. **No Stage 1 output exists.** No `e14_*` table or figure is on disk; `artifacts/` does not exist.
+
+**Sidh's decisions with the Stage 1 prompt (2026-12-05):**
+1. The environment and Stage 0 results (`d6a22bd`) are accepted.
+2. Stage 1 is authorised: run 1 and run 2, on `E:/EDI-1/venv-py31311`, detached at `pcv-code-v3`. Run 2 may start without a further message only if run 1 exits 0 and every check that can be evaluated after one run passes.
+3. `.pytest_cache/` is not deleted. Before each run a listing (path, size, mtime) of the repository outside `.git` is taken, so that check 6 is judged on what the run itself wrote.
+4. The runs set `PYTHONDONTWRITEBYTECODE=1`, so that no bytecode cache is written into the repository during a run.
+
+**Scripts (all in `E:/EDI-1/scratch`), SHA-256:**
+- checker `e14c3a_stage1_check.py`: `46d22dbca2da919b7bfc45cfb5fcc4e168f7424b710a087de039e6c2faa0dad6`;
+- mutation `mutate_e14c3a_stage1_check.py`: `b97d025af28c10ef2ea51fb8a5c269d8ff02b7af0086fe133205f74cf68bd120`;
+- wrapper `e14c3a_stage1_wrapper.py`: `559794e4c2cf4e1ccb13f43b2ae859dda13a0cd1320dd24a0c3d378b9df8316c`;
+- orchestrator `e14c3a_stage1_orchestrator.py`: `7276d0eff3a44fba3fcaab1365e8ffb7ac1a64b452fe47d6ea54d533cd17c11b`;
+- launcher `e14c3a_stage1_launch.ps1`: `540db863413f051f680f6efacbc40be6760f442a90050e795b9b7d104e7764ce`.
+
+#### Checker (checks 1, 2, 3, 4 and 6 of §C)
+- **Check 1:** SHA-256 of `e14_coverage.csv`, `e14_trend.csv` and `e14_conditional_coverage_anomaly_ci.csv` in each run equal the manifest values (`8282d5d9…`, `0dc9ba0d…`, `bfd04736…`).
+- **Check 2:** all 9 `e14_*` tables byte-identical across the two runs.
+- **Check 3:** in each run's cache file `best_objective_value` is `23.801101479171347` exactly (compared as `repr` of the parsed float); `best_params` and `best_objective_value` equal across runs. Cache file bytes are not compared.
+- **Check 4:** the 160 numbers below, in each run.
+- **Check 6:** the files changed between the two listings lie only under `reports/tables/`, `reports/figures/`, `artifacts/`, or are `reports/04_labelnoise.html` or the sidecar; `git status --porcelain` is empty after the sidecar restore; HEAD is `9451035` before and after.
+- **Item 5 of `9c9a3c3`:** the run exits 0 without a stop, and the run log does not contain "target-CDM labels disagree" (the `ValueError` of `labelnoise_runner.py` line 327).
+- **Comparison rule, fixed now:** the observed value is formatted at the written precision with Python's `format()` and compared as a string with the written number, after replacing the Unicode minus with "-" and dropping a trailing "%". A formatted negative zero ("-0.00") counts as "0.00". Integers compare as integers. Rows are selected by exact text match and `numpy.isclose` on `nominal` and `scale`; a selection that should hold one row and holds any other number is a failure. CSV reads use `float_precision="round_trip"`.
+- **Modes:** `after-run1` evaluates checks 1, 3, 4, 6 and item 5 on run 1; `full` evaluates everything on both runs. The checker writes `E:/EDI-1/runs/e14_c0_checks_<mode>.json` and refuses to evaluate if its selftest fails.
+
+**Number list (check 4).** DEC = DECISIONS.md at `aeea39d`; CAP = `reports/manuscript_captions.md`; RCL = `REVIEWER_CHECKLIST.md` (both identical at `9451035` and `9c9a3c3`). Rows of CAP numbers are those `manuscript.py` selects (lines 862–922 and 954–987). Coverage rows are at nominal 0.9 unless stated.
+
+| id | source | as written | compared as | precision | output |
+|---|---|---|---|---|---|
+| N001 | DEC 1447 | 24 | `24` | d | search cache `n_trials` |
+| N002 | DEC 1448 | 23.801101479171347 | `23.801101479171347` | repr | search cache `best_objective_value` |
+| N003 | DEC 1450 | 0.9239 | `0.9239` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = persistence, nominal = 0.9, scale = 1.0 |
+| N004 | DEC 1450 | 0.8920 | `0.8920` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9, scale = 1.0 |
+| N005 | DEC 1454 | 2,167 | `2,167` | ,d | `e14_eligibility` one row `n_m7_eligible` |
+| N006 | DEC 1454 | 2,167 | `2,167` | ,d | `e14_eligibility` one row `n_official_test` |
+| N007 | DEC 1455 | 0% | `0` | .0f | `e14_eligibility` one row `frac_m7_eligible` (1 - value) x 100 |
+| N008 | DEC 1457 | 0.0 | `0.0` | .1f | `e14_representativeness` every row (2) `ks_statistic` |
+| N009 | DEC 1457 | 1.0 | `1.0` | .1f | `e14_representativeness` every row (2) `ks_pvalue` |
+| N010 | DEC 1457 | 0.000 pp | `prevalence gap = 0.000 pp` | text | `e14_failure_check` one row, text contains `observed`; criterion = unrepresentative |
+| N011 | DEC 1458 | 150 | `150` | d | `e14_eligibility` one row `n_analysis_direct_high_risk` |
+| N012 | DEC 1458 | 150 | `150` | d | `e14_eligibility` one row `n_analysis_anchored_high_risk` |
+| N013 | DEC 1459 | 494 | `494` | d | `e14_eligibility` one row `n_analysis_anchored` |
+| N014 | DEC 1460 | 1,673 | `1,673` | ,d | `e14_anchor_agreement` one row `n`; stratum = floor (== -30) |
+| N015 | DEC 1460 | −30 | `-30` | count | `e14_anchor_agreement` at least one row; stratum = floor (== -30) |
+| N016 | DEC 1463 | 2,167 | `2,167` | ,d | `e14_anchor_agreement` one row `n`; stratum = ALL |
+| N017 | DEC 1464 | ±0.5 | `tolerance = +/-0.5 log10` | text | rendered `04_labelnoise.html` contains the text |
+| N018 | DEC 1464 | 89.8% | `89.8` | .1f | `e14_anchor_agreement` one row `frac_within_tolerance` x 100; stratum = ALL |
+| N019 | DEC 1465 | 99.1% | `99.1` | .1f | `e14_anchor_agreement` one row `frac_within_tolerance` x 100; stratum = floor (== -30) |
+| N020 | DEC 1465 | 1,673 | `1,673` | ,d | `e14_anchor_agreement` one row `n`; stratum = floor (== -30) |
+| N021 | DEC 1466 | 25.0% | `25.0` | .1f | `e14_anchor_agreement` one row `frac_within_tolerance` x 100; stratum = (-30, -15] |
+| N022 | DEC 1466 | 58.0% | `58.0` | .1f | `e14_anchor_agreement` one row `frac_within_tolerance` x 100; stratum = (-15, -10] |
+| N023 | DEC 1466 | 63.3% | `63.3` | .1f | `e14_anchor_agreement` one row `frac_within_tolerance` x 100; stratum = (-10, -6] |
+| N024 | DEC 1466 | 79.3% | `79.3` | .1f | `e14_anchor_agreement` one row `frac_within_tolerance` x 100; stratum = (-6, 0] |
+| N025 | DEC 1472 | 150 | `150` | d | `e14_coverage` every row (14) `n`; population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N026 | DEC 1472 | 90% | `90` | count | `e14_coverage` at least one row; nominal = 0.9 |
+| N027 | DEC 1473 | 0.9667 | `0.9667` | .4f | `e14_coverage` every row (7) `coverage_mean`; arm = direct, population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N028 | DEC 1473 | 0.9667 | `0.9667` | .4f | `e14_coverage` every row (7) `coverage_mean`; arm = anchored, population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N029 | DEC 1473 | seven | `7` | d | `e14_coverage` number of distinct `scale`; population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N030 | DEC 1473 | 0.00 | `0.00` | .2f | `e14_trend` one row `slope_per_unit_scale`; arm = direct, population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N031 | DEC 1473 | 0.00 pp | `0.00` | .2f | `e14_trend` one row `coverage_range_pp`; arm = direct, population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N032 | DEC 1473 | 0.00 | `0.00` | .2f | `e14_trend` one row `slope_per_unit_scale`; arm = anchored, population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N033 | DEC 1473 | 0.00 pp | `0.00` | .2f | `e14_trend` one row `coverage_range_pp`; arm = anchored, population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N034 | DEC 1475 | 0.8 | `0.8` | .1f | sidecar `scaling_grid` (min) |
+| N035 | DEC 1475 | 2.0 | `2.0` | .1f | sidecar `scaling_grid` (max) |
+| N036 | DEC 1483 | 2,167 | `2,167` | ,d | `e14_coverage` every row `n`; arm = direct, population = m7_all, nominal = 0.9 |
+| N037 | DEC 1483 | 0.8 | `0.8` | .1f | sidecar `scaling_grid` (min) |
+| N038 | DEC 1483 | 2.0 | `2.0` | .1f | sidecar `scaling_grid` (max) |
+| N039 | DEC 1484 | 0.8965 | `0.8965` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9, scale = 0.8 |
+| N040 | DEC 1484 | 0.8597 | `0.8597` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9, scale = 2.0 |
+| N041 | DEC 1484 | −0.031 | `-0.031` | +.3f | `e14_trend` one row `slope_per_unit_scale`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9 |
+| N042 | DEC 1484 | −0.034 | `-0.034` | +.3f | `e14_trend` one row `slope_lo`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9 |
+| N043 | DEC 1484 | −0.028 | `-0.028` | +.3f | `e14_trend` one row `slope_hi`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9 |
+| N044 | DEC 1484 | −1.00 | `-1.00` | +.2f | `e14_trend` one row `spearman_rho`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9 |
+| N045 | DEC 1484 | 0.8696 | `0.8696` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E12_cqr_weighted_rule, learner = gbm, nominal = 0.9, scale = 0.8 |
+| N046 | DEC 1484 | 0.8043 | `0.8043` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E12_cqr_weighted_rule, learner = gbm, nominal = 0.9, scale = 2.0 |
+| N047 | DEC 1484 | −0.056 | `-0.056` | +.3f | `e14_trend` one row `slope_per_unit_scale`; arm = direct, population = m7_all, method = E12_cqr_weighted_rule, learner = gbm, nominal = 0.9 |
+| N048 | DEC 1484 | −0.066 | `-0.066` | +.3f | `e14_trend` one row `slope_lo`; arm = direct, population = m7_all, method = E12_cqr_weighted_rule, learner = gbm, nominal = 0.9 |
+| N049 | DEC 1484 | −0.046 | `-0.046` | +.3f | `e14_trend` one row `slope_hi`; arm = direct, population = m7_all, method = E12_cqr_weighted_rule, learner = gbm, nominal = 0.9 |
+| N050 | DEC 1484 | −1.00 | `-1.00` | +.2f | `e14_trend` one row `spearman_rho`; arm = direct, population = m7_all, method = E12_cqr_weighted_rule, learner = gbm, nominal = 0.9 |
+| N051 | DEC 1484 | 0.8369 | `0.8369` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E10_naive_official, learner = gbm, nominal = 0.9, scale = 0.8 |
+| N052 | DEC 1484 | 0.7933 | `0.7933` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E10_naive_official, learner = gbm, nominal = 0.9, scale = 2.0 |
+| N053 | DEC 1484 | −0.037 | `-0.037` | +.3f | `e14_trend` one row `slope_per_unit_scale`; arm = direct, population = m7_all, method = E10_naive_official, learner = gbm, nominal = 0.9 |
+| N054 | DEC 1484 | −1.00 | `-1.00` | +.2f | `e14_trend` one row `spearman_rho`; arm = direct, population = m7_all, method = E10_naive_official, learner = gbm, nominal = 0.9 |
+| N055 | DEC 1484 | 0.9197 | `0.9197` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = persistence, nominal = 0.9, scale = 0.8 |
+| N056 | DEC 1484 | 0.9368 | `0.9368` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = persistence, nominal = 0.9, scale = 2.0 |
+| N057 | DEC 1484 | +1.00 | `+1.00` | +.2f | `e14_trend` one row `spearman_rho`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N058 | DEC 1489 | 494 | `494` | d | `e14_coverage` every row (7) `n`; arm = anchored, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9 |
+| N059 | DEC 1490 | 0.7335 | `0.7335` | .4f | `e14_coverage` one row `coverage_mean`; arm = anchored, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9, scale = 0.8 |
+| N060 | DEC 1490 | 0.5189 | `0.5189` | .4f | `e14_coverage` one row `coverage_mean`; arm = anchored, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9, scale = 2.0 |
+| N061 | DEC 1509 | 150 | `150` | d | `e14_conditional_coverage_anomaly_ci` every row (6) `n` |
+| N062 | DEC 1510 | 3 | `3` | d | `e14_conditional_coverage_anomaly_ci` every row (6) `n_seeds` |
+| N063 | DEC 1510 | 2,000 | `2,000` | ,d | sidecar `bootstrap_resamples` |
+| N064 | DEC 1511 | 0.467 | `0.467` | .3f | `e14_conditional_coverage_anomaly_ci` one row `coverage_mean`; arm = anchored, method = E11_weighted_rule, learner = gbm |
+| N065 | DEC 1511 | 0.387 | `0.387` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_lo_mean`; arm = anchored, method = E11_weighted_rule, learner = gbm |
+| N066 | DEC 1511 | 0.544 | `0.544` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_hi_mean`; arm = anchored, method = E11_weighted_rule, learner = gbm |
+| N067 | DEC 1511 | 0.500 | `0.500` | .3f | `e14_conditional_coverage_anomaly_ci` one row `coverage_mean`; arm = direct, method = E11_weighted_rule, learner = gbm |
+| N068 | DEC 1511 | 0.420 | `0.420` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_lo_mean`; arm = direct, method = E11_weighted_rule, learner = gbm |
+| N069 | DEC 1511 | 0.580 | `0.580` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_hi_mean`; arm = direct, method = E11_weighted_rule, learner = gbm |
+| N070 | DEC 1511 | 0.200 | `0.200` | .3f | `e14_conditional_coverage_anomaly_ci` one row `coverage_mean`; arm = anchored, method = E12_cqr_weighted_rule, learner = gbm |
+| N071 | DEC 1511 | 0.138 | `0.138` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_lo_mean`; arm = anchored, method = E12_cqr_weighted_rule, learner = gbm |
+| N072 | DEC 1511 | 0.262 | `0.262` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_hi_mean`; arm = anchored, method = E12_cqr_weighted_rule, learner = gbm |
+| N073 | DEC 1511 | 0.269 | `0.269` | .3f | `e14_conditional_coverage_anomaly_ci` one row `coverage_mean`; arm = direct, method = E12_cqr_weighted_rule, learner = gbm |
+| N074 | DEC 1511 | 0.200 | `0.200` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_lo_mean`; arm = direct, method = E12_cqr_weighted_rule, learner = gbm |
+| N075 | DEC 1511 | 0.340 | `0.340` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_hi_mean`; arm = direct, method = E12_cqr_weighted_rule, learner = gbm |
+| N076 | DEC 1511 | 0.967 | `0.967` | .3f | `e14_conditional_coverage_anomaly_ci` one row `coverage_mean`; arm = anchored, method = E11_weighted_rule, learner = persistence |
+| N077 | DEC 1511 | 0.933 | `0.933` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_lo_mean`; arm = anchored, method = E11_weighted_rule, learner = persistence |
+| N078 | DEC 1511 | 0.993 | `0.993` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_hi_mean`; arm = anchored, method = E11_weighted_rule, learner = persistence |
+| N079 | DEC 1511 | 0.967 | `0.967` | .3f | `e14_conditional_coverage_anomaly_ci` one row `coverage_mean`; arm = direct, method = E11_weighted_rule, learner = persistence |
+| N080 | DEC 1511 | 0.933 | `0.933` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_lo_mean`; arm = direct, method = E11_weighted_rule, learner = persistence |
+| N081 | DEC 1511 | 0.993 | `0.993` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_hi_mean`; arm = direct, method = E11_weighted_rule, learner = persistence |
+| N082 | DEC 1521 | 0.000 | `0.000` | .3f | `e14_coverage` every row `coverage_sd`; learner = persistence |
+| N083 | DEC 1522 | 3 | `3` | d | sidecar `seeds` (len) |
+| N084 | DEC 341 | 2,167 | `2,167` | ,d | `e14_eligibility` one row `n_official_test` |
+| N085 | DEC 342 | 2,167 | `2,167` | ,d | `e14_eligibility` one row `n_m7_eligible` |
+| N086 | DEC 342 | 0% | `0` | .0f | `e14_eligibility` one row `frac_m7_eligible` (1 - value) x 100 |
+| N087 | DEC 342 | 1.0 | `1.0` | .1f | `e14_representativeness` every row (2) `ks_pvalue` |
+| N088 | DEC 346 | 0.9667 | `0.9667` | .4f | `e14_coverage` every row (7) `coverage_mean`; arm = direct, population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N089 | DEC 346 | 0.9667 | `0.9667` | .4f | `e14_coverage` every row (7) `coverage_mean`; arm = anchored, population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N090 | DEC 346 | seven | `7` | d | `e14_coverage` number of distinct `scale`; population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N091 | DEC 6320 | 2,167 | `2,167` | ,d | `e14_eligibility` one row `n_official_test` |
+| N092 | DEC 6322 | 0% | `0` | .0f | `e14_eligibility` one row `frac_m7_eligible` (1 - value) x 100 |
+| N093 | DEC 6322 | 1.0 | `1.0` | .1f | `e14_representativeness` every row (2) `ks_pvalue` |
+| N094 | DEC 6324 | 0.9667 | `0.9667` | .4f | `e14_coverage` every row (7) `coverage_mean`; arm = direct, population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N095 | DEC 6324 | 0.9667 | `0.9667` | .4f | `e14_coverage` every row (7) `coverage_mean`; arm = anchored, population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N096 | DEC 6324 | seven | `7` | d | `e14_coverage` number of distinct `scale`; population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N097 | CAP 63 | 0.8 | `0.8` | g | `e14_coverage` minimum of `scale` |
+| N098 | CAP 63 | 2 | `2` | g | `e14_coverage` maximum of `scale` |
+| N099 | CAP 63 | 0.9667 | `0.9667` | .4f | `e14_coverage` every row (7) `coverage_mean`; arm = direct, population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N100 | CAP 63 | 0.9667 | `0.9667` | .4f | `e14_coverage` every row (7) `coverage_mean`; arm = anchored, population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N101 | CAP 63 | seven | `7` | d | `e14_coverage` number of distinct `scale`; population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N102 | CAP 63 | 43.4 | `43.4` | .1f | `e14_coverage` one row `median_width_mean`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = persistence, nominal = 0.9, scale = 1.0 |
+| N103 | CAP 63 | 23.6 | `23.6` | .1f | `e14_coverage` one row `median_width_mean`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9, scale = 1.0 |
+| N104 | CAP 63 | 5.5 | `5.5` | .1f | `e14_coverage` one row `median_width_mean`; arm = direct, population = m7_all, method = E12_cqr_weighted_rule, learner = gbm, nominal = 0.9, scale = 1.0 |
+| N105 | CAP 63 | 0.8965 | `0.8965` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9, scale = 0.8 |
+| N106 | CAP 63 | 0.8597 | `0.8597` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9, scale = 2.0 |
+| N107 | CAP 63 | −0.031 | `-0.031` | +.3f | `e14_trend` one row `slope_per_unit_scale`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9 |
+| N108 | CAP 63 | −0.034 | `-0.034` | +.3f | `e14_trend` one row `slope_lo`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9 |
+| N109 | CAP 63 | −0.028 | `-0.028` | +.3f | `e14_trend` one row `slope_hi`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9 |
+| N110 | CAP 63 | −1.00 | `-1.00` | +.2f | `e14_trend` one row `spearman_rho`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9 |
+| N111 | CAP 63 | 0.8696 | `0.8696` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E12_cqr_weighted_rule, learner = gbm, nominal = 0.9, scale = 0.8 |
+| N112 | CAP 63 | 0.8043 | `0.8043` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E12_cqr_weighted_rule, learner = gbm, nominal = 0.9, scale = 2.0 |
+| N113 | CAP 63 | −0.056 | `-0.056` | +.3f | `e14_trend` one row `slope_per_unit_scale`; arm = direct, population = m7_all, method = E12_cqr_weighted_rule, learner = gbm, nominal = 0.9 |
+| N114 | CAP 63 | −0.066 | `-0.066` | +.3f | `e14_trend` one row `slope_lo`; arm = direct, population = m7_all, method = E12_cqr_weighted_rule, learner = gbm, nominal = 0.9 |
+| N115 | CAP 63 | −0.046 | `-0.046` | +.3f | `e14_trend` one row `slope_hi`; arm = direct, population = m7_all, method = E12_cqr_weighted_rule, learner = gbm, nominal = 0.9 |
+| N116 | CAP 63 | −1.00 | `-1.00` | +.2f | `e14_trend` one row `spearman_rho`; arm = direct, population = m7_all, method = E12_cqr_weighted_rule, learner = gbm, nominal = 0.9 |
+| N117 | CAP 63 | 0.8369 | `0.8369` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E10_naive_official, learner = gbm, nominal = 0.9, scale = 0.8 |
+| N118 | CAP 63 | 0.7933 | `0.7933` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E10_naive_official, learner = gbm, nominal = 0.9, scale = 2.0 |
+| N119 | CAP 63 | −0.037 | `-0.037` | +.3f | `e14_trend` one row `slope_per_unit_scale`; arm = direct, population = m7_all, method = E10_naive_official, learner = gbm, nominal = 0.9 |
+| N120 | CAP 63 | −0.041 | `-0.041` | +.3f | `e14_trend` one row `slope_lo`; arm = direct, population = m7_all, method = E10_naive_official, learner = gbm, nominal = 0.9 |
+| N121 | CAP 63 | −0.033 | `-0.033` | +.3f | `e14_trend` one row `slope_hi`; arm = direct, population = m7_all, method = E10_naive_official, learner = gbm, nominal = 0.9 |
+| N122 | CAP 63 | −1.00 | `-1.00` | +.2f | `e14_trend` one row `spearman_rho`; arm = direct, population = m7_all, method = E10_naive_official, learner = gbm, nominal = 0.9 |
+| N123 | CAP 63 | 0.9197 | `0.9197` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = persistence, nominal = 0.9, scale = 0.8 |
+| N124 | CAP 63 | 0.9368 | `0.9368` | .4f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = persistence, nominal = 0.9, scale = 2.0 |
+| N125 | CAP 63 | +0.013 | `+0.013` | +.3f | `e14_trend` one row `slope_per_unit_scale`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N126 | CAP 63 | +0.011 | `+0.011` | +.3f | `e14_trend` one row `slope_lo`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N127 | CAP 63 | +0.015 | `+0.015` | +.3f | `e14_trend` one row `slope_hi`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N128 | CAP 63 | +1.00 | `+1.00` | +.2f | `e14_trend` one row `spearman_rho`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N129 | CAP 63 | 3 | `3` | d | sidecar `seeds` (len) |
+| N130 | CAP 71 | 2,167 | `2,167` | ,d | `e14_coverage` one row `n`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = persistence, nominal = 0.9, scale = 1.0 |
+| N131 | CAP 71 | 0.924 | `0.924` | .3f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = persistence, nominal = 0.9, scale = 1.0 |
+| N132 | CAP 71 | 0.892 | `0.892` | .3f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E11_weighted_rule, learner = gbm, nominal = 0.9, scale = 1.0 |
+| N133 | CAP 71 | 0.857 | `0.857` | .3f | `e14_coverage` one row `coverage_mean`; arm = direct, population = m7_all, method = E12_cqr_weighted_rule, learner = gbm, nominal = 0.9, scale = 1.0 |
+| N134 | CAP 71 | 150 | `150` | d | `e14_conditional_coverage_anomaly_ci` one row `n`; arm = anchored, method = E11_weighted_rule, learner = gbm |
+| N135 | CAP 71 | 0.467 | `0.467` | .3f | `e14_conditional_coverage_anomaly_ci` one row `coverage_mean`; arm = anchored, method = E11_weighted_rule, learner = gbm |
+| N136 | CAP 71 | 0.387 | `0.387` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_lo_mean`; arm = anchored, method = E11_weighted_rule, learner = gbm |
+| N137 | CAP 71 | 0.544 | `0.544` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_hi_mean`; arm = anchored, method = E11_weighted_rule, learner = gbm |
+| N138 | CAP 71 | 0.500 | `0.500` | .3f | `e14_conditional_coverage_anomaly_ci` one row `coverage_mean`; arm = direct, method = E11_weighted_rule, learner = gbm |
+| N139 | CAP 71 | 0.420 | `0.420` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_lo_mean`; arm = direct, method = E11_weighted_rule, learner = gbm |
+| N140 | CAP 71 | 0.580 | `0.580` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_hi_mean`; arm = direct, method = E11_weighted_rule, learner = gbm |
+| N141 | CAP 71 | 0.200 | `0.200` | .3f | `e14_conditional_coverage_anomaly_ci` one row `coverage_mean`; arm = anchored, method = E12_cqr_weighted_rule, learner = gbm |
+| N142 | CAP 71 | 0.138 | `0.138` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_lo_mean`; arm = anchored, method = E12_cqr_weighted_rule, learner = gbm |
+| N143 | CAP 71 | 0.262 | `0.262` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_hi_mean`; arm = anchored, method = E12_cqr_weighted_rule, learner = gbm |
+| N144 | CAP 71 | 0.269 | `0.269` | .3f | `e14_conditional_coverage_anomaly_ci` one row `coverage_mean`; arm = direct, method = E12_cqr_weighted_rule, learner = gbm |
+| N145 | CAP 71 | 0.200 | `0.200` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_lo_mean`; arm = direct, method = E12_cqr_weighted_rule, learner = gbm |
+| N146 | CAP 71 | 0.340 | `0.340` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_hi_mean`; arm = direct, method = E12_cqr_weighted_rule, learner = gbm |
+| N147 | CAP 71 | 0.967 | `0.967` | .3f | `e14_conditional_coverage_anomaly_ci` one row `coverage_mean`; arm = anchored, method = E11_weighted_rule, learner = persistence |
+| N148 | CAP 71 | 0.933 | `0.933` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_lo_mean`; arm = anchored, method = E11_weighted_rule, learner = persistence |
+| N149 | CAP 71 | 0.993 | `0.993` | .3f | `e14_conditional_coverage_anomaly_ci` one row `boot_hi_mean`; arm = anchored, method = E11_weighted_rule, learner = persistence |
+| N150 | CAP 71 | 3 | `3` | d | sidecar `seeds` (len) |
+| N151 | RCL 94 | 0.8 | `0.8` | .1f | sidecar `scaling_grid` (min) |
+| N152 | RCL 94 | 2.0 | `2.0` | .1f | sidecar `scaling_grid` (max) |
+| N153 | RCL 94 | 0.9667 | `0.9667` | .4f | `e14_coverage` every row (7) `coverage_mean`; arm = direct, population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N154 | RCL 94 | 0.9667 | `0.9667` | .4f | `e14_coverage` every row (7) `coverage_mean`; arm = anchored, population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N155 | RCL 94 | seven | `7` | d | `e14_coverage` number of distinct `scale`; population = m7_high_risk, method = E11_weighted_rule, learner = persistence, nominal = 0.9 |
+| N156 | RCL 94 | ±0.5 | `tolerance = +/-0.5 log10` | text | rendered `04_labelnoise.html` contains the text |
+| N157 | RCL 94 | 2,167 | `2,167` | ,d | `e14_anchor_agreement` one row `n`; stratum = ALL |
+| N158 | RCL 94 | 79.3% | `79.3` | .1f | `e14_anchor_agreement` one row `frac_within_tolerance` x 100; stratum = (-6, 0] |
+| N159 | RCL 229 | 150 | `150` | d | `e14_conditional_coverage_anomaly_ci` every row (6) `n` |
+| N160 | RCL 318 | 150 | `150` | d | `e14_conditional_coverage_anomaly_ci` every row (6) `n` |
+
+**Reported, not part of pass or fail:**
+- Items 1–4 of `9c9a3c3` (DEC 343 "log10 Pc > 1"; the E3 figures "100" and "75%"; "20×"; "one to two orders of magnitude").
+- Items 6–9 of `9c9a3c3`, beside every candidate row: "43.4" (four `median_width_mean` rows); the GBM seed sd range (min and max of `coverage_sd` over all E10 and E11 GBM rows, and per method, arm, population and level); "ρ = −1.00" (`spearman_rho` for E11, E12 and E10 on GBM, each arm and population); the checklist's conditional-coverage values (both arms).
+- Approximate figures, beside their table values: DEC 1494, 348 and 6326 "≈ 0.47" (E11/GBM, anomaly table, both arms); "≈ 0.20–0.27" (E12/GBM, both arms); DEC 1495 "≈ 0.27–0.28" (E10/GBM, high-risk, s = 1, both arms, coverage table); DEC 1496, 348 and 6327 "≈ 0.96" (persistence, both arms); DEC 1522 "~0.027" (min and max of E12 `coverage_sd`); DEC 1501 "roughly half".
+- Check 5 items stay excluded: DEC 1475–1476 and 346 (median abs Δ ≤ 0.12; 95th percentile ≤ 1.9); DEC 1450 (0.926, 0.896).
+- **Classified here, before any run, open to Sidh:** the "95%" CI levels at DEC 1484–1486 and 1510 and CAP 63 and 71 are method constants in code (`labelnoise_runner.py` line 286; `coverage_with_ci`), not outputs of the run. They are listed, not compared. The "90%" and "s = 1.0" of the sources are the row filters above; one listed check (DEC 1472) requires rows at nominal 0.9 to exist.
+
+**Selftest: pass**, 16 cases on synthetic run folders built from the number list. Each case states exactly which flags must fail; every other flag must pass.
+- The clean case passes, with 0 of 160 numbers failing.
+- Check 4 fails, with only check 4 failing, for: a coverage value off in the 4th decimal (in both runs, and in run 1 in `after-run1` mode); ρ −0.99 instead of −1.00; a bootstrap bound rounding to 0.341; a duplicated row that makes a selection ambiguous; a different printed tolerance.
+- Check 1 fails for an expected hash that differs. Check 2 fails for one table that differs between runs.
+- Check 3 fails for a run-2 objective one representable double away, and for different `best_params`.
+- Check 6 fails for a file written outside the allowed paths, and for a tree not clean after the restore.
+- Item 5 fails for the label `ValueError` text in the log; the wrapper flag fails for an exit code of 1.
+- A negative-zero slope passes as "0.00".
+- **Mutation:** `compare()` made to return True always. The selftest then fails (exit 1): the four check-4 value cases and the objective case no longer fail as required. The file was restored byte for byte: SHA-256 `46d22dbc…` before and after; mutated `edbe2aa4e9be344213b488a2744a3ca215dd98c5716e2f052cdbd1ee7f116b98`.
+- Two selftest expectations were corrected before this entry: "23.801101479171348" parses to the same double as the recorded value, so that case uses `math.nextafter`; and one count of affected numbers was 3, not 4. A first mutation run was not caught because the negative cases were not isolated (a value edit also changed a hash); the selftest was rewritten to state the exact failing flags, and the mutation is now caught.
+
+#### Wrapper (one run, never retried)
+- **Gates before each run:** HEAD `9451035`; `git status --porcelain` empty; `artifacts/search_cache/` absent or empty; the 6 `data_raw` files and `events.parquet` (`f2f52564…`) match `reports/hashes`; no kc, papermill, pytest or kernel process running; commit headroom ≥ 6 GB; `PYTHONDONTWRITEBYTECODE=1` and `env.sh` variables present.
+- **During:** `E:/EDI-1/venv-py31311/Scripts/kc.exe labelnoise` from `E:/EDI-1/repo`, output to `E:/EDI-1/logs/e14c3a_stage1_run<n>_kc.log`. A 5-second sampler (`GetPerformanceInfo`) logs to `E:/EDI-1/logs/e14c3a_stage1_run<n>_commit.log`. Any sample below 6 GB, or 8 h elapsed, stops the whole process tree (`taskkill /T /F`).
+- **After an exit 0 without a stop (§C):**
+  - the 9 tables, the `e14_*` figures, `04_labelnoise.html` and the sidecar are copied to `E:/EDI-1/runs/e14_c0_run<n>/`, with a SHA-256 manifest;
+  - the sidecar is also kept in `E:/EDI-1/regenerated_sidecars/`;
+  - `git checkout -- reports/04_labelnoise_provenance.json`;
+  - the search cache must hold only `e6_gbm_00d1cb2ddd3bf10c_seed42.json`. Run 1 moves it (not deleted) to `E:/EDI-1/runs/e14_c0_run1/`. Run 2 leaves it in `artifacts/search_cache/` for Stage 2 and copies it for the checker. Its SHA-256 is recorded.
+- **After any other outcome:** facts only. Nothing is copied, restored or moved.
+- Start, end, exit code, lowest headroom sample and the stop reason go to `E:/EDI-1/runs/e14_c0_run<n>/wrapper_status.json`.
+
+**Stop paths, tested on a harmless dummy process tree (a Python process that starts a child; both sleep 600 s), not on kc:**
+- **Stop limit** (set to 8 s for the test): stopped at 10.7 s; `taskkill` ended 4 processes (two venv launchers and two interpreters); parent and child not alive afterwards. Exit code 1.
+- **Headroom** (threshold set to 100,000 GB for the test, checked from 4 s so the child exists): stopped at 5.5 s ("headroom 17.40 GB below 100000.0 GB"); 4 processes ended; parent and child not alive afterwards.
+- Both tests ran in the detached context below.
+
+**Detached start.**
+- The launcher calls `Win32_Process.Create` through CIM. It starts Git bash, which sources `E:/EDI-1/env.sh`, exports `PYTHONDONTWRITEBYTECODE=1` and runs the orchestrator with the venv's Python.
+- Verified on the test launch (bash PID 31712):
+  - bash's parent is `WmiPrvSE.exe`, and `IsProcessInJob` is False for bash and for the venv launcher it starts;
+  - the Claude Code chain (`claude.exe` to `cmd.exe` to `powershell.exe`) is in a job;
+  - the orchestrator's interpreter is in a job created by the venv launcher, whose own job status is False, so it cannot be the Claude Code job;
+  - the test kept running and writing its heartbeat after the launching call had returned;
+  - a one-cell papermill run in that context used the kernel `E:/EDI-1/venv-py31311/Scripts/python.exe` on 3.13.11;
+  - `git` was on the path, and the `env.sh` variables and `PYTHONDONTWRITEBYTECODE=1` were present.
+- **Orchestrator:** wrapper run 1, then checker `after-run1`, then wrapper run 2, then checker `full`. It stops at the first non-zero exit and never retries.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-05).
+
+
 ## Gate Outcomes
 
 *(Populated at each gate: date, gate number, decision — GO / PIVOT / NO-GO, summary evidence, decided by.)*
