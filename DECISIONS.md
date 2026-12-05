@@ -7608,6 +7608,49 @@ Following from this: M2 is not part of H-b; the E3 training-pool set is not part
 **Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
 
 
+### 2026-12-06 — RESULTS: H-b run 1 refused by its guard before any computation (facts only); run 2 not started
+
+**Status:** facts only, recorded by Claude Code on 2026-12-06 (system clock 05:03 IST). Insertion only. H-b as pre-registered in `5be8c03` and authorised in `f20ae10`. Under the stop rule, **nothing further ran and Sidh decides.** No Pc engine, M1 or M3 value was computed; no `pcvc3a_*` table exists.
+
+**What ran.**
+- **Launch:** the scratch orchestrator `hb_orchestrator.py`, started detached at 05:02:14 IST through `hb_launch.ps1`, ran the wrapper `hb_wrapper.py run 1`.
+- **Gates before the run, all passed:**
+  - HEAD `dae94a7` (`e14c3a-hb-v1`), tree clean;
+  - the 6 `data_raw` files and `events.parquet` matching `reports/hashes`;
+  - no kc, papermill, pytest or kernel process;
+  - commit headroom 20.20 GB;
+  - `PYTHONDONTWRITEBYTECODE=1`;
+  - no `pcvc3a_*` file in `reports/tables/`;
+  - AC sleep and hibernate never (`0x00000000`), on AC power;
+  - no Windows Update or servicing restart flag. `PendingFileRenameOperations` held the same 13 delayed deletes accepted in `7ae3628` (decision 3).
+- **Stop paths of the wrapper,** tested beforehand on a dummy process tree in the detached context, both passed:
+  - the overall stop limit stopped the second of three steps and ended its tree;
+  - a headroom threshold above any sample stopped the second step and ended its tree.
+- **Step 1, `kc pc-validate-c3a engine --prereg-commit 5be8c03`:** started 05:02:19, ended 05:02:29 IST (10.0 s), **exit code 3**. 3 sampler samples; lowest headroom 19.41 GB.
+- Steps `independent` and `compare` did not start. The orchestrator stopped at 05:02:41 IST: "run 1 exit 1, outcome None; run 2 does not start."
+- After the run: HEAD unchanged, `git status --porcelain` empty. The listings of the repository outside `.git` before and after (37,082 files) are identical.
+
+**The refusal** (`E:/EDI-1/logs/pcvc3a_hb_run1_engine.log`, SHA-256 `8ce68dad001e7e80991071a57876d617a3949b2aa8e380e5e089f944f8806ea2`), verbatim:
+"[pc-validate-c3a] refused: validation YAML sha256 in use 7c59124f9934cb89..., at 5be8c036a905 cff62633969105db...; pre-registered 7c59124f9934cb89..."
+
+**Cause, as facts.**
+- `verify_hb_prereg` in `pcv_c3a_hb.py` at `dae94a7` requires the canonical SHA-256 of `config/experiments/pc_validation.yaml` **at the `--prereg-commit`** to equal the pre-registered `7c59124f…`, as well as the YAML in use.
+- §J of the H-b pre-registration names the second condition only: "the validation YAML's canonical SHA-256 equals `7c59124f…`". The CLI help and docstring written with the code state the first as well.
+- Canonical SHA-256 of `config/experiments/pc_validation.yaml`:
+  - at `5be8c03`, `77ace8b` and `f20ae10` (all `phase5`): `cff62633969105dbee01e9e2b800dc2d5b77161dd38db25d3995372e009d77a1`. The file was last changed on `phase5` in `d181408` (2026-10-24);
+  - at `9451035` (`pcv-code-v3`), `bde9697` (the merge on `e14-c3a`) and `dae94a7` (`e14c3a-hb-v1`): `7c59124f9934cb89934e81b4cc90a3223e14f7ba9d85c4c9b2ae966260977a72`.
+- **No `phase5` commit can pass this guard.** The command written down with the code used `--prereg-commit 5be8c03` without that check. The tests did not catch it: their throwaway repositories commit the same YAML on both sides.
+- `verify_hb_prereg("bde9697")`, run in-process at `dae94a7` after the refusal (git reads only; no data, no step), **passes**. `bde9697` holds the H-b heading line and the tag's YAML, and is an ancestor of HEAD.
+
+**Files.** `E:/EDI-1/runs/pcvc3a_hb_run1/wrapper_status.json` (SHA-256 `1847f08ef70cfad0e289b217f69d93e1131ea21a8718edc5c516013f164ee294`); sampler log `E:/EDI-1/logs/pcvc3a_hb_run1_commit.log` (`bf5ba0d8f56ab7999264fc8e90f54ddfa5129980017b6631a5956b7d549f581b`).
+- Scratch scripts, SHA-256: `hb_wrapper.py` `c9db3c1ec8b6c0e4b5eb4db9988696559110d8cc04c17510c803efa3e5ef234e`; `hb_orchestrator.py` `2d5d7fb28ca49a9dddb3827fd0c346d27020d62ee24f8279af94581a738dab99`; `hb_launch.ps1` `0a0e24ea20d9b16085588b135ec25d5676c55c0fd7ecd633cfbfacb5848b634e`; `hb_run2_config.yaml` `2f1ffa44c0f5e807076415357726f0a05e624d1ff156952c4c4370f05133abe5`, which differs from `config/default.yaml` at the tag only in `paths.tables_dir`.
+- No hash record under `reports/hashes` is written: there is no output to hash.
+
+**Not done:** run 2; any rerun or retry, including with another `--prereg-commit`; any code, test, config or YAML change; Stage 2; any C3a coverage; opening `pcv_conventions.csv`; any branch, merge or tag; anything on `main` or `pc-validation`.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
+
+
 ## Gate Outcomes
 
 *(Populated at each gate: date, gate number, decision — GO / PIVOT / NO-GO, summary evidence, decided by.)*
