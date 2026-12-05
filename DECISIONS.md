@@ -6661,6 +6661,101 @@ Each is an exact-equality test (`numpy.array_equal` on float64, or byte equality
 **Recorded by:** Claude Code, at Sidh's instruction (2026-12-05).
 
 
+### 2026-12-05 — RESULTS: E14 re-run under C3a: Python 3.13.11 environment built; Stage 0 input-only validity (facts only)
+
+**Status:** facts only, recorded by Claude Code on 2026-12-05 (system clock 22:57 IST). Insertion only. Pre-registered in `ae2cb9a` (§B Stage 0, §C interpreter); authorised in `c0f6549` (decisions (3)–(5)). Whatever the count, work stops after this entry. **Stage 1, H-b and Stage 2 have not run.**
+
+#### Environment (K1)
+
+**Download (decision 3), 22:39:19–22:39:22 IST.**
+- `python.3.13.11.nupkg` from `https://api.nuget.org/v3-flatcontainer/python/3.13.11/python.3.13.11.nupkg` into the new, empty folder `E:/EDI-1/downloads_py31311`.
+- **Gate: pass.** Size 14,244,897 bytes; SHA-512 (base64) `8SIimxFpKP3QBWntIg3MZ2Y3Zf+ePq0+fcaZaV7OmBTeAZHFuZg9f2vxjyg7nKz16N0ChBtDwrqfdNyJCOQB7w==`, equal to the published value. SHA-256 `56060654f7a552992cf27f64ac427001446f2c3f15b6acb41b1b8f38a75b5403`.
+- No other file was downloaded.
+
+**Unpack.**
+- To `E:/EDI-1/py31311-nuget` with `zipfile.extractall`, run by the existing `.venv` Python with `-I`, after re-checking size and SHA-512 and refusing absolute or `..` paths.
+- The archive holds 1,330 entries: the 1,327 counted earlier plus the three packaging parts `_rels/.rels`, `[Content_Types].xml` and one `.psmdcp` file.
+
+**Signature, checked before `tools/python.exe` was run. Gate: pass.**
+- `Get-AuthenticodeSignature`: Status `Valid` ("Signature verified."). Signer `CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US`.
+- Issuer `CN=Microsoft ID Verified CS EOC CA 01`; thumbprint `8D923DF5C519614F7CEBF78DFF9EB00533D33161`.
+- The certificate's NotAfter is 2025-12-08 16:19:09. The signature carries a Microsoft Public RSA Time Stamping Authority timestamp, which is why it is still Valid.
+- `python313.dll`, `python3.dll` and `pythonw.exe`: also Valid, same signer.
+- SHA-256: `python.exe` `29d6486dc5fa86c9d19db9d390fdbb62c4830e2b305761723c0b42e6f3596954`; `python313.dll` `e7119fc5892eab890d44f6df05f44d50cf8c390c35d152e589e0c35781ca8d05`.
+
+**Full `sys.version` of the interpreter used:** `3.13.11 (tags/v3.13.11:6278944, Dec  5 2025, 16:26:58) [MSC v.1944 64 bit (AMD64)]`.
+- No full `sys.version` string survives for the 3.13.11 the earlier records name (line 3770). Only the bare version "3.13.11" is on record. **The two are the same version; that they are the same build is not shown.**
+
+**Venv (decision 4), 22:45:23–22:45:51 IST.**
+- Command, run once from `E:/EDI-1/repo` on `phase5`: `UV_PROJECT_ENVIRONMENT=E:/EDI-1/venv-py31311 UV_PYTHON_DOWNLOADS=never uv sync --locked --offline --python E:/EDI-1/py31311-nuget/tools/python.exe --extra models --extra notebooks --extra dev`, with uv 0.12.1.
+- **Gate: pass.** Exit 0: "Resolved 168 packages", "Installed 136 packages". Nothing was fetched.
+- Build backend: `hatchling` 1.32.4 and `editables` 0.6, both from the local uv cache. The project's `WHEEL` file reads "Generator: hatchling 1.32.4", as in the existing `.venv`.
+- Log: `E:/EDI-1/logs/uv_sync_venv_py31311.log`.
+
+**Confirmations. Gate: pass.**
+- The venv's `sys.version` is as above. `sys.base_prefix` is `E:/EDI-1/py31311-nuget/tools` and `sys._base_executable` is `E:/EDI-1/py31311-nuget/tools/python.exe`. `pyvenv.cfg` has `version_info = 3.13.11`.
+- **Packages against `uv.lock`:** a scratch script walked the lock graph from `kelvins-conformal` with the extras `models`, `notebooks` and `dev`, evaluating every marker for this interpreter, and compared names and versions with `importlib.metadata`. 136 expected, 136 installed, **0 differences.** Run without `dev`, the same script reports 4 differences, which shows it detects them.
+- **Existing `.venv` and `uv.lock` unchanged:**
+  - `.venv` tree fingerprint, SHA-256 over sorted (path, size, mtime_ns) of 36,843 files: `d62c2738e7a18ecafe44d30357f65b8806a7fae071b79a77ba16d86f5aac0743` before and after;
+  - `uv.lock` `8cfba7914fe08a365b2efd87f65d6a864aa072bb1fb06c3b01e241038ebb0487`, `pyproject.toml` and `.venv/pyvenv.cfg` unchanged;
+  - the tracked tree was clean after the sync.
+- **Papermill:** a one-cell scratch notebook, run by the new venv's `papermill` with kernel `python3` and writing in `E:/EDI-1/scratch/papermill_check`, printed `sys.executable` = `E:/EDI-1/venv-py31311/Scripts/python.exe` and the `sys.version` above. The only kernel spec visible is the venv's own, `E:/EDI-1/venv-py31311/share/jupyter/kernels/python3`.
+
+**Test suite, 22:48:13–22:55:15 IST.**
+- Run detached at `pcv-code-v3` (`9451035`) on a clean tree, with `E:/EDI-1/venv-py31311/Scripts/pytest.exe`. Commit headroom before the run: 19.29 GB.
+- **Record:** the annotated tag `pcv-code-v3`, line 9 of its message (`git cat-file -p pcv-code-v3`): "full suite 499 passed, 1 skipped". DECISIONS.md records no count for this commit.
+- **Result:** "499 passed, 1 skipped in 414.46s (0:06:54)", exit 0. The skip is `tests/test_manuscript.py:65`, "experiment tables not present (full-data artifacts are not in CI)".
+- **Gate: pass.** The counts equal the record, there are no failures, and no tracked file changed (`git status --porcelain` empty; HEAD unchanged).
+- New files: four, all ignored by git, under `.pytest_cache/` (`.gitignore`, `CACHEDIR.TAG`, `README.md`, `v/cache/nodeids`). No other file in the repository, outside `.git` and `.venv`, was added or changed (path, size and mtime listing before and after).
+- Log: `E:/EDI-1/logs/pytest_venv_py31311_pcv-code-v3.log`.
+
+#### Stage 0 (§B), exactly as pre-registered
+
+**Input data. Gate: pass.** All 6 files in `reports/hashes/data_raw.sha256.csv` match on bytes, MD5 and SHA-256. Among them is `test_data_private.csv`, 3,042,300 bytes, `f623dd155544edad62ad606b821104488403a88f259fd6779eece454202641c9`. The record is identical at `9451035` and `ae2cb9a`.
+
+**Script.** `E:/EDI-1/scratch/e14c3a_stage0_validity.py`, SHA-256 `71fe47160ec00cd59566dd60db6a5a4df29e50f054af32b16c8c8cde05cf3bdd`.
+- The rows are read through the tag's `data.official_test_target_cdms(cfg)`, which reads the file whole. The script then keeps only `event_uid`, `target_log_risk` and the 21 input columns, and uses nothing else.
+- Criteria 1–4 are copied from `pcv_input_validity_check.py`. Criterion 5 calls the tag's `apply_convention(row, "C3a", mu_km3_s2=mu)` on the 21 inputs of each row; a raise counts.
+- mu = 398600.4418, read from the validation YAML. Its canonical SHA-256, `7c59124f9934cb89934e81b4cc90a3223e14f7ba9d85c4c9b2ae966260977a72`, was checked by the script. The YAML is not edited.
+- Bands use the tag's `assign_strata` with `pc_spike.risk_strata_edges` [−30, −15, −10, −6, 0]. A row above 0 or non-finite would have been labelled separately; there were none.
+- No Pc engine function is called. `pcv_conventions.csv` is not opened.
+
+**Selftest: pass**, with 11 synthetic rows: a valid row, rows for criteria 1–5 (one of them meets criterion 5 only), a check-6 row, and the band assignment.
+- **Mutation:** criterion 5 dropped (`mutate_e14c3a_stage0.py`, `342fdab93d367721cf2af58c037cb1467a12c1d932133e8b033127d1259749d4`). The selftest fails with exit 1; 6 cases fail, among them the criterion-5-only row.
+- SHA-256 before `71fe4716…`, under mutation `11cbb9ddd6c7c9ae3215fb8d54c9fea8df78db32f1e9de780a91eb525c05004f`, after `71fe4716…`: restored byte for byte.
+
+**Run.** Detached at `pcv-code-v3`, on `E:/EDI-1/venv-py31311`, under the 2-minute stop limit, with the 5-second sampler logging to `E:/EDI-1/logs/e14c3a_stage0_commit.log`.
+- Commit headroom before the run: 19.24 GB. Lowest sample during the run: 18.31 GB.
+- Run 1: 22:55:45.39–22:55:52.62 IST (7.2 s), exit 0, run once. Output `E:/EDI-1/runs/e14c3a_stage0/run1/e14c3a_stage0_results.json`, 3,173 bytes, SHA-256 `1ec82e7d3ae2b35c640370c4d883aefd51baa84a82e48f96b5c42b4b3d0caf81`.
+- A second run, into the separate folder `run2`, ran only to compare outputs: 22:56:14.07–22:56:20.11 IST, exit 0, lowest sample 18.50 GB (`E:/EDI-1/logs/e14c3a_stage0_run2_commit.log`). Its output is **byte-identical** to run 1's.
+- The script asserted 2,167 rows and 2,167 distinct `event_uid`.
+
+**Counts** (from the results file; criteria counts are per row and may overlap):
+
+| band | n | undefined | 1 non_finite | 2 sma | 3 sigma | 4 ang_mom | 5 rotated | check 6 | check 7 |
+|---|---|---|---|---|---|---|---|---|---|
+| floor (== −30) | 1,673 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| (−30, −15] | 108 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| (−15, −10] | 138 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| (−10, −6] | 98 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| (−6, 0] | 150 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **overall** | **2,167** | **0** | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+- **C3a-undefined rows: 0.** No `event_uid` to list. `apply_convention` raised for no row and emitted no numpy warning.
+- **Check 6** (a rotated chaser correlation with abs value > 1): 0 rows.
+- **Check 7** (`target_log_risk` > 0): 0 rows.
+- The per-band sizes equal the population sizes recorded in the validation YAML (floor 1,673; 108; 138; 98; 150).
+- Under §B's handling rule, 0 undefined rows means Stage 1 may proceed **if authorised**. It is not authorised by this entry.
+
+**Hash record:** `reports/hashes/E14C3A-stage0.sha256.csv`, one row, with the columns of `PCV-stage4.sha256.csv`. Status `first-recorded`; `identical_across_two_runs` True.
+
+**Other scratch scripts:** `compare_venv_to_lock.py` `e1804f50646c5fa3b0edc50d85600231497fab07f44e36c96bb4b0c5a2bd6608`; `venv_fingerprint.py` `acccb41f73a05aaac8b7adc9bac37f487408f313b4dcfb1aff4e3720c9251fb5`; `list_tree.py` `59ca314bfa46543ea51fc29d3ef3419d401a45a65c805437ab956b915041fa36`; `verify_data_raw_hashes.py` `1c2358c155a4707cb872620cc3cc2a88d3f458542799bd294bfebbc558b96b55`.
+
+**Not done:** Stage 1, H-b, Stage 2; `kc labelnoise`; any Pc engine or M-method evaluation; any change to repository code, tests, notebooks, config or YAMLs; any branch, merge or tag; any change to the system Python or the existing `.venv`; anything on `main`.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-05).
+
+
 ## Gate Outcomes
 
 *(Populated at each gate: date, gate number, decision — GO / PIVOT / NO-GO, summary evidence, decided by.)*
