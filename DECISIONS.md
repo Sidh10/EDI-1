@@ -7558,6 +7558,31 @@ Following from this: M2 is not part of H-b; the E3 training-pool set is not part
 **Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
 
 
+### 2026-12-06 — AMENDMENT to the E14 re-run pre-registration (ae2cb9a): Stage 2's C3a labels at s = 1 must equal H-b's engine values
+
+**Status:** decided by Sidh on 2026-12-06 **before any H-b result exists** (decision 3 of the H-b pre-registration recorded immediately above). Recorded by Claude Code; insertion only. It adds one check to Stage 2 of `ae2cb9a` (§D, §E, §I). Nothing else in `ae2cb9a` changes.
+
+**The check.**
+- For each of the 2,167 official-test target CDMs, Stage 2's unfloored C3a label at s = 1 (`log10_pc_unfloored` from `rescale.regenerate_labels` on the C3a frame) must equal H-b's engine value (`engine_log10` in H-b's `pcvc3a_engine.csv`, run 1, the file hashed in H-b's hash record) **exactly**.
+- Rows are matched on `event_uid`; both sets must hold the same 2,167 `event_uid`.
+- Equality is float equality of the parsed values (`float_precision="round_trip"`). Equal infinities count as equal. A NaN on either side is a mismatch.
+- **Any mismatch, or a missing row on either side: stop**, before any C3a coverage is computed. Facts only; Sidh decides.
+
+**Why both should be equal.** Both call `pc_foster.recompute_pc_for_row` on the row from the tag's `apply_convention(row, "C3a", mu_km3_s2=398600.4418)`, at 200 × 360 and covariance scale 1. H-b uses `engine_eval` (runner lines 430–440); Stage 2 uses `rescale.regenerate_labels` (lines 117–120). Unequal values would mean the two paths do not evaluate the same thing.
+
+**Where it runs.** In Stage 2's order of work (`ae2cb9a` §D):
+- immediately after the C3a labels exist, beside the K7 cross-check, and before any C3a coverage is computed;
+- it is part of the in-process checks of §E, so a mismatch writes no `e14c3a_*` coverage table.
+
+**Code and test (for Stage 2's code round, under §I of `ae2cb9a`):**
+- the Stage 2 runner reads H-b's `pcvc3a_engine.csv` from a path given on the command line and checks its SHA-256 against H-b's hash record before use;
+- one more test: on a synthetic set, an exact match passes; one differing value, a NaN, or a missing `event_uid` stops before any coverage is computed.
+
+**Not changed:** the K7 cross-check, every other check of §E, the F rules, §J's stop limits and order, and H-b itself.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
+
+
 ## Gate Outcomes
 
 *(Populated at each gate: date, gate number, decision — GO / PIVOT / NO-GO, summary evidence, decided by.)*
