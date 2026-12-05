@@ -6756,6 +6756,56 @@ Each is an exact-equality test (`numpy.array_equal` on float64, or byte equality
 **Recorded by:** Claude Code, at Sidh's instruction (2026-12-05).
 
 
+### 2026-12-05 — AMENDMENT to the E14 re-run pre-registration: Stage 1 check 4, numbers that no output of the run holds or whose row the record does not fix
+
+**Status:** decided by Sidh as drafted, recorded by Claude Code on 2026-12-05 (draft 23:17 IST; recorded 23:18 IST, system clock). Insertion only. **No Stage 1 output exists:** neither run has started, and no `e14_*` table has been opened.
+- It amends check 4 of §C of `ae2cb9a`, as already amended in `c0f6549` ("T13 row 2" removed). Nothing else in §C changes.
+- Line numbers: DECISIONS.md at `aeea39d` (the pre-registration's basis); `reports/manuscript_captions.md` and `REVIEWER_CHECKLIST.md` at `d6a22bd` (identical at `9451035`).
+
+**Why.** Before writing the checker, every number in check 4's sources was mapped to the output of this run that holds it, by reading code only. Most map to one table row and column, or to rendered output. Nine items do not: five have no output of this run, and four could be held by more than one row, with nothing in the record or the code to say which. The full inventory is `E:/EDI-1/scratch/e14_stage1_check4_inventory.md`.
+
+#### Items with no output of this run
+
+| # | Source | As written | What it is |
+|---|---|---|---|
+| 1 | line 343 | "log10 Pc > 1" | the impossible median label of the anchored arm before the 2026-09-16 amendment; the current code does not produce it |
+| 2 | lines 1463, 1467, 341, 6320; checklist line 94 | "100", "75%" | E3 figures; `kc labelnoise` writes no E3 output |
+| 3 | lines 1467, 341, 6320 | "20×" | 2,167 / 100, rounded; its denominator is the E3 figure |
+| 4 | line 1477 | "one to two orders of magnitude" | a ratio of the interval width to the check-5 label shift, which is not regenerated |
+| 5 | lines 1451–1452 | "(iii) ... max abs Δ ≤ 1e-9" | a limit the code enforces: `labelnoise_runner.py` lines 325–330 raise a `ValueError` above it; no output records the maximum |
+
+**Decided (Sidh):**
+- **Items 1–4:** listed in the Stage 1 results as not held by any output of this run; reported, not part of pass or fail.
+- **Item 5:** part of pass or fail, as "each run completes without the `ValueError` of `labelnoise_runner.py` line 327". The run log is the evidence. A run that exits 0 meets it.
+- **Not chosen (alternative):** item 5 reported only, like items 1–4.
+
+#### Items whose output row the record does not fix
+
+**Decided rule (Sidh), one for all four:** where a source states a number without fixing its output row, and code does not fix it either, the number is reported beside the value of **every** candidate row at the written precision, and is **not part of pass or fail**. Where the same quantity appears elsewhere in the sources with its row fixed, that occurrence carries the pass or fail. No candidate row is chosen by comparing its value with the written number.
+
+| # | Source | As written | Candidate rows (all reported) | Row-fixed occurrence carrying pass or fail |
+|---|---|---|---|---|
+| 6 | lines 1476, 346; checklist line 94 | "43.4" (persistence's 90% interval width) | `e14_coverage` `median_width_mean`, E11_weighted_rule/persistence/0.9/s = 1.0: direct/m7_all; anchored/m7_all; direct/m7_high_risk; anchored/m7_high_risk | caption F07 (line 63): direct/m7_all/s = 1.0, fixed by `manuscript.py` lines 869–870 |
+| 7 | line 1522 | "GBM sd across 3 seeds is 0.001–0.003 for split conformal" | min and max of `coverage_sd` over the GBM rows of E10_naive_official and E11_weighted_rule: all rows; and per method, arm, population and level | **none.** This figure is reported only, with no pass or fail anywhere |
+| 8 | lines 344, 6323; checklist line 94 | "Spearman ρ = −1.00" (line 344: E11/GBM and E12/CQR; line 6323: "narrow-interval methods"; checklist: "all three") | `e14_trend` `spearman_rho` at nominal 0.9 for E11/GBM, E12/GBM and E10/GBM, in each arm and population | lines 1484–1487 (direct arm, whole set, nominal 90%, stated at line 1483) and caption F07 (`manuscript.py` lines 878–879) |
+| 9 | checklist lines 229, 318 | "0.467 [0.387, 0.544]", "0.200 [0.138, 0.262]", "0.967 [0.933, 0.993]"; "0.20–0.47", "0.97" | `e14_conditional_coverage_anomaly_ci`, both arms, for E11/GBM, E12/GBM and E11/persistence | lines 1511–1513 (arm stated per value) and caption F08 (`manuscript.py` lines 973–977) |
+
+**Not chosen (alternatives), per item:**
+- **Item 6:** (a) pass only if all four candidate widths round to 43.4; (b) map lines 1476 and 346 and checklist line 94 to direct/m7_all, as the caption code does.
+- **Item 7:** (a) pass only if the min and max over all E10 and E11 GBM rows, at 3 dp, are exactly 0.001 and 0.003; (b) a subset Sidh names.
+- **Item 8:** (a) map to direct/m7_all/0.9, as at lines 1483–1487 and in the caption code; (b) pass only if ρ = −1.00 in every arm and population for the pairs named.
+- **Item 9:** (a) map to the anchored arm; (b) pass only if both arms match.
+
+#### What does not change
+- The approximate figures of check 4 stay reported only, as listed in `ae2cb9a`.
+- Check 5's items stay excluded.
+- Every other number of check 4 keeps its mapping and written precision, as in the inventory.
+- Checks 1, 2, 3 and 6, the two runs, the stop limits, the headroom rule and the handling of a mismatch are unchanged.
+- No expected value, source line or comparison rule changes after any output of a run exists.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-05).
+
+
 ## Gate Outcomes
 
 *(Populated at each gate: date, gate number, decision — GO / PIVOT / NO-GO, summary evidence, decided by.)*
