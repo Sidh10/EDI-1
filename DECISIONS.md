@@ -6305,6 +6305,335 @@ The script uses only the C0 rows of the E3 set, and prints only these checks. **
 **Recorded by:** Claude Code, at Sidh's instruction (2026-12-05).
 
 
+### 2026-12-05 — PRE-REGISTRATION: E14 re-run under C3a (an amendment decided after the conventions results)
+
+**Status:** PRE-REGISTRATION, recorded by Claude Code on 2026-12-05 at Sidh's instruction. Insertion only. **Nothing in it has run.**
+- Decision entry: `6933416` on `phase5/e15-decision-cost` ("Pc validation: review of E3 and E14 after the conventions flags - E14 re-run under C3a to be pre-registered").
+- Line numbers below are DECISIONS.md at `aeea39d` unless stated. Lines up to 6260 are the same at `6933416`; from 6261 on they are +47 at `6933416`.
+- Options Sidh did not choose are kept visible and marked "not chosen".
+
+**Sidh's decisions recorded with this entry (2026-12-05):**
+- **F1:** option (c), no rule. C3a figures are reported beside C0, and the Gate 3 stratum-pattern sentence is marked as a C0 statement.
+- **F2a:** "holds" only if all 14 points (7 scales, 2 arms) cover exactly 145 of 150 events, compared as integer counts. A curve that is flat at another count is reported as "flat, at a different level" and counts as "changed".
+- **F2b:** option (b). "holds" only if the C3a 95th-percentile shift is at most 4.34 log-units in both arms at every s. The comparison with the recorded 1.9 is reported beside it, with no rule.
+- **F3:** (a) and (b) are both evaluated and reported separately. A "monotone" sentence needs (a) for all three narrow pairs. A "degrades" sentence needs (b) for all three.
+- **F4:** option (a) for the direct arm, labelled in advance as partly foreseeable and not a blind test.
+- **F5:** option (a), report only. **F7:** option (a), report only.
+- **K1:** Stages 1 and 2 run on CPython 3.13.11 taken from the nuget.org package "python" 3.13.11, unpacked under `E:/EDI-1`, with a separate venv built from `uv.lock`. The system install is not changed.
+- **K2:** `pcv-code-v3`. **K3:** the run 1 cache is moved aside and run 2 searches again. **K4:** stop after a facts-only entry. **K5:** `--out-dir` as a CLI and papermill parameter.
+- **K7:** include the cross-check, run immediately after the C3a labels exist and before any C3a coverage is computed.
+- **K8:** persist the label-shift table for both conventions.
+- **K9:** option H-b, over all 2,167 official-test target CDMs at s = 1 on C3a-assembled rows, M1 and M3, under item 9's agreement rule. It gets its own pre-registration before any code. Stage 2 is not authorised until its facts are recorded. On any disagreement or engine error: stop, and Sidh decides. It does not validate the rotation, which is shared code, and s other than 1 stays outside it; both are disclosed.
+
+**Order of work:** environment (K1), then Stage 0, then Stage 1, then H-b (its own pre-registration and authorisation), then Stage 2. **Each needs its own authorisation from Sidh.**
+
+#### A. What is already known, who has seen it, and what has not been computed
+
+**Known, and public since `aeea39d` (pushed 2026-11-01 to the public repository).** Seen by Sidh, by Claude Code (the sessions that ran and verified the conventions step), by the review chat (which read the public repository), and by anyone who reads the repository.
+- Primary overall within-0.5 agreement, C3a (results entry, lines 6166 and 6173):
+  - `| official | C3a | 270 | 261 | 0.9667 | +26.296 | [0.9377, 0.9846] | **yes** |`
+  - `| e3 | C3a | 100 | 97 | 0.9700 | +32.000 | [0.9148, 0.9938] | **yes** |`
+- Per-stratum C3a agreement (lines 6187 and 6194; columns floor (== −30), (−30, −15], (−15, −10], (−10, −6], (−6, 0]; official n = 30, 30, 30, 30, 150; e3 n = 20 each):
+  - `| official | C3a | 1.0000 | 0.9667 | 0.9667 | 0.9333 | 0.9667 |`
+  - `| e3 | C3a | 1.0000 | 1.0000 | 0.9000 | 0.9500 | 1.0000 |`
+- Descriptive (no flag attaches): population-weighted overall, official C3a 0.9909; excluding floor-to-floor, official C3a 231 / 240 = 0.9625, e3 C3a 77 / 80 = 0.9625 (lines 6206 and 6213).
+- **The official (−6, 0] sample stratum is the whole high-risk stratum.** Decision 3 of `60445bb` (line 6052): "the top stratum is 55.6% of the sample (150 of 270) against 6.9% of the population (150 of 2,167)". The recorded C0 figures agree: E14 finding 2 gives "**(−6,0] 79.3%**" (line 1466) and the conventions step gives official C0 (−6, 0] 0.7933 (line 6185).
+  - **Consequence, stated as a fact:** E14's anchor-agreement figure for the (−6, 0] band at s = 1 under C3a is already on record. It is the 0.9667 above. Nothing about it is blind.
+- **Labels at s = 1 under C3a exist** in `pcv_conventions.csv` (SHA-256 `a83d82e4408e05ebc3e0be786f306700421537aab544bbfdf83c46c7068f13f5`) for the 370 sampled rows, floored (`log10_pc`) and unfloored (`log10_pc_unfloored`). These include all 150 official high-risk events. So the direct-arm C3a label at s = 1 of every event in E14's primary focus stratum already exists on disk. The C3a rows of that table were not opened in preparing this entry.
+- Known before the conventions step and unchanged: E3 C0 65.0% (56.8% excluding floor-to-floor), and every C0 E14 number in §F.
+
+**Not computed by anyone, as far as the record shows:**
+- any coverage under C3a, for any method, learner, level, arm, population or scale;
+- any C3a label at s ≠ 1;
+- any C3a label at s = 1 for the 1,897 official-test target CDMs outside the sample;
+- which events would fall out of E14's populations under C3a (a non-finite anchor, or a `PcComputationError` at some scale);
+- any M1, M2 or M3 value on C3a-assembled inputs (§H);
+- the validity of C3a's inputs on the 1,897 unsampled official-test target CDMs (§B).
+
+#### B. Stage 0 — input-only: is C3a defined on all 2,167 official-test target CDMs? (no Pc)
+
+**Rows.** Every row of `data.official_test_target_cdms(cfg)`, the frame E14 itself reads (`labelnoise_runner.py` line 321). The script asserts 2,167 rows and 2,167 distinct `event_uid`.
+
+**Read.** The 20 `REQUIRED_FIELDS` and `t_j2k_sma` (21 input columns, as in the 2026-10-31 count, `8cfa940`), plus `event_uid` and `target_log_risk`. `target_log_risk` is read only to assign the published risk band of each row, for the per-band counts, and for check 7 below. Not read: `max_risk_estimate`, `max_risk_scaling`, `pcv_*` tables. **No Pc engine function is called.**
+
+**A row is "C3a-undefined" if any of these holds.** Criteria 1–4 are copied from `8cfa940` (lines 5747–5755):
+1. `non_finite`: any of the 21 input columns is non-finite (parsed with `pandas.to_numeric(errors="coerce")`, as `data._coerce_types` does);
+2. `sma_nonpositive`: `t_j2k_sma` ≤ 0;
+3. `sigma_nonpositive`: any of the six sigma columns ≤ 0;
+4. `ang_mom_zero_or_nonfinite`: |pos × vel| exactly 0 or non-finite, with the source formulation and μ = 398600.4418 km³/s² (validation YAML `constants.mu_earth_km3_s2`);
+5. **new:** `rotated_nonfinite`: after the tag's own `apply_convention(row, "C3a", mu_km3_s2=mu)` (called, not re-implemented), any of `c_sigma_r`, `c_sigma_t`, `c_sigma_n`, `c_ct_r`, `c_cn_r`, `c_cn_t` is non-finite, or the call raises. This is an input transform, not a Pc evaluation.
+
+**Reported, not criteria:**
+- 6. the number of rows where a rotated correlation has |ρ| > 1;
+- 7. the number of rows with `target_log_risk` > 0. This bears only on the statement that the anchored arm's s = 1 label (`clip(y_reported, −30, 0)`) equals the reported label on every defined event. Negative control E6 does not rely on it: E6 compares C0 with C3a, and both apply the same clip.
+
+**Output.** Counts overall and per published band (floor, (−30, −15], (−15, −10], (−10, −6], (−6, 0]): n, n undefined, count per criterion. `event_uid` of any undefined row. Facts only.
+
+**Handling, fixed now (K4, decided):**
+- **0 undefined rows:** Stage 1 may proceed, if authorised.
+- **One or more:** stop after a facts-only results entry. Sidh decides. No row is patched, imputed or silently dropped (CLAUDE.md §10). This follows the 2026-10-31 precedent: "U9 and U10 stay loud failures."
+
+**Script.** `E:/EDI-1/scratch/e14c3a_stage0_validity.py`, adapted from `pcv_input_validity_check.py` (SHA-256 `1d453cb2…`). Selftest with synthetic rows, one per criterion, plus a valid row. **Mutation:** dropping criterion 5 must make the selftest fail; then the script is restored byte for byte.
+
+**Known before Stage 0:** 0 invalid in the 370 sampled rows by criteria 1–4 (line 5792). Over all 24,484 test CDMs, the input-only sensitivity check excluded 6 for a non-finite value. It found 0 non-positive `t_j2k_sma` and 0 zero angular momentum (lines 5168–5169). Whether any of those 6 is a target-defining CDM is not on record.
+
+#### C. Stage 1 — C0 reproduction gate
+
+**Commit (K2, decided):** tag `pcv-code-v3` (`9451035`), detached, tree clean.
+- These files on the E14 path are byte-identical between `9451035` and `phase5/e15-decision-cost`: `rescale.py`, `pc_foster.py`, `labelnoise_runner.py`, `conformal_runner.py`, `split.py`, `weights.py`, `weighted.py`, `cqr.py`, `diagnostics.py`, `runner.py`, `gbm.py`, `data.py`, `features.py`, `reporting.py`, `config.py`, `config/default.yaml`, `04_labelnoise.ipynb`, `uv.lock`, `pyproject.toml`.
+- **`cli.py` differs:** the tag adds the `pc_validate` command, 51 inserted lines after `manuscript`, and nothing else. The `labelnoise` command and `_run_notebook` are the same.
+- The diff from `dc89c9e` (the sidecar's commit) to that tree is read in the Step 3 inventory as not able to change an E14 output. That reading is **from reading the code, not tested**; Stage 1 is the test.
+
+**Interpreter (K1, decided):** CPython 3.13.11 from the nuget.org package "python" 3.13.11, unpacked under `E:/EDI-1`, with a separate venv built from `uv.lock`. The system install is not changed.
+- This is the same version as the 3.13.11 the records name ("Python 3.13.11 (the system interpreter)", line 3770). **It is not shown to be the same build.** A Stage 1 mismatch therefore cannot be attributed away from the interpreter by this choice.
+- The full `sys.version` string of the interpreter used is recorded, beside any surviving full string for the earlier 3.13.11.
+
+**Command:** `kc labelnoise`, with the separate venv's own executables after sourcing `E:/EDI-1/env.sh`. No `--config`: the notebook calls `load_config()` with no argument (cell 1, line 15), so `--config` would not reach it. Config hash `00d1cb2ddd3bf10c415095aebaf67dcb863eb2a5dc4dc930744dad51566b67f5`.
+
+**Two runs:**
+- **Run 1** from an empty search cache. `artifacts/` does not exist today, so the 24-trial GBM search runs.
+  - After run 1, copy the 9 `e14_*` tables, the figures, `04_labelnoise.html` and the regenerated sidecar to `E:/EDI-1/runs/e14_c0_run1/`, with SHA-256.
+  - Restore the tracked sidecar with `git checkout -- reports/04_labelnoise_provenance.json`.
+- **Run 2 (K3, decided):** the run 1 cache file is moved aside, not deleted, to `E:/EDI-1/runs/e14_c0_run1/`, so run 2 searches again. Same copy and restore, to `E:/EDI-1/runs/e14_c0_run2/`.
+  - **Stage 2 consumes the run 2 cache file,** which stays in `artifacts/search_cache/`. Its SHA-256 is recorded in Stage 1.
+- The regenerated sidecars are kept in `E:/EDI-1/regenerated_sidecars/` (precedent: line 3827).
+
+**All of these must hold (checked by a pre-registered scratch script with a selftest and one mutation):**
+1. **Bytes:** SHA-256 of `e14_coverage.csv` = `8282d5d9d5bf63fdb6a2e5bfdca526fd5a4b24d51892981c0c8bf4b5a3d9a10b`, `e14_trend.csv` = `0dc9ba0d20918b2d0ff5af11d838d3053daab41e8f73cdef171eb1c61fff48d3`, `e14_conditional_coverage_anomaly_ci.csv` = `bfd0473611bfb78ad6c54c796bc8b44e6a625732f7c51c6a3968620be97eac67` (`reports/manuscript_manifest.json` lines 286–287, 307–308, 426), in both runs.
+2. **Determinism:** all 9 `e14_*` tables byte-identical across the two runs.
+3. **Search:** in each run, `best_objective_value` equals `23.801101479171347` exactly (line 1448). `best_params` and `best_objective_value` are equal across the two runs.
+   - **Cache file bytes are not compared:** `cached_search` writes `wall_clock_seconds` into the file (`runner.py` line 567), so two searches give different bytes.
+   - No committed record of the GBM `best_params` values exists, so they are recorded first here.
+4. **Numbers:** every committed E14 number reproduced at the precision it was written to, from the regenerated tables:
+   - E14 findings entry lines 1441–1530, the integrity check (ii) included;
+   - Gate 3, lines 341–348 and 6319–6327;
+   - captions F07 and F08 (`reports/manuscript_captions.md` lines 63 and 71) and T13 row 2;
+   - REVIEWER_CHECKLIST lines 94, 229 and 318.
+   The script lists each number with its source line before it reads any table.
+   - **Figures written as approximate, listed now before any table is read.** Each is reported beside its table value and is **not part of the pass or fail** of Stage 1:
+     - line 1494: `E11_weighted_rule`/GBM "≈ **0.47**";
+     - line 1495: `E12_cqr_weighted_rule`/GBM "≈ **0.20–0.27**", `E10_naive_official`/GBM "≈ **0.27–0.28**";
+     - line 1496: persistence "≈ **0.96**";
+     - line 1522: CQR seed sd "~0.027";
+     - line 348: "GBM ≈ 0.47, CQR ≈ 0.20–0.27" and persistence "≈ 0.96";
+     - lines 6326–6327: "GBM ≈0.47, CQR ≈0.20–0.27" and persistence "(≈0.96)".
+   - **Known now:** persistence is written as approximately 0.96 (lines 348, 1496, 6327), while the annotation (line 1513) and the tables give 0.967, which rounds to 0.97.
+5. **Not regenerable by the committed notebook, stated in advance:**
+   - the label-shift figures of finding 3, "median |Δ| ≤ 0.12 log-units; 95th percentile ≤ 1.9". They were never persisted (manifest note on F07) and no notebook cell computes them. Stage 2's code persists them, and its C0 values are compared there at the written precision.
+   - the E9–E11 references "0.926" and "0.896" of the integrity check (ii). These come from E11, not E14.
+6. **After each run:** tree clean once the sidecar is restored; HEAD unchanged; no file outside `reports/tables`, `reports/figures`, `reports/04_labelnoise.html`, `artifacts/` and the sidecar written in the repository.
+
+**On any mismatch:** stop, report the facts, Sidh decides. **The comparisons are exact (bytes) or at written precision (numbers), fixed here. No tolerance is chosen after a difference has been seen.** No Stage 2 code is written before Stage 1 passes, unless Sidh says otherwise.
+
+**Precedent:** the E14 entry recorded the GBM search reproducing its cache bit-for-bit (line 1448), and the E1–E3 regeneration reproduced 3 of 3 committed hashes (line 3787).
+
+#### D. Stage 2 — C3a
+
+**The only change is the chaser covariance assembly.**
+- Each target-defining CDM row is passed through the tag's `apply_convention(row, "C3a", mu_km3_s2=mu)`. That replaces the six `c_*` covariance fields with those of R·C_chaser·Rᵀ, where R = `c3a_source_rotation(row)`, and returns `covariance_scale` 1.0.
+- The transformed row then goes to the unchanged `rescale.regenerate_labels`. This means `recompute_pc_for_row(..., covariance_scale=s)`, so s multiplies C_target + R·C_chaser·Rᵀ. These are the variance-scale semantics of Q-LBL-02 (a), unchanged (decision 4).
+
+**Unchanged:** grid {0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0}; arms direct and anchored (amended definition, lines 1407–1416); methods E10_naive_official, E11_weighted_rule, E12_cqr_weighted_rule; learners persistence and GBM; levels {0.80, 0.90, 0.95}; seeds 42/43/44; populations m7_all and m7_high_risk (original reported label > −6); bootstrap 2,000 event-level resamples, plus Clopper–Pearson; integration grid 200 × 360; floor −30. **Calibration labels and models are untouched (Q-LBL-03).**
+
+**C0 outputs are never overwritten.**
+- Stage 2 writes nothing under `reports/`. The tracked sidecar and the `e14_*` tables are not touched.
+- C3a tables are named `e14c3a_*`. The C0 tables Stage 2 recomputes in the same process (for §E) are named `e14c0_*`.
+- All of them go to an output folder outside the repository, `E:/EDI-1/runs/e14_c3a/`.
+
+**How the separate location is achieved without editing `config/default.yaml`:**
+- The config hash is SHA-256 over the whole raw YAML, paths included (`config.py`, `compute_config_hash`). It keys the search cache (`runner.py` line 537: `{experiment}_{config_hash[:16]}_seed{seed}.json`).
+- A copied YAML that differs only in `paths.*` therefore changes the hash. That misses Stage 1's GBM cache, runs a fresh 24-trial search, and stamps a different hash. The existing notebook would also ignore it.
+- **Decided (K5):** the new command takes `--out-dir` as a CLI and papermill parameter, **not a config key**. The notebook loads `config/default.yaml` unchanged, so the hash stays `00d1cb2d…` and the run 2 cache file `e6_gbm_00d1cb2ddd3bf10c_seed42.json` from Stage 1 is a cache hit.
+- The code refuses an `--out-dir` inside the repository.
+
+**How C0 and C3a are guaranteed to be evaluated against identical intervals:**
+- One process. Learners are fitted once per seed, and `labelnoise_runner._intervals` is called once per (seed, level).
+- The **same `Interval` objects** are passed to the coverage loop for every convention. Labels never enter `_intervals`: it reads `cal["y"]`, the predictions and the weights only (lines 120–160).
+- Recorded as a check (§E2): the SHA-256 of each interval's `lo` and `hi` float64 bytes, per (seed, level, method, learner), written next to each convention's rows.
+
+**Order inside the run; any failure stops it before the next step:**
+1. Fit, then intervals.
+2. C0 labels, then C0 coverage. **Check E9:** the `e14c0_*` coverage, trend and anomaly tables, serialised as `write_table_atomic` writes them, have the three committed SHA-256 values.
+3. C3a labels.
+4. **The K7 cross-check, immediately** (§E). On a mismatch the run stops here, before any C3a coverage is computed.
+5. C3a coverage.
+6. Checks E1–E8.
+7. Only if all hold: write the `e14c3a_*` tables.
+
+On a failure, only a facts file is written, the C3a coverage tables are not written, and Sidh decides.
+
+**Also persisted, for both conventions:**
+- **the label-shift table (K8, decided):** median and 95th percentile of |y_s − y_1| per arm in the high-risk stratum at each s. Its C0 values are checked against "≤ 0.12" and "≤ 1.9" at written precision. It is also the C3a quantity F2b needs.
+- **the per-seed raw coverage rows** (`e14c0_coverage_raw`, `e14c3a_coverage_raw`), which carry `n_covered` (for F2a) and `frac_infinite_width` (for E7). The aggregated coverage table carries neither.
+
+#### E. Negative controls, fixed before the run
+
+Each is an exact-equality test (`numpy.array_equal` on float64, or byte equality of serialised tables), computed in the Stage 2 process:
+
+| # | Must be identical between C0 and C3a | Why, by construction | Test |
+|---|---|---|---|
+| E1 | GBM `best_params`, `best_objective_value`; the SHA-256 of the cache file read | Stage 2 reads the Stage 1 run 2 cache file; a cache hit does not rewrite it | `best_params` and `best_objective_value` equal Stage 1 run 2's; the file's SHA-256 equals the one recorded in Stage 1 |
+| E2 | every interval's `lo`, `hi` per (seed, level, method, learner) | `_intervals` reads no regenerated label | SHA-256 of the arrays, equal across conventions |
+| E3 | `test["y"]`, `cal["y"]`, `weights.rule.w`, `weights.rule.test_weight`, `sup` | no label regeneration touches them | SHA-256 equal |
+| E4 | M7 eligibility, the high-risk mask, and n per (arm, population) | eligibility is computed on the untransformed frame; the high-risk mask uses the original label | equal arrays and counts. This holds only if no C3a-specific `failed` or non-finite anchor appears; if one does, it is a failure here, not a silent population change |
+| E5 | `e14_representativeness`, `e14_failure_check`, `e14_eligibility` | computed from reported labels and eligibility only | byte equality, C3a vs C0 serialisation |
+| E6 | anchored arm at s = 1: every label, and every coverage row (all methods, learners, levels, populations) | y = clip(y_reported + (a − a), −30, 0) with a finite anchor a, i.e. clip(y_reported, −30, 0) under any convention (`rescale.py` lines 140–150) | `array_equal` on labels; equality of every column of the s = 1 anchored rows. In particular the anchored rows of the anomaly table equal 0.467 / 0.200 / 0.967 |
+| E7 | `median_width_mean` in every row of the aggregated coverage table; `frac_infinite_width` in every per-seed raw coverage row | functions of the interval only. The aggregated `e14_coverage` table does not carry `frac_infinite_width`; the raw rows, which Stage 2 persists, do | column equality, in each table |
+| E8 | bootstrap draws | `default_rng(seed)`, index matrix (n_boot, n): depends on seed and n only (`conformal_runner.py` lines 289–291) | implied by E4 and E6; tested directly by digest of the index matrix for one (seed, n) |
+| E9 | `e14c0_coverage`, `e14c0_trend`, `e14c0_conditional_coverage_anomaly_ci` | same code and inputs as Stage 1 | SHA-256 equal to the three committed values |
+
+**Positive cross-check (not a negative control; K7, decided):** for the 270 sampled official rows, the C3a `log10_pc_unfloored` at s = 1 equals `pcv_conventions.csv`'s C3a `log10_pc_unfloored` exactly (same engine, transform, μ, grid and loader). It runs immediately after the C3a labels exist and before any C3a coverage is computed. This check reads the C3a rows of that table, which no step before Stage 2 does.
+
+**Action if any differs:** stop. No C3a coverage table is written, and no C3a coverage number is printed. A facts-only entry records which control failed and by how much. Sidh decides. No control is relaxed after it fails.
+
+#### F. Claim by claim
+
+"Invariant" means invariant by construction, provided §E holds. Sidh's choices are marked **chosen**; the other options are kept and marked **not chosen**.
+
+| # | Recorded statement (verbatim; source) | C0 figure | Invariant? | "holds" / "changed" rule |
+|---|---|---|---|---|
+| F1 | E14 finding 2 (lines 1464–1469): "**89.8% overall — but that is carried by floor-to-floor matches** (99.1% of the 1,673 floored events)"; "(−30,−15] **25.0%**, (−15,−10] **58.0%**, (−10,−6] **63.3%**, **(−6,0] 79.3%**"; "recomputation is most faithful exactly where operations care, worst in the deep-safe tail." Gate 3 (line 341): "Assumption A4's stratum-dependent structure (best agreement in the operationally relevant (−6,0] risk band, worst in the deep-safe tail) replicated closely at 20× the original sample size (E3: n=100; E14: n=2,167), confirming this is a real, stable property of the recomputation approach rather than small-sample noise." Checklist line 94: "Recomputation accuracy itself is stratum-dependent and best where it matters: within ±0.5 log10 for 75% of the (−6, 0] band in E3 (n = 100), replicated at n = 2,167 in E14 (79.3% in that band)." | 89.8 / 25.0 / 58.0 / 63.3 / 79.3% | **No.** The (−6, 0] value under C3a is already known (0.9667, §A); the other bands are known only on 30-row samples (0.9667, 0.9667, 0.9333) | **Chosen: (c) no rule.** C3a figures are reported beside C0, and the Gate 3 stratum-pattern sentence is marked as a C0 statement. Not blind, disclosed. **Not chosen: (a) ordinal:** "holds" iff (−6, 0] is the highest of the four non-floor bands **and** (−30, −15] the lowest; ties count as "changed". **Not chosen: (b) gap:** "holds" iff (−6, 0] minus (−30, −15] ≥ 10 pp |
+| F2a | Finding 3 (lines 1472–1474): "coverage is **0.9667 at every one of the seven grid points, in both label arms** — slope exactly 0.00, range 0.00 pp." Gate 3 (line 346): "**Binding manuscript scoping — the flat primary curve (persistence, 0.9667 at all seven grid points):** this MUST be reported with its diagnosed cause, not as evidence of noise-robustness." | 0.9667 × 7, both arms; n = 150 (145 of 150 covered) | **Anchored arm at s = 1: yes** (E6). Every other point: no | **Chosen:** "holds" only if all 14 points (7 scales, 2 arms) cover exactly 145 of 150 events, compared as integer counts (`n_covered` in the per-seed raw rows, at every seed). A curve flat at another count is reported as "flat, at a different level" and counts as "changed". **Not chosen: (a)** range = 0.00 pp in both arms; this does not test the level, so a curve flat at another count would hold. **Not chosen: (b)** range ≤ 1 / 150 = 0.67 pp in both arms; in floating point 145/150 − 144/150 = 0.00666666666666671 > 1/150, so as written it would fail on a one-event difference. **Not chosen: (c)** every point's 95% CP interval contains 0.9667 |
+| F2b | Finding 3 (lines 1474–1476): "the label shift that 0.8×–2.0× rescaling actually induces in the high-risk stratum is **tiny** (median |Δ| ≤ 0.12 log-units; 95th percentile ≤ 1.9), while persistence's 90% interval is **43.4 log-units wide**." | ≤ 0.12; ≤ 1.9; 43.4 | **Width: yes** (E7). Shift: no | **Chosen: (b)** "holds" only if the C3a 95th-percentile shift is at most 4.34 log-units (an order of magnitude below the width) in both arms at every s. The comparison with the recorded 1.9 is reported beside it, with no rule. **Not chosen: (a)** ≤ 1.9 in both arms. **Not chosen: (c)** report only |
+| F3 | Finding 4 (lines 1484–1491): "`E11_weighted_rule` / GBM: **0.8965 → 0.8597**, slope **−0.031** per unit s (95% CI [−0.034, −0.028]), Spearman ρ = **−1.00** (perfectly monotone)."; "`E12_cqr_weighted_rule` / GBM: **0.8696 → 0.8043**, slope **−0.056** (CI [−0.066, −0.046]), ρ = −1.00."; "`E10_naive_official` / GBM: **0.8369 → 0.7933**, slope −0.037, ρ = −1.00."; "`E11_weighted_rule` / persistence: **0.9197 → 0.9368** — a slight *increase*, ρ = +1.00."; "The anchored arm on the 494 uncensored events is far steeper for the learned models (E11/GBM **0.7335 → 0.5189**)". Gate 3 (line 344): "The narrow-interval methods (E11/GBM, E12/CQR) show a clean, monotone degradation in coverage as covariance miscalibration increases (Spearman ρ = −1.00 across the grid) — a real, physically sensible dose-response finding." | as quoted; direct arm, m7_all, 90%, n = 2,167 | **No.** The direct arm changes at every s; the anchored arm changes at s ≠ 1 (line 4183: the differencing "does not by construction cancel an assembly effect that changes how log10 Pc responds to scaling") | **Chosen: (a) and (b) are both evaluated and reported separately.** **(a)** Spearman ρ = −1.00 for each of the three narrow pairs (E11/GBM, E12/GBM, E10/GBM), direct arm, m7_all, 90% (the condition `manuscript.py` line 910 enforces). **(b)** each pair's 95% slope CI lies entirely below 0. A "monotone" sentence needs (a) for all three narrow pairs; a "degrades" sentence needs (b) for all three. **Not chosen: (c)** (a) and (b) combined into one verdict. The anchored 494-event curve and the persistence increase are reported beside C0, with no rule |
+| F4 | Annotation to finding 5 (lines 1511–1513): "`E11_weighted_rule` / GBM: **0.467 [0.387, 0.544]** (anchored); **0.500 [0.420, 0.580]** (direct)"; "`E12_cqr_weighted_rule` / GBM: **0.200 [0.138, 0.262]** (anchored); **0.269 [0.200, 0.340]** (direct)"; "`E11_weighted_rule` / persistence: **0.967 [0.933, 0.993]** (both arms)". Gate 3 (line 348): "conditional coverage on TRUE high-risk events is markedly poor for the narrow/informative methods (GBM ≈ 0.47, CQR ≈ 0.20–0.27) despite good marginal coverage, while persistence's wide, uninformative intervals achieve conditional coverage ≈ 0.96." Also F08 caption, T13 row 2 (anchored), checklist lines 229 and 318 | as quoted; n = 150, s = 1, 90% | **Anchored arm: yes** (E6). **Direct arm: no** (C3a labels at s = 1 for these 150 events exist, §A; their coverage has not been computed) | **Chosen: (a) for the direct arm, labelled in advance as partly foreseeable and not a blind test:** "holds" iff, under C3a, GBM's and CQR's bootstrap upper bounds are < 0.90 and both lie below persistence's lower bound (the conditions `manuscript.py` lines 978–980 check, applied to the direct arm). Partly foreseeable because C3a is within 0.5 of the reported label at s = 1 for 145 of the 150 high-risk events (§A), and the anchored-arm (reported-label) bootstrap upper bounds for GBM and CQR are 0.544 and 0.262 (lines 1511–1512). That does not bound the direct-arm coverage. **Not chosen: (b)** each C3a direct point estimate inside its C0 direct bootstrap interval. **Not chosen: (c)** report only |
+| F5 | A4 resolution (lines 289–291): "The partial hold is therefore about *input-field fidelity under anonymisation*, not about a broken implementation." Also (lines 294–296): "Agreement is **strongly stratum-dependent**, and critically is **best in the operationally relevant high-risk band** (median |Δ| ≈ 0.06 in the (−6, 0] risk stratum) and **worst in the deep-safe tail**" | E3: 65.0% (56.8%) | **No** | **No holds/changed rule.** Decision 3 forbids a revised E3 verdict here and requires any later one to be labelled post hoc. **Chosen: (a)** report E14's C3a anchor-agreement table beside the quote, with no reading. **Not chosen: (b)** Sidh records a reading later, labelled post hoc |
+| F6 | Finding 1 (lines 1454–1461): "**2,167 / 2,167** official-test events are M7-eligible"; "(KS statistic 0.0, p = 1.0; high-risk prevalence gap 0.000 pp)"; "only **494** events carry an uncensored reported label, the other 1,673 sitting at the −30 sentinel." Gate 3 (line 342), and "**The pre-registered failure criterion is NOT met.**" (lines 1457–1458) | as quoted | **Yes**, unless Stage 0 finds undefined rows (E4, E5) | Exact equality (E5). Any difference is a control failure, not a result |
+| F7 | Integrity check (ii) (lines 1449–1451): "E11 weighted at 90%: **persistence 0.9239 vs 0.926 recorded, GBM 0.8920 vs 0.896 recorded**" | 0.9239, 0.8920 (direct, s = 1) | **No** | **Chosen: (a)** report the C3a direct s = 1 values beside 0.926 / 0.896, with no rule. **Not chosen: (b)** "closer" iff |C3a − recorded| < |C0 − recorded| for both learners |
+| F8 | Finding 6 (lines 1521–1523): "Persistence is seed-invariant (sd = 0.000, expected — it fits nothing). GBM sd across 3 seeds is 0.001–0.003 for split conformal and ~0.027 for CQR" | as quoted | **Persistence sd = 0: yes** (persistence intervals and labels are seed-free). GBM and CQR sd: no | Report only |
+| F9 | F07 caption (`manuscript_captions.md` line 63): "(s = 1 reproduces the reported labels)" | n/a | True of the anchored arm only, under C0 and under C3a alike (E6). Panel (b) uses the direct arm (`manuscript.py` line 878) | No rule. Wording is Sidh's |
+
+#### G. Reporting
+
+- **Side by side, always:** for each row of §F, a table with columns C0 (committed) | C3a | rule outcome. Each C0 value is taken from the committed tables (or the Stage 2 `e14c0_*` tables, byte-identical by E9).
+- **Label:** "AMENDMENT to the E14 pre-registration, decided by Sidh on 2026-12-05 (`6933416`), after the Pc validation conventions results (`aeea39d`). Not blind to C3a labels at s = 1 for the 370 sampled rows, which include all 150 high-risk events."
+- **No confirmatory test.** Q-STAT-04 (line 114): "Every other comparison — across nominal levels, across base learners, across methods (split conformal vs. CQR), across horizons — is reported descriptively with confidence intervals and is NOT subjected to formal hypothesis testing." Trend statistics are descriptive (E14 pre-registration item 9). No p-value is presented as a test of C0 against C3a.
+- **What the manuscript may and may not say. A proposal for Sidh; manuscript wording is not decided here.**
+  - **If any §E control fails:** nothing from C3a is reported as a result; only the failure is recorded.
+  - **Under every outcome:**
+    - C0 numbers are not replaced by C3a numbers, and C3a is not presented as the pre-registered primary;
+    - the `e14_*` manifest hashes stay the C0 tables unless Sidh decides otherwise;
+    - the Gate 3 entries and the A4 disposition stand as recorded (decision 2);
+    - any statement about E3 or A4 under C3a is labelled post hoc (decision 3);
+    - **any statement resting on F1 or F4 says that the outcome was partly known beforehand.**
+  - **A rule "holds":** the manuscript may say the C0 finding "also holds when the chaser covariance is rotated into the target frame (C3a, the documented convention), in an amendment decided after the convention results were known", citing both figures.
+  - **A rule "changed":** the manuscript may not state the C0 sentence alone. Both figures are stated, with the amendment label. Whether the Gate 3 scoping sentences need new wording is Sidh's.
+  - **F1 and F5:** whatever the outcome, no sentence may present C3a agreement as "confirming" A4's explanation. The explanation is recorded as a C0-era statement.
+- **Note:** `manuscript.py` `_require` checks (lines 866–867, 873, 910, 978–980) are written against the C0 tables. Building any artifact from C3a tables is outside this pre-registration.
+
+#### H. Engine validation scope for C3a inputs
+
+**Which inputs the M1 / M2 / M3 comparisons used (quoted):**
+- DECISIONS.md lines 3464–3471: "**Shared independent input assembly**"; "HBR under convention C0"; "It implements the **same conventions** as the engine. The checks therefore validate the integration and the code, **not the conventions**".
+- `pc_independent.py` at `pcv-code-v3`, docstring: "Independent input assembly (convention C0, the same convention as the engine, written separately)".
+- `pc_validation_runner.py` at `pcv-code-v3`:
+  - M1 and M3: `step_gate`, line 566, `for row in _sample_rows(cfg, set_name).to_dict("records"):`, then line 571, `g = pi.geometry_from_row(row)`;
+  - M2: `step_m2`, lines 643–644, `rows_by_key = {(s, int(r["sample_index"])): r for s in _sets(pcv)`, `for r in _sample_rows(cfg, s).to_dict("records")}`, then line 654, `g = pi.geometry_from_row(rows_by_key[(r["set"], int(r["sample_index"]))])`.
+  - The rows are untransformed: **C0 assembly, 370 sampled rows, covariance scale 1 only.** No M-method was run on a C3a-transformed row or at s ≠ 1.
+- Result on record (compare step, lines 5568–5577): every stratum "agree", except the official floor stratum, which was "not informative".
+
+**Decision (K9):**
+- **Not chosen: H-a, disclose only.**
+- **Chosen: H-b**, over all 2,167 official-test target CDMs at s = 1 on C3a-assembled rows, M1 and M3, under item 9's agreement rule (≥ 95% within tau_s, none beyond 0.1, median ≤ 0.005).
+  - It gets its own pre-registration before any code, and its own authorisation.
+  - **Stage 2 is not authorised until its facts are recorded.**
+  - On any disagreement or engine error: stop, and Sidh decides.
+  - **Disclosed:** it does not validate the rotation, which is shared code (`apply_convention`), and s other than 1 stays outside it. The rotation is covered only by the tag's tests, e.g. `test_c3a_source_formulation_is_exact_for_circular_orbits_1_km_apart` (`tests/test_pc_validation_c3_geometry.py` line 152).
+- Engine-time cost, from `E:/EDI-1/scratch/pcv_timing.json` (machine of 2026-10-25: M1 median 2.23 ms, bound 13.0 ms; M3 0.079 s at 1e6 samples, 0.78 s at 1e7; engine 2× grid median 20.5 ms):
+  - the chosen scope, all 2,167 rows at s = 1: M1 about 5–28 s; M3 about 3 min, up to about 31 min if every row escalates; self-convergence about 44 s;
+  - not chosen: the 370 sampled rows only (M1 under 5 s; M3 about 30 s, up to about 5.3 min; self-convergence about 8 s); adding s = 0.8 and s = 2.0 (about three times the above).
+  - Writing, testing and tagging the code is the main cost: one working round, as for `pcv-code-v3`.
+
+#### I. Code plan (no code is written in this step)
+
+**Branch.**
+- New branch `e14-c3a`, from tag `pcv-code-v3` (`9451035`). Only that line has `apply_convention`; `phase5` does not.
+- Then merge `phase5/e15-decision-cost`, once it holds the committed pre-registration, so that the pre-registration commit is an ancestor of HEAD. Precedent: `718bc7c`, "Merge phase5/e15-decision-cost into pc-validation: bring the m2 amendment in reach of the guard".
+- Nothing touches `main`.
+
+**Unchanged, asserted by a test that compares their blob hashes with the tag's:** `rescale.py`, `pc_foster.py`, `labelnoise_runner.py`, `conformal_runner.py`, `notebooks/04_labelnoise.ipynb`, `config/default.yaml`, `config/experiments/pc_validation.yaml`.
+
+**New files (additive):**
+- `src/kelvins_conformal/labelnoise/conventions_e14.py`, with `c3a_target_frame(target, mu)`:
+  - row by row, it calls `pc_validation_runner.apply_convention(row, "C3a", mu_km3_s2=mu)`. The tagged transform is **imported and called, not rewritten**;
+  - it asserts the returned scale is 1.0;
+  - it asserts that only the six `c_*` covariance fields differ from the input.
+- `src/kelvins_conformal/models/labelnoise_convention_runner.py`, with `run_e14_conventions(cfg, *, out_dir, conventions=("C0", "C3a"))`:
+  - it imports `_fit_learners`, `_intervals`, `_mask_for`, `trend_statistics`, `representativeness`, `anchor_agreement_by_stratum` and `failure_criterion_check` from `labelnoise_runner`, and `regenerate_labels` from `rescale`;
+  - intervals are computed once per (seed, level); conventions loop inside; the label-shift table and the per-seed raw coverage rows are persisted; §E runs in-process before any `e14c3a_*` table is written.
+- `notebooks/04b_labelnoise_c3a.ipynb`, with papermill parameters `OUT_DIR` and `PREREG_COMMIT`. It writes only under `OUT_DIR`.
+- `cli.py`: a new command `kc labelnoise-convention --convention C3a --out-dir <dir> --prereg-commit <sha>`. Other conventions are refused.
+- μ from `load_pcv_config()`, i.e. `constants.mu_earth_km3_s2` = 398600.4418. Its canonical SHA-256 `7c59124f…` is stamped into the provenance.
+
+**Guard.** `--prereg-commit` is required. It must resolve to a commit that is an ancestor of HEAD, and DECISIONS.md at that commit must hold this pre-registration's heading as a heading line (not a mention). The validation YAML's canonical SHA-256 must equal `7c59124f9934cb89934e81b4cc90a3223e14f7ba9d85c4c9b2ae966260977a72`. It reuses `_resolve_commit`, `_is_ancestor` and `canonical_sha256` from `pc_validation_runner`.
+
+**Tests, written first and committed failing; then the code:**
+1. `conventions_e14.apply_convention is pc_validation_runner.apply_convention` (reuse, not copy).
+2. On a synthetic row with an offset chaser, the C3a frame differs from C0 in exactly the six `c_*` fields.
+3. On synthetic rows, the C3a label at s = 1 equals `engine_eval(apply_convention(row, "C3a"))`'s unfloored value exactly.
+4. The C0 path of the new runner gives labels byte-identical to `rescale.regenerate_labels` on the same frame.
+5. The anchored arm at s = 1 is identical across conventions (E6) on a synthetic set.
+6. The same `Interval` objects feed both conventions; digests are equal (E2).
+7. A failing negative control writes no `e14c3a_*` coverage table.
+8. A C3a-undefined row is a loud failure (K4).
+9. The guard refuses: no commit, a non-ancestor, a missing heading, a mention instead of a heading, a changed YAML.
+10. `--out-dir` inside the repository is refused.
+11. The unchanged-files assertion.
+12. The K7 cross-check runs after the C3a labels exist and before any C3a coverage is computed; a mismatch stops the run there.
+
+**One mutation.** In `c3a_target_frame`, replace `"C3a"` with `"C0"` (no rotation). Tests 2 and 3 must fail. Then the file is restored byte for byte.
+
+**Tag.** Annotated `e14c3a-code-v1` at the commit where the full suite passes (`uv run --no-sync pytest`). Stage 2 runs detached at that tag, with `--prereg-commit <sha of the committed pre-registration>`.
+
+#### J. Runtime, headroom, sampler, stop limits
+
+**Sources, all on record:**
+- Engine: median 3.08 ms, max 5.88 ms per evaluation at 200 × 360 (`pcv_timing.json`, 2026-10-25, Python 3.13.11).
+  - E14 labels: 2,167 × 7 = 15,169 evaluations, about 47 s (median) to 89 s (max) per convention.
+- Fitting: no E14 timing is on record. The nearest analogues:
+  - E12's re-run with a cache hit took "~21 min" (line 3010); it fits GBM point and quantile heads for 3 seeds, as E14 does;
+  - E17's "Seed 42's learners fitted in 5 min 10 s" (line 2616).
+- GBM 24-trial search: **no duration is on record for GBM.** On record: "~3.5 h" for the MC-dropout search (lines 2440, 3131), and "about 45 min" estimated for three searches (line 1799). 3.5 h is used here as an upper planning figure.
+- Startup and loading: CLI and kernel startup, 35 s (the table at line 3780).
+- Bootstrap: 1,260 `coverage_with_ci` calls per convention (3 seeds × 3 levels × 5 method-learner pairs × 2 arms × 2 populations × 7 scales; the 5 pairs are E10 and E11 on each learner, plus E12 on GBM). No timing is on record; Stage 1 measures it.
+- EXPERIMENT_PLAN's "3–6 hours" (line 353) is a planning estimate, not a measurement.
+
+**Estimates:**
+
+| Stage | Estimate | Stop limit (2× the estimate, as in line 6131) |
+|---|---|---|
+| Stage 0 | under 1 min | 2 min |
+| Stage 1, each run (both search, K3) | about 30 min plus the search (≤ 3.5 h): ≤ 4 h | 8 h |
+| Stage 2 (cache hit, two label passes) | about 32 min | 1 h 05 min, **replaced by twice the measured Stage 1 time (the longer of the two runs) where that is larger**, recorded in an entry before Stage 2 starts |
+| H-b | its own estimate | its own stop limit, in its own pre-registration |
+
+**Headroom.**
+- No stage starts unless Windows commit headroom is **≥ 6 GB**. At 2026-12-05 20:12: 20.84 GB, limit 38.18 GB, E: free 126.22 GB.
+- **The 5-second sampler** (`E:/EDI-1/scratch/commit_sampler.ps1`) runs for the whole of each stage. It logs to `E:/EDI-1/logs/e14c3a_stage{0,1,2}_commit.log`.
+- **If any sample falls below 6 GB, the run is stopped.** The facts are recorded and Sidh decides.
+
+**Other stops:**
+- A run past its stop limit is stopped, not extended.
+- Any `.write_lock` conflict stops the run.
+- Stage 2 does not start unless Stage 1 passed, H-b's facts are recorded, the guard accepts the commit, and §E's inputs exist (the Stage 1 run 2 cache file, with the SHA-256 recorded in Stage 1).
+
+#### K. Questions put to Sidh, and the decisions recorded
+
+| # | Question | Decided (Sidh, 2026-12-05) | Not chosen |
+|---|---|---|---|
+| K1 | **Interpreter.** The venv's base interpreter is now Python 3.13.17 (system install updated about 2026-11-12). The E14 sidecar, the E1–E3 regeneration and every Pc validation stage recorded 3.13.11 | CPython 3.13.11 from the nuget.org package "python" 3.13.11, unpacked under `E:/EDI-1`, with a separate venv built from `uv.lock`; the system install is not changed. Same version as the recorded 3.13.11, **not shown to be the same build**; full `sys.version` strings are recorded (§C) | Run on 3.13.17 and record it |
+| K2 | **Stage 1 commit** | `pcv-code-v3` (`9451035`) | `f931aac`, the original E14 code and config hash `30b803eb…`; or both |
+| K3 | **Stage 1 run 2** | The run 1 cache is moved aside (not deleted); run 2 searches again | Keep the cache, so run 2 does not search |
+| K4 | **Stage 0 undefined rows** | Stop after a facts-only entry | Exclude such rows uniformly from both conventions in Stage 2 only |
+| K5 | **Output location (§D)** | `--out-dir` as a CLI and papermill parameter, config unchanged, cache hit | A copied YAML differing only in `paths.*` |
+| K6 | **The F-rule thresholds** | As recorded in §F | The options marked "not chosen" in §F |
+| K7 | **Positive cross-check against `pcv_conventions.csv`'s C3a rows (§E)** | Included, run immediately after the C3a labels exist and before any C3a coverage is computed | Omit it |
+| K8 | **The label-shift table** for both conventions | Persisted for both conventions | C0-only |
+| K9 | **Engine validation (§H)** | H-b over all 2,167 rows at s = 1, M1 and M3, own pre-registration first; Stage 2 not authorised until its facts are recorded | H-a, disclose only |
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-05).
+
+
 ## Gate Outcomes
 
 *(Populated at each gate: date, gate number, decision — GO / PIVOT / NO-GO, summary evidence, decided by.)*
