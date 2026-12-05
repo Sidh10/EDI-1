@@ -7651,6 +7651,33 @@ Following from this: M2 is not part of H-b; the E3 training-pool set is not part
 **Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
 
 
+### 2026-12-06 — H-b rerun authorised with --prereg-commit bde9697 (decided before any H-b result)
+
+**Status:** Sidh's decisions, recorded by Claude Code on 2026-12-06 (system clock 05:05 IST). Insertion only. **No H-b value exists:** the only attempt so far was refused by the guard before any computation (`68c4816`).
+
+**Verified read-only before this entry:**
+
+| | `5be8c03` | `bde9697` |
+|---|---|---|
+| canonical SHA-256 of `config/experiments/pc_validation.yaml` | `cff62633969105dbee01e9e2b800dc2d5b77161dd38db25d3995372e009d77a1` | `7c59124f9934cb89934e81b4cc90a3223e14f7ba9d85c4c9b2ae966260977a72` (pre-registered) |
+| the H-b pre-registration heading as a heading line | yes | yes |
+| the linking-amendment heading as a heading line | no | yes |
+| ancestor of `e14c3a-hb-v1` (`dae94a7`) | yes | yes |
+
+- DECISIONS.md at `bde9697` is byte-identical to DECISIONS.md at `77ace8b`.
+- No `pcvc3a_*` file exists in `reports/tables/` or under `E:/EDI-1/runs/`.
+- The review chat found that `verify_hb_prereg` alone passes with `bde9697` and refuses `5be8c03`. The same was observed in-process after the refusal (`68c4816`).
+
+**Decisions (Sidh, 2026-12-06, before any H-b result):**
+1. **The refused attempt** (05:02 IST, `68c4816`) is recorded as a failed attempt. Its logs and run folder are kept: `E:/EDI-1/logs/pcvc3a_hb_run1_*`, `E:/EDI-1/logs/pcvc3a_hb_orchestrator_real*`, `E:/EDI-1/runs/pcvc3a_hb_run1/`.
+2. **H-b is rerun on the unchanged tag `e14c3a-hb-v1`** with `--prereg-commit bde9697` instead of `5be8c03`. **No code, YAML, rule or threshold changes.**
+3. **This is a new authorisation** of run 1, and of run 2 (into a separate folder) only if run 1 exits 0 with outcome "no stop".
+   - Gates, stop limit (4,099.6 s per run), stop rules, outputs, records and the reporting limits of question 11 option (a) are as in `f20ae10` and the pre-registration `5be8c03`.
+   - In the scratch tooling only the prereg commit value and the log and run-folder names change. The new files are copies; the old files and their SHA-256 (recorded in `68c4816`) stay as they are.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
+
+
 ## Gate Outcomes
 
 *(Populated at each gate: date, gate number, decision — GO / PIVOT / NO-GO, summary evidence, decided by.)*
