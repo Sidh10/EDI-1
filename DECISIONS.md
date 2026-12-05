@@ -7046,6 +7046,57 @@ Each is an exact-equality test (`numpy.array_equal` on float64, or byte equality
 **Recorded by:** Claude Code, at Sidh's instruction (2026-12-05).
 
 
+### 2026-12-06 — RESULTS: E14 re-run under C3a, Stage 1 run 1 (facts only): check 4 failed on 1 of 160 (N059, a transcription error at line 1490); run 2 authorised after the result
+
+**Status:** facts and Sidh's decisions, recorded by Claude Code on 2026-12-06 (system clock 03:22 IST). Insertion only. Stage 1 as pre-registered in `ae2cb9a` §C, amended in `c0f6549` and `9c9a3c3`, with checker, wrapper and number list fixed in `b2a9305`. **Run 2 has not run.** Stage 1 is not complete; whether it counts as passed is Sidh's.
+
+**Sidh's decisions (2026-12-06, after run 1's result was seen):**
+1. Run 1's check 4 is recorded as **FAILED, 159 of 160**. No expected value, checker, source line or comparison rule is changed.
+2. The cause is recorded as a transcription error in the E14 findings entry, as confirmed below: 0.7335 is the anchored E11/GBM value at s = 1.0, while the value at s = 0.8 is 0.7557. Line 1490 is annotated, not edited.
+3. **Run 2 is authorised as an amendment to the earlier condition** (`b2a9305`, decision 2) that every after-run-1 check pass. **This amendment was decided after the result was seen.**
+
+#### Run 1 (detached at `pcv-code-v3`, `E:/EDI-1/venv-py31311`)
+- Launched 2026-12-06 02:31:15 IST, after a restart at 02:29:02 with sleep and hibernate on AC set to never. All pre-run gates passed: HEAD `9451035`, clean tree, `artifacts/` absent, the 6 `data_raw` files and `events.parquet` matching, no other kc, papermill, pytest or kernel process, headroom 27.43 GB, `PYTHONDONTWRITEBYTECODE=1`.
+- `kc labelnoise` ran from 02:31:22 to 03:06:58 IST: **2,135.8 s (35.6 min)**, exit 0, no stop. 428 samples; lowest headroom **19.46 GB**.
+- The GBM search ran from an empty cache. Its cache file (SHA-256 `1a288bfc98d69eab757682ad3600e4f39b97ab1642198467633798a033fcefbd`) was moved, not deleted, to `E:/EDI-1/runs/e14_c0_run1/`.
+- The sidecar was restored with `git checkout`; afterwards `git status --porcelain` was empty and HEAD was `9451035`. The regenerated sidecar is kept as `E:/EDI-1/regenerated_sidecars/04_labelnoise_provenance_e14c0_run1.json`.
+- Copied with SHA-256 to `E:/EDI-1/runs/e14_c0_run1/`: the 9 tables, 10 figures, `04_labelnoise.html` and the sidecar.
+
+**Checker `after-run1` (`E:/EDI-1/runs/e14_c0_checks_after-run1.json`), selftest pass:**
+- **Check 1: pass.** `e14_coverage.csv` `8282d5d9…`, `e14_trend.csv` `0dc9ba0d…`, `e14_conditional_coverage_anomaly_ci.csv` `bfd04736…` equal the manifest values.
+- **Check 3: pass.** `best_objective_value` `23.801101479171347`. `best_params`: learning_rate 0.02, num_leaves 63, min_data_in_leaf 40, feature_fraction 0.5, bagging_fraction 1.0, lambda_l2 0.0. This is the first committed record of these values.
+- **Check 6: pass.** 22 paths changed between the listings, all under the allowed paths.
+- **Item 5: pass.** Exit 0, and no label `ValueError` in the log.
+- **Check 4: FAILED, 159 of 160.** N059, DECISIONS.md line 1490 at `aeea39d`: written 0.7335, observed **0.7557** (anchored, m7_all, E11_weighted_rule, GBM, nominal 0.9, s = 0.8). Every other number matched at its written precision, including N060 (0.5189 at s = 2.0).
+- The orchestrator stopped at 03:07:35 IST, as built. Nothing further ran.
+
+**The other 6 tables of run 1, SHA-256:**
+- `e14_representativeness` and `e14_m7_representativeness`: `d9abc47790ff14334ea0ae9f3e1aa0b9b97487b6683495963a87bd9fad442ee0`;
+- `e14_anchor_agreement`: `ae520749d1dbf9d7b6e5fc71601070d8698364b2d7ef9e42df823e3b4aab4f67`;
+- `e14_failure_check`: `07c568148312ca3194e710041dbbe13d60fcb5678183a846511384dbb5bcdc93`;
+- `e14_eligibility`: `6f10dae887098234d02ac592084c44c791d48a4dcf1d6c3504b2ac6eb1da3011`;
+- `e14_scaling_sensitivity`: `b14cb2d895a01f6148d7fc4d69b658ac550c3fbecf95e23059fde281744d8c11`.
+
+#### The cause of the N059 failure (read-only check before this entry)
+- Run 1's `e14_coverage.csv` is byte-identical to the table the manifest pins (`8282d5d9…`, check 1). Its rows for anchored, m7_all, E11_weighted_rule, GBM, nominal 0.9 (n = 494):
+  - s = 0.8: `0.7557354925775979`, **0.7557** at 4 dp;
+  - s = 1.0: `0.733468286099865`, **0.7335**;
+  - s = 2.0: `0.5188933873144399`, **0.5189**.
+- 0.7335 at 4 dp occurs in no other row of the table.
+- The cause is as stated in decision (2): line 1490 writes "0.7335 → 0.5189" for s = 0.8 → 2.0, while 0.7335 is the value at s = 1.0.
+- Line 1490 was written in commit `7c9c50d` (2026-09-12 20:56 +0530, under a heading dated 2026-09-16; on dates see the 2026-10-14 date-provenance entry).
+- **Where the figure appears.** No match for 0.7335, or for any figure derived from it, in `reports/manuscript_captions.md`, `REVIEWER_CHECKLIST.md` or `README.md`, on `phase5` or at `pcv-code-v3`. Searched: 0.7335, 0.734, 0.73, 73.35, 73.4%, 0.7557, 0.756, 0.2146, 0.215, 21.4–21.5 pp, 0.5189, 0.519. Across all tracked files, 0.7335 occurs only in DECISIONS.md:
+  - line 1490, the original;
+  - line 6498, a verbatim quotation of line 1490 in the F3 row of the C3a pre-registration (`ae2cb9a`); F3 reports the anchored 494-event curve beside C0, with no rule;
+  - line 6898, N059 in the Stage 1 number list (`b2a9305`).
+
+> **[ANNOTATION 2026-12-06 — DECISIONS.md line 1490, E14 finding 4]** "(E11/GBM **0.7335 → 0.5189**)" is written for s = 0.8 → 2.0. In the table the manifest pins (`e14_coverage.csv`, `8282d5d9…`; anchored arm, all M7 events, n = 494, E11_weighted_rule, GBM, nominal 90%), the value at s = 0.8 is **0.7557**. 0.7335 is the value at s = 1.0. The value at s = 2.0 is 0.5189, as written. Line 1490 is not edited. The quotation at line 6498 carries the same figure. Found by Stage 1 check 4 (N059), run 1.
+
+**Not done:** run 2 (it follows this entry), H-b, Stage 2; any C3a label or coverage; opening `pcv_conventions.csv`; any change to code, tests, notebooks, config, YAMLs, the checker or the wrapper; any branch, merge or tag; anything on `main`.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
+
+
 ## Gate Outcomes
 
 *(Populated at each gate: date, gate number, decision — GO / PIVOT / NO-GO, summary evidence, decided by.)*
