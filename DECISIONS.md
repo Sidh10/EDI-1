@@ -7583,6 +7583,31 @@ Following from this: M2 is not part of H-b; the E3 training-pool set is not part
 **Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
 
 
+### 2026-12-06 — H-b authorised on e14c3a-hb-v1; the linking-check placement accepted
+
+**Status:** Sidh's decisions, recorded by Claude Code on 2026-12-06 (system clock 05:00 IST) before H-b runs. Insertion only. They refer to the H-b pre-registration (`5be8c03`), the Stage 2 linking amendment (`77ace8b`) and the tag `e14c3a-hb-v1` (`dae94a7`; full suite 520 passed, 1 skipped; the mutation failed tests 2, 3 and 4).
+
+**Decisions (Sidh, 2026-12-06):**
+1. The placement of the linking check and the file handling chosen in `77ace8b` are accepted:
+   - the check runs beside K7, before any C3a coverage;
+   - Stage 2 reads H-b's run 1 `pcvc3a_engine.csv` and checks its SHA-256 against H-b's hash record first.
+2. **H-b is authorised on `e14c3a-hb-v1`:** `kc pc-validate-c3a` `engine`, `independent`, `compare` with `--prereg-commit 5be8c03`, detached at the tag.
+   - **Run 1** first.
+   - **Run 2**, into a separate folder, only if run 1 exits 0 and its H-b outcome is "no stop".
+   - The separate folder is reached through a scratch copy of `config/default.yaml` that differs only in `paths.tables_dir` (precedent: the Pc-validation reruns, line 5374).
+
+**As pre-registered (§I to §K of `5be8c03`):**
+- **Gates before each run:** tree clean at the tag; input hashes match; no other kc, papermill or pytest process; commit headroom at least 6 GB; AC sleep and hibernate never or at least 3 hours; no pending restart.
+- **During each run:** the 5-second sampler; a stop limit of 4,099.6 s per run.
+- **Stop rule:** if the outcome is "stop", or anything fails or is interrupted, nothing further runs, a facts-only entry is written, and Sidh decides.
+- No retry.
+- **Reporting:** what question 11 option (a) allows, and no comparison of C3a values with reported labels.
+
+**Not authorised:** Stage 2; `kc labelnoise`; any C3a coverage; opening `pcv_conventions.csv`; changes to repository code, tests, notebooks, config or YAMLs; any change of threshold or rule; new branches, merges or tags; deleting `artifacts/search_cache`; anything touching `main` or `pc-validation`.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
+
+
 ## Gate Outcomes
 
 *(Populated at each gate: date, gate number, decision — GO / PIVOT / NO-GO, summary evidence, decided by.)*
