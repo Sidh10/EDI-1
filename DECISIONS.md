@@ -7749,6 +7749,42 @@ Following from this: M2 is not part of H-b; the E3 training-pool set is not part
 **Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
 
 
+### 2026-12-06 — AMENDMENT to the H-b pre-registration (5be8c03): one fix in pc_independent.py log10_pc_m1 (M1 non-convergence); new tag e14c3a-hb-v2; H-b rerun from scratch
+
+**Status:** recorded by Claude Code on 2026-12-06 (system clock 13:10 IST), **before any H-b result exists.** Insertion only.
+- **Source of the decisions:** relayed to Claude Code by the EDI-1 project thread, a Claude session working for Sidh. **Decision 1 is Sidh's own word, "A"**, answering the question put at the end of the attempt-2 checkpoint (`0140abd`).
+- **Decisions 2 to 6 are the project thread's choices,** made under Sidh's delegation for decisions that are not very major. **They are not Sidh's own words.**
+- It amends §J of the H-b pre-registration (`5be8c03`) in one respect: `pc_independent.py` leaves the list of files asserted unchanged against `pcv-code-v3`. Nothing else in `5be8c03`, `77ace8b` or `ae2cb9a` changes.
+
+**What happened** (`0140abd`): in attempt 2, step `independent` raised `ValueError` in `log10_pc_m1`, at `pc_independent.py` line 191 (tag `pcv-code-v3`, unchanged in `e14c3a-hb-v1`):
+- the line reads `val, abserr, ier = float(out[0]), float(out[1]), (int(out[3]) if len(out) > 3 else 0)`;
+- on non-convergence, `scipy.integrate.quad(..., full_output=1)` returns four elements `(result, abserr, infodict, message)`, so `out[3]` is the message text and `int()` raises.
+
+**Decisions:**
+1. **(Sidh: "A")** The amendment permits **exactly one code change.** In `pc_independent.py` `log10_pc_m1`, a fourth element in the `quad` output is treated as non-convergence, giving `ier = 1`. The message text is not parsed. The existing event-level-failure path is then used: `M1Result(log10_pc=nan, converged=False, ier=1)`, as item 6 requires ("an event-level failure", never an exception).
+   - No other line, rule, threshold, YAML, seed or stop rule changes.
+2. **(project thread)** In `tests/test_pcv_c3a_hb.py`, the unchanged-files test is updated for `pc_independent.py` only: it expects the fixed file's new blob hash, with a comment citing this amendment. The other six files (`pc_foster.py`, `pc_validation_runner.py`, `rescale.py`, `data.py`, `config/experiments/pc_validation.yaml`, `config/default.yaml`) stay asserted against `pcv-code-v3`.
+3. **(project thread)** A regression test uses scipy's real return shape on a genuinely non-converging integrand, under the pre-registered M1 settings (epsrel 1e-10, limit 500). It is written first and committed failing.
+   - Synthetic geometry, checked before this entry on the tagged code: mx 0, my 500, sx 1e5, sy 0.01, HBR 5. Real `quad` returns four elements, and the tagged line 191 raises the same `ValueError`.
+   - The existing fake-tuple test `test_m1_reports_nonconvergence_as_event_failure` is kept: with the fix it still gives `ier = 1`.
+4. **(project thread)** The three `pcvc3a_*` files left in `reports/tables/` by attempt 2 are **moved, not deleted,** to `E:/EDI-1/runs/pcvc3a_hb_a2_run1_leftover/`. Their hashes stay as recorded in `0140abd` and `reports/hashes/PCVC3A-hb.sha256.csv`.
+   - **The whole of H-b (`engine`, `independent`, `compare`) is rerun from scratch** for clean provenance, with `--prereg-commit bde9697` as before.
+5. **(project thread)** A new annotated tag `e14c3a-hb-v2` is set where the full suite passes. `e14c3a-hb-v1` stays. Stage 2's code will be built on the v2 line later.
+6. **(project thread) Disclosed:**
+   - this changes a file that §J of `5be8c03` listed as unchanged;
+   - the C0 Pc-validation results are unaffected: M1 "converged for all 370 events (`m1_ier` = 0 throughout)" (line 5362), so the changed branch was never taken there;
+   - which official-test row raised in attempt 2 is unknown: the step writes its table only at the end, and finding the row would need M1 on real rows.
+
+**Authorised for this step** (as relayed):
+- on `e14-c3a`: the failing test first, the one-line fix, the test update of decision 2, a mutation check (with the fix reverted, the new test must fail), the full suite on `E:/EDI-1/venv-py31311`, the tag `e14c3a-hb-v2`, a push of the branch and tag;
+- then the H-b rerun exactly as authorised before: same gates, stop limit (4,099.6 s per run), stop rules, run 2 only if run 1 gives "no stop", question 11 option (a) reporting, a facts-only entry and a hash record;
+- AC sleep and hibernate must still be "never" at launch, else stop.
+
+**Not authorised:** Stage 2; any C3a coverage; changes to any rule or threshold; comparing C3a values with reported labels; opening `pcv_conventions.csv`; deleting anything; `main` or `pc-validation`; downloads or installs.
+
+**Recorded by:** Claude Code, on the project thread's instruction relaying Sidh's decision (2026-12-06).
+
+
 ## Gate Outcomes
 
 *(Populated at each gate: date, gate number, decision — GO / PIVOT / NO-GO, summary evidence, decided by.)*
