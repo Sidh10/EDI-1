@@ -7899,6 +7899,41 @@ Following from this: M2 is not part of H-b; the E3 training-pool set is not part
 **Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
 
 
+### 2026-12-06 — E14 re-run under C3a: Stage 2 started (Sidh), exactly as pre-registered
+
+**Status:** recorded by Claude Code on 2026-12-06 (system clock 15:10 IST). Insertion only. **No Stage 2 number exists; Sidh has not seen any Stage 2 number.**
+
+**Decision.**
+- The EDI-1 project thread, a Claude session working for Sidh, proposed going on to Stage 2 as its recommended option.
+- Claude Code put the question to Sidh directly. **Sidh answered in chat: "Yes, start Stage 2."** The decision is therefore Sidh's own.
+- The step list below is the project thread's.
+
+**What Stage 2 is.** Stage 2 of the E14 re-run under C3a, exactly as pre-registered in `ae2cb9a` §D to §J, as amended in:
+- `c0f6549` and `9c9a3c3` (Stage 1 check 4);
+- `7ae3628` (Stage 1 recorded NOT PASSED, with the stated deviation to be disclosed wherever Stage 2 is reported);
+- `77ace8b` (the H-b linking check);
+- `3090c87` (the H-b M1 fix).
+
+**Nothing in the pre-registration changes:** no rule, threshold, grid, seed, YAML, config or tolerance.
+
+**Inputs carried in, as recorded:**
+- Stage 1: NOT PASSED as pre-registered, the deviation accepted (`7ae3628`). The run 2 search cache `e6_gbm_00d1cb2ddd3bf10c_seed42.json` (SHA-256 `7569e7a4123f05c8090f8bdb7f4205e160b16435e671fb7b4e3d9211cca8f1a4`) is the one Stage 2 reads.
+- H-b on `e14c3a-hb-v2`: "no stop" in both runs (`7ac2f90`); the hash record is `reports/hashes/PCVC3A-hb-v2.sha256.csv`. The floor stratum's "not informative" classification is carried into the Stage 2 disclosure and is not interpreted here.
+- The Stage 2 stop limit is 4,271.6 s: twice the longer Stage 1 run (§J, `b5e8ac8`).
+
+**Steps** (the project thread's list):
+1. this entry;
+2. Stage 2 code per §I on `e14-c3a`, with `phase5` merged in first; the guard checked for the pre-registration commit cited; tests first, committed failing; the one mutation; the full suite; annotated tag `e14c3a-code-v1`; push;
+3. the run, detached at that tag, with every pre-run gate, the sampler, the stop limit, every check of §E, the K7 cross-check and the H-b linking check;
+4. a facts-only results entry and hash record: C0 beside C3a, and each claim's rule outcome exactly as §F and §G define, with no interpretation.
+
+**Stop and report** if any gate, test, negative control, stop limit, linking check or cross-check fails; if a guard refuses; if the work would need a change not listed; or if a result cannot be reported without interpretation.
+
+**Not authorised:** any change to a rule or threshold; editing C0 results or tracked E14 tables; any interpretation for E3, E14, Gate 3, Contribution 2 or the manuscript; `main` or `pc-validation`; deletions; downloads or installs.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
+
+
 ## Gate Outcomes
 
 *(Populated at each gate: date, gate number, decision — GO / PIVOT / NO-GO, summary evidence, decided by.)*
