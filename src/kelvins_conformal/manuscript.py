@@ -911,7 +911,7 @@ def build_f07_labelnoise(b: Builder) -> None:
     smin, smax = cov["scale"].min(), cov["scale"].max()
     art.caption = (
         f"**Figure 7.** Label-noise sensitivity (E14): coverage when the covariance behind each reported risk is "
-        f"rescaled by s ∈ [{smin:g}, {smax:g}] and the labels recomputed (s = 1 reproduces the reported labels). "
+        f"rescaled by s ∈ [{smin:g}, {smax:g}] and the labels recomputed (in the anchored arm, s = 1 reproduces the reported labels). "
         f"(a) The pre-registered primary curve — rule-weighted conformal on persistence, truly high-risk events, "
         f"nominal {_lvl(prim)} — is flat at {flat_value:.4f} at all {prim_curve['scale'].nunique()} scales, in both "
         f"label arms. **This flatness reflects interval width, not robustness to label noise:** persistence's "
@@ -933,10 +933,10 @@ def build_f07_labelnoise(b: Builder) -> None:
     } for r in keep.sort_values(["population", "arm", "method", "learner", "scale"]).itertuples()]))
     b.save_table(art, tr.drop(columns=["population", "arm"]).assign(learner=lambda x: x["learner"].map(LEARNER_LABEL)),
                  suffix="_trends")
-    art.notes.append("The size of the label shift the rescaling induces in the high-risk stratum (median |Δ| ≤ 0.12, "
-                     "95th percentile ≤ 1.9 log-units; DECISIONS.md, E14 finding 3) was printed by the E14 run but never "
-                     "persisted as a table, so the caption states the caveat through table-backed quantities (the "
-                     "interval width, and the narrower methods' degradation) instead of quoting it.")
+    art.notes.append("The label shift the rescaling induces in the high-risk stratum was later persisted (E14 C3a "
+                     "Stage 2, DECISIONS.md 2026-12-06): under C0 its median reaches 0.24 and its 95th percentile "
+                     "1.92 log-units at s = 2.0, against a 43.4-log-unit persistence interval. The E14 run had "
+                     "printed 'median ≤ 0.12', which the persisted table does not reproduce.")
     b._claim_sources(art, ["e14_coverage", "e14_trend"])
     b.register(art)
 

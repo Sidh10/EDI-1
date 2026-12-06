@@ -48,7 +48,7 @@ _Updated at every gate. See `DECISIONS.md` for the authoritative log._
 
 - [x] Blocking pre-Phase-0 questions resolved (Q-METH-01/02/03, Q-SEL-02)
 - [x] Phase 0 — Foundation, audit, feasibility spikes *(E0–E3)*
-- [x] Gate 0b — Assumption A4 (Pc recomputability) *(**PARTIAL HOLD**: 65.0% of the E3 sample within the pre-registered ±0.5 log10 tolerance, below the 80% bar but above the 50% fail floor, and most accurate in the operationally relevant high-risk band. Q-LBL-01 resolved as option (b), **scoped M7**; the E3 tolerance confirmed unrevised.)*
+- [x] Gate 0b — Assumption A4 (Pc recomputability) *(**PARTIAL HOLD**: 65.0% of the E3 sample within the pre-registered ±0.5 log10 tolerance, below the 80% bar but above the 50% fail floor; post hoc, 97 of 100 under the documented covariance-frame convention (C3a), disposition unchanged. Q-LBL-01 resolved as option (b), **scoped M7**; the E3 tolerance confirmed unrevised.)*
 - [x] Gate 1 — Statistical power / go-no-go *(**GO** on marginal coverage; **PIVOT** dropping group-conditional analysis — E13 skipped. Decided by Sidh, see `DECISIONS.md`.)*
 - [x] Phase 2 — Baselines *(E6 GBM, E7 sequence, E8 steelmanned MC-dropout coverage audit)*
 - [x] Gate 2 — Weighted conformal (Contribution 1) *(**GO**, scoped to two-sided coverage: rule-derived weighting restores marginal coverage on the official test set. Weighting does **not** restore one-sided upper bounds, nor CQR coverage (E12) — both logged as honest secondary findings, outside the claim.)*
