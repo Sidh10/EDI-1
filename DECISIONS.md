@@ -7990,6 +7990,148 @@ Following from this: M2 is not part of H-b; the E3 training-pool set is not part
 **Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
 
 
+### 2026-12-06 — RESULTS: E14 re-run under C3a, Stage 2: every check held; section F rule outcomes, C0 beside C3a (facts only)
+
+**Status:** facts only, recorded by Claude Code on 2026-12-06 (system clock 15:53 IST). Insertion only. **No interpretation: what any of this means for E3, E14, Gate 3, Contribution 2 or the manuscript is Sidh's.**
+- **Basis:** pre-registration `ae2cb9a` §D to §J, as amended (`c0f6549`, `9c9a3c3`, `7ae3628`, `77ace8b`, `3090c87`); started by Sidh (`a95c577`); code and run details fixed before the run (`fa3a77c`).
+- **Label (§G, verbatim):** "AMENDMENT to the E14 pre-registration, decided by Sidh on 2026-12-05 (`6933416`), after the Pc validation conventions results (`aeea39d`). Not blind to C3a labels at s = 1 for the 370 sampled rows, which include all 150 high-risk events."
+- **Disclosed with every Stage 2 figure:**
+  - **Stage 1 was recorded NOT PASSED as pre-registered.** Check 4 failed on one number (N059, the transcription error at line 1490). Going on to Stage 2 was a stated deviation from §C, decided after the result (`7ae3628`).
+  - **H-b** (`7ac2f90`): outcome "no stop"; the floor stratum (1,673 rows) was classed "not informative" (355 rows lack an M3 value; `agree_m1` False, max abs d 25.11, 59 floor M1 out-of-tolerance events, all below −30). All other strata agreed.
+  - **Partly known beforehand:** any statement resting on F1 or F4 rests on an outcome that was partly known beforehand (§G).
+
+**Run.** `kc labelnoise-convention --convention C3a --out-dir E:/EDI-1/runs/e14_c3a --prereg-commit 7936b69 --hb-engine E:/EDI-1/runs/pcvc3a_hb_a3_run1/tables/pcvc3a_engine.csv`, detached at `e14c3a-code-v1` (`5721a73`) through `s2_launch.ps1` and `s2_wrapper.py`.
+- **Gates, all passed:**
+  - HEAD the tag, tree clean;
+  - data hashes;
+  - search cache `7569e7a4…`, `pcv_conventions.csv` `a83d82e4…`, H-b engine table `dc6c3add…`;
+  - output folder absent;
+  - no other kc, papermill or pytest process;
+  - headroom 21.20 GB;
+  - AC sleep and hibernate never, on AC power, no restart flag.
+- **Time:** 15:28:49 to 15:51:59 IST, **1,390.5 s** against the stop limit of 4,271.6 s. Exit 0, status "complete".
+  - Runner phases (seconds from start): prepared 31.4; fitted and intervals 1,075.6; C0 labels 1,181.0; C0 coverage 1,207.5; C3a labels 1,312.6; C3a coverage 1,338.9.
+- 279 sampler samples; lowest headroom 18.34 GB.
+- **After the run:** HEAD unchanged, `git status --porcelain` empty, the repository listing (37,099 files) unchanged. Nothing was written under the repository.
+- Guard: prereg commit `7936b692f8fd884b833dfb52f8284fbba339c912`, validation YAML in use `7c59124f…`. Base config hash `00d1cb2d…`. `3.13.11 (tags/v3.13.11:6278944, Dec  5 2025, 16:26:58) [MSC v.1944 64 bit (AMD64)]`.
+
+**Checks (all exact; all passed):**
+
+| check | result |
+|---|---|
+| E1 (cache, before any fit) | SHA-256 `7569e7a4…`; `best_objective_value` 23.801101479171347; `best_params` equal to Stage 1 run 2's |
+| E9 | `e14c0_coverage`, `e14c0_trend`, `e14c0_conditional_coverage_anomaly_ci` byte-identical to the committed `8282d5d9…`, `0dc9ba0d…`, `bfd04736…` |
+| K4 | the C3a frame was built for all 2,167 rows; no undefined row |
+| K7 | 270 of 270 official sampled rows: C3a unfloored label at s = 1 equals `pcv_conventions.csv` exactly; 0 mismatches |
+| H-b link (`77ace8b`) | 2,167 of 2,167 events: C3a unfloored label at s = 1 equals H-b's `engine_log10` exactly; 0 missing, 0 mismatches |
+| E1 | cache SHA-256 equal before and after; all 3 seeds a cache hit with the same `best_params` |
+| E2 | 45 intervals (3 seeds × 3 levels × 5 method-learner pairs): `lo` and `hi` digests equal across conventions |
+| E3 | `test["y"]`, `cal["y"]`, `weights.rule.w`, `weights.rule.test_weight`, `sup` digests equal before and after |
+| E4 | eligibility, arm masks and counts equal; 0 failed events in either convention |
+| E5 | `representativeness`, `failure_check`, `eligibility` byte-equal |
+| E6 | anchored labels at s = 1 equal; all 30 anchored s = 1 coverage rows equal; C3a anomaly anchored rows 0.467 / 0.200 / 0.967 |
+| E7 | `median_width_mean` and `frac_infinite_width` equal in every row |
+| E8 | bootstrap index digest (seed 42, n 150, 2,000 resamples) `b3b8b318…`, equal |
+
+#### Section F, C0 beside C3a (C0 from the Stage 2 `e14c0_*` tables, byte-identical to the committed ones by E9)
+
+**F1 and F5: anchor agreement at s = 1** (within ±0.5 of the reported label; `e14c*_anchor_agreement`). **Rule: (c), no rule.** The Gate 3 stratum-pattern sentence is marked as a C0 statement. Not blind.
+
+| stratum | n | C0 | C3a |
+|---|---|---|---|
+| floor (== −30) | 1,673 | 0.9910 | 1.0000 |
+| (−30, −15] | 108 | 0.2500 | 0.9444 |
+| (−15, −10] | 138 | 0.5797 | 0.9783 |
+| (−10, −6] | 98 | 0.6327 | 0.9592 |
+| (−6, 0] | 150 | 0.7933 | 0.9667 |
+| ALL | 2,167 | 0.8980 | 0.9917 |
+
+- F5: E14's C3a anchor-agreement table is reported here beside the A4 quotes of lines 289–296, with no reading (decision 3: any E3 or A4 statement under C3a is post hoc).
+
+**F2a: the primary curve** (E11 weighted, persistence, high-risk, 90%, both arms, 7 scales, `n_covered` per seed in the raw rows).
+- C0: 145 of 150 at all 14 points, every seed.
+- C3a: **145 of 150 at all 14 points, every seed.**
+- **Rule outcome: holds.**
+
+**F2b: label shift and width** (high-risk, both arms, `e14c*_label_shift`).
+- **Rule (C3a 95th-percentile shift ≤ 4.34 in both arms at every s): holds.** The maximum C3a 95th percentile is 1.0977. Beside the recorded 1.9: the C3a maximum is 1.0977; the C0 maximum is 1.9165.
+- Persistence's 90% interval width (E11, direct, m7_all, s = 1): 43.4458 under C0 and under C3a (equal by E7).
+- **The C0 label-shift check of §D, reported, not a stop** (`fa3a77c`, item 6):
+  - "median |Δ| ≤ 0.12": the C0 maximum median is 0.2418 (anchored, s = 2.0), 0.24 at 2 dp. **Not met at the written precision.**
+  - "95th percentile ≤ 1.9": the C0 maximum is 1.9165 (anchored, s = 2.0), 1.9 at 1 dp. **Met.**
+  - How the recorded figures were computed is not on record (the manifest note on F07: printed by the E14 run, never persisted).
+
+| s | C0 direct median / p95 | C0 anchored median / p95 | C3a direct median / p95 | C3a anchored median / p95 |
+|---|---|---|---|---|
+| 0.8 | 0.1012 / 0.8113 | 0.1123 / 1.0083 | 0.0991 / 0.5997 | 0.0991 / 0.5997 |
+| 1.2 | 0.0721 / 0.5303 | 0.0722 / 0.6589 | 0.0680 / 0.3862 | 0.0680 / 0.3862 |
+| 1.4 | 0.1235 / 0.9008 | 0.1254 / 1.1198 | 0.1162 / 0.6522 | 0.1162 / 0.6522 |
+| 1.6 | 0.1601 / 1.1722 | 0.1634 / 1.4581 | 0.1585 / 0.8442 | 0.1585 / 0.8442 |
+| 1.8 | 0.2026 / 1.3780 | 0.2047 / 1.7154 | 0.1950 / 0.9877 | 0.1950 / 0.9877 |
+| 2.0 | 0.2379 / 1.5384 | 0.2418 / 1.9165 | 0.2204 / 1.0977 | 0.2204 / 1.0977 |
+
+- At s = 1.0 every shift is 0. n = 150 in every row.
+
+**F3: the narrow-interval curves** (direct, m7_all, n 2,167, 90%).
+
+| pair | C0: s 0.8 → 2.0; slope [95% CI]; ρ | C3a: s 0.8 → 2.0; slope [95% CI]; ρ |
+|---|---|---|
+| E11 / GBM | 0.8965 → 0.8597; −0.0309 [−0.0341, −0.0277]; −1.00 | 0.9014 → 0.8611; −0.0350 [−0.0388, −0.0313]; −1.00 |
+| E12 / GBM | 0.8696 → 0.8043; −0.0557 [−0.0657, −0.0458]; −1.00 | 0.8780 → 0.7906; −0.0737 [−0.0987, −0.0487]; −1.00 |
+| E10 / GBM | 0.8369 → 0.7933; −0.0369 [−0.0410, −0.0328]; −1.00 | 0.8445 → 0.7913; −0.0460 [−0.0511, −0.0409]; −1.00 |
+| E11 / persistence | 0.9197 → 0.9368; +0.0132 [+0.0114, +0.0150]; +1.00 | 0.9220 → 0.9391; +0.0132 [+0.0109, +0.0155]; +1.00 |
+
+- **Rule (a), ρ = −1.00 for all three narrow pairs: holds under C3a.** (Exact: −1.0 for each.)
+- **Rule (b), each narrow pair's 95% slope CI entirely below 0: holds under C3a.**
+- Reported beside C0, no rule:
+  - the anchored 494-event curve, E11/GBM: C0 0.7557 → 0.5189; C3a 0.7591 → 0.5641;
+  - the persistence increase above.
+
+**F4: high-risk conditional coverage** (n 150, s = 1, 90%; coverage [bootstrap 95%]). **Rule (direct arm; partly foreseeable, not a blind test): holds under C3a.** GBM's and CQR's direct upper bounds are below 0.90 and below persistence's direct lower bound.
+
+| | C0 anchored | C0 direct | C3a anchored | C3a direct |
+|---|---|---|---|---|
+| E11 / GBM | 0.467 [0.387, 0.544] | 0.500 [0.420, 0.580] | 0.467 [0.387, 0.544] | 0.467 [0.387, 0.544] |
+| E12 / GBM (CQR) | 0.200 [0.138, 0.262] | 0.269 [0.200, 0.340] | 0.200 [0.138, 0.262] | 0.198 [0.136, 0.262] |
+| E11 / persistence | 0.967 [0.933, 0.993] | 0.967 [0.933, 0.993] | 0.967 [0.933, 0.993] | 0.967 [0.933, 0.993] |
+
+**F6: scope** (exact equality, E5).
+- Under both conventions: 2,167 of 2,167 M7-eligible; 494 in the anchored analysis population; 150 high-risk in each arm.
+- The `representativeness` and `failure_check` tables are byte-equal (KS statistic 0.0, p 1.0; failure criterion not met).
+- **Holds (equal).**
+
+**F7: integrity check (ii)** (E11 weighted, direct, m7_all, s = 1, 90%). **Rule (a), report only.**
+- Recorded: 0.926 (persistence), 0.896 (GBM).
+- C0: 0.9239 and 0.8920.
+- C3a: **0.9262 and 0.8956.**
+
+**F8: seed behaviour** (report only).
+- Persistence: maximum `coverage_sd` 0.0 under both.
+- GBM split-conformal rows (E10, E11): `coverage_sd` from 0.0 to 0.0416 (C0), 0.0 to 0.0269 (C3a).
+- CQR (E12): 0.00053 to 0.0619 (C0), 0.00027 to 0.0559 (C3a).
+
+**F9:** no rule. "s = 1 reproduces the reported labels" is true of the anchored arm under both conventions (E6). The wording is Sidh's.
+
+**Summary of rule outcomes, as the rules are written:**
+- F2a holds; F2b holds; F3 (a) holds; F3 (b) holds; F4 holds; F6 equal.
+- F1, F5, F7, F8, F9: no rule; reported above.
+- The C0 label-shift "≤ 0.12" was not met at the written precision (reported, not a stop).
+- No confirmatory test was made (Q-STAT-04); trend statistics are descriptive.
+
+**Outputs and hashes:**
+- `E:/EDI-1/runs/e14_c3a/`: 12 `e14c0_*` and 12 `e14c3a_*` tables, `e14c3a_stage2_facts.json` (`fa89b14d…`), and the executed notebook and its HTML.
+- **Hash record:** `reports/hashes/E14C3A-stage2.sha256.csv`, 27 files. 3 are `reproduced` (the three `e14c0_*` tables E9 checked); the rest are `first-recorded`. There was a single run, so `identical_across_two_runs` is blank.
+- **Key C3a tables:**
+  - `e14c3a_coverage.csv` `173948aa7bb6da2774ac2742b04e66ceaeb5066fd8a7de2f3a3f5350eda26557`;
+  - `e14c3a_trend.csv` `b9fdf96b6b57983a0037554c1962bcef163c05bf6aa6d25dcb69a11bc0d26ac9`;
+  - `e14c3a_conditional_coverage_anomaly_ci.csv` `2ddc49ad69342d55e02fc20cefc1233b86d4fe8fe488e1893c0f2f58a20727f1`.
+- The tracked `e14_*` tables, the manifest and the C0 results are not changed. Per §G, C0 numbers are not replaced, C3a is not the pre-registered primary, and the Gate 3 entries and the A4 disposition stand as recorded.
+
+**Not done:** any interpretation; any change to a rule, threshold, C0 result or tracked E14 table; any manuscript artifact from C3a tables (outside the pre-registration, §G note); anything on `main` or `pc-validation`; deletions.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
+
+
 ## Gate Outcomes
 
 *(Populated at each gate: date, gate number, decision — GO / PIVOT / NO-GO, summary evidence, decided by.)*
