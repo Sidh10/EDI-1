@@ -8190,6 +8190,40 @@ Following from this: M2 is not part of H-b; the E3 training-pool set is not part
 **Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
 
 
+### 2026-12-06 — Post hoc wording W1 to W7 after the E14 C3a Stage 2 review, applied; manuscript rebuilt
+
+**Status:** recorded by Claude Code on 2026-12-06 (system clock 18:23 IST). Insertion only. The wording W1 to W7 is Sidh's, chosen after the Stage 2 review (`6b08ba3`, decisions 1 to 6) and passed to Claude Code in Sidh's prompt. C0 figures stay primary; every C3a reading is labelled post hoc. **Nothing was run except `kc manuscript` and the test suite.**
+
+**Edits** (commit `9324e60`; each file keeps its CRLF line endings):
+- **W1:** `REVIEWER_CHECKLIST.md` line 94, last sentence replaced ("Under the pre-registered input assembly (C0), recomputation accuracy is stratum-dependent: …").
+- **W2:** `REVIEWER_CHECKLIST.md` line 161 replaced ("agreement under C0 is stratum-dependent …"). The old line's ending, "and the approximations that explain the tail were declared in code before the run", goes with the replaced text.
+- **W3:** `REVIEWER_CHECKLIST.md` lines 95 and 160 kept as written, with "(post hoc: 97 of 100 under the documented convention C3a; the disposition is unchanged; DECISIONS.md 2026-12-06)" appended at the end of each line.
+- **W4:** `README.md` line 51: ", and most accurate in the operationally relevant high-risk band" replaced with "; post hoc, 97 of 100 under the documented covariance-frame convention (C3a), disposition unchanged". The comma before "and" was replaced with the phrase, so that the line does not read "floor, ;".
+- **W5:** the F07 caption in `src/kelvins_conformal/manuscript.py`: "(s = 1 reproduces the reported labels)" became "(in the anchored arm, s = 1 reproduces the reported labels)".
+- **W6:** the F07 note in `manuscript.py` replaced with the persisted figures: under C0, median 0.24 and 95th percentile 1.92 log-units at s = 2.0 (0.2418 and 1.9165, anchored arm, `e14c0_label_shift`, Stage 2), against a 43.4-log-unit persistence interval; "median ≤ 0.12" as printed by the E14 run is not reproduced.
+- No table, `_require` check or `e14_*` source hash was changed. Ruff clean.
+
+**Manuscript rebuild:**
+- `reports/tables/` and `reports/figures/` are gitignored, and this checkout lacked 27 build inputs: 25 source tables (E8, E9/E11, E11, E12, E15, E15b, E15c, E17, E6-E8 comparison) and `figures/e8_calibration_audit.png` and `.pdf`. The first `kc manuscript` stopped on the first missing table and wrote nothing.
+- At Sidh's instruction, the 27 files were copied from the older checkout at `D:/D/College/Sem 3/EDI 1/Project`. Each file's SHA-256 matched the one `reports/manuscript_manifest.json` records, before and after the copy. List: `E:/EDI-1/logs/w1w6_copied_inputs.csv` (outside the repository).
+- `kc manuscript` was then run at `9324e60` on a clean tree: exit 0, 13 figures and 1 table.
+- **Manifest diff (GO):** `builder_git_commit` `c69896f…` became `9324e60…` (any rebuild records its commit), and the F07 note text changed. No source-table hash and no other artifact entry changed. Every file under `reports/manuscript_figures/` and `reports/manuscript_tables/` rebuilt byte-identical.
+- **Captions diff:** the "Built at" line, the F07 caption (W5) and the F07 note (W6).
+- SHA-256: `reports/manuscript_manifest.json` `d6deb030b775f09ae99385212a99e9635597fd362b54b09a50b177ccafc12d62`; `reports/manuscript_captions.md` `a3357297b3de02f28a35601c241e477b993847e4431d2356da199c2b9ef8eedb`.
+
+**W7, annotation to the Gate 3 summary under "## Gate Outcomes"** (the entry "2026-09-18 — GATE 3 (E11–E14 review)", lines 8248–8262 at `9324e60`; its sentence "Confirmed: A4's stratum-dependent recomputation pattern replicated at 20× sample size" at lines 8251–8252): read together with decision (3) of `6b08ba3`. Post hoc, the stratum pattern is a property of the C0 assembly; GO and the Q2 venue tier stand. That summary is not edited.
+
+**Tests** (full suite, `E:/EDI-1/venv-py31311`):
+- At `9324e60` before the copy: 368 passed, 1 skipped (`test_full_build_is_traceable_and_deterministic`, which skips when the tables are absent).
+- After the copy and rebuild: **369 passed, 0 skipped** (347 s). That test now ran.
+
+**Not done:** any other wording change; any change to a table, a `_require` check or an `e14_*` hash in the manifest; anything built from C3a tables; any `kc labelnoise` or Pc step; any new branch, merge or tag; anything on `main` or `pc-validation`.
+
+**Not decided here:** `main`; anything beyond W1 to W7.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
+
+
 ## Gate Outcomes
 
 *(Populated at each gate: date, gate number, decision — GO / PIVOT / NO-GO, summary evidence, decided by.)*

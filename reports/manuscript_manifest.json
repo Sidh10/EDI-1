@@ -1,7 +1,7 @@
 {
   "experiment": "E18 Part B — manuscript figures and tables",
   "command": "kc manuscript",
-  "builder_git_commit": "c69896fef023a7e400539a9c1b4955c8de60b3cd",
+  "builder_git_commit": "9324e60aff4db5769150807ff9ca4215b0f188ca",
   "builder_tree_clean": true,
   "config_hash": "00d1cb2ddd3bf10c415095aebaf67dcb863eb2a5dc4dc930744dad51566b67f5",
   "experiments": {
@@ -287,7 +287,7 @@
         "e14_trend": "0dc9ba0d20918b2d0ff5af11d838d3053daab41e8f73cdef171eb1c61fff48d3"
       },
       "notes": [
-        "The size of the label shift the rescaling induces in the high-risk stratum (median |Δ| ≤ 0.12, 95th percentile ≤ 1.9 log-units; DECISIONS.md, E14 finding 3) was printed by the E14 run but never persisted as a table, so the caption states the caveat through table-backed quantities (the interval width, and the narrower methods' degradation) instead of quoting it."
+        "The label shift the rescaling induces in the high-risk stratum was later persisted (E14 C3a Stage 2, DECISIONS.md 2026-12-06): under C0 its median reaches 0.24 and its 95th percentile 1.92 log-units at s = 2.0, against a 43.4-log-unit persistence interval. The E14 run had printed 'median ≤ 0.12', which the persisted table does not reproduce."
       ]
     },
     {
