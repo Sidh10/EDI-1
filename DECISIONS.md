@@ -8132,6 +8132,64 @@ Following from this: M2 is not part of H-b; the E3 training-pool set is not part
 **Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
 
 
+### 2026-12-06 — E14 re-run under C3a: review of the Stage 2 result (Sidh; post hoc where it reads a result)
+
+**Status:** decisions (1) to (7) below are Sidh's, made after seeing the Stage 2 result (`344f632`). Sidh adopted them on 2026-12-06 by choosing "Adopt all and send the prompt" on the project thread's proposal; their wording was drafted by the project thread and passed to Claude Code in that prompt. Every decision or annotation that reads a result is labelled **post hoc**. Recorded by Claude Code on 2026-12-06 (system clock 16:19 IST). Insertion only. **Nothing was run.**
+- **Annotations, not edits.** No earlier line of this file is changed. Each annotation names the lines it annotates; those lines stay as written and are read together with this entry.
+- **Line numbers** are those of this file at `344f632`, where every line named below lies above this entry and is unmoved by it.
+
+**Verified before recording (read-only, at `344f632`):**
+- Lines 285, 289–291, 341, 346, 1464–1469 and 1474–1476 hold the text quoted below.
+- The Stage 2 F1 table (lines 8040–8047) and F2b table (lines 8064–8071).
+- The conventions rows (`aeea39d`, lines 6169–6177): official C4a 236 of 270 (0.8741), C4b 138 of 270 (0.5111); E3 C3a 97 of 100 (0.9700), C4a 88 of 100 (0.8800), C4b 31 of 100 (0.3100).
+- **Anchor-agreement counts** (within ±0.5 of the reported label, s = 1), from `E:/EDI-1/runs/e14_c3a/e14c0_anchor_agreement.csv` (SHA-256 `ae520749…`) and `e14c3a_anchor_agreement.csv` (`bbe3297b…`), both equal to `reports/hashes/E14C3A-stage2.sha256.csv`. Each count is `frac_within_tolerance` × n, an exact integer. No other table was read.
+
+| stratum | n | C0 | C3a |
+|---|---|---|---|
+| (−30, −15] | 108 | 27 | 102 |
+| (−15, −10] | 138 | 80 | 135 |
+| (−10, −6] | 98 | 62 | 94 |
+| (−6, 0] | 150 | 119 | 145 |
+| **non-floor total** | **494** | **288** (58.3%) | **476** (96.4%) |
+
+**(1) E3 / A4.**
+- **The PARTIAL HOLD stands** as the pre-registered disposition (lines 281–282; line 285: 65.0% of the E3 sample within ±0.5, under C0). **It is not upgraded.**
+- **Post hoc annotation to lines 281–288:** under C3a, the documented convention, E3 agreement is 97 of 100 (`aeea39d`, line 6173). E14 non-floor agreement is 476 of 494 under C3a against 288 of 494 under C0 (the counts above).
+- **Annotation to lines 289–291:** "The partial hold is therefore about *input-field fidelity under anonymisation*, not about a broken implementation" is recorded as a **C0-era statement**. Post hoc: most of the shortfall is attributable to the C0 covariance-frame assembly.
+
+**(2) E14.**
+- **The pre-registered C0 results stay primary.** The C3a results are reported beside them as the amendment, with the §G label (line 7997, verbatim).
+- Every rule-governed E14 finding holds under C3a: F2a, F2b, F3 (a) and (b), F4 hold; F6 equal (lines 8115–8116).
+
+**(3) Gate 3.**
+- **GO and the Q2 venue tier stand** (line 338). No numeric Gate 3 criterion changes.
+- **Post hoc annotation to line 341:** the stratum-pattern sentence ("confirming this is a real, stable property of the recomputation approach rather than small-sample noise") is a **property of the C0 assembly**. Under C3a the four non-floor strata are 94.4% to 97.8% (0.9444, 0.9783, 0.9592, 0.9667; lines 8043–8046), with no high-risk-best pattern.
+- The C0 per-stratum figures that sentence rests on are those at lines 1464–1469 (25.0%, 58.0%, 63.3%, 79.3%), equal to the C0 column of the Stage 2 table.
+- The other Gate 3 confirmations **hold under C3a:** scoped M7 (line 342; F6), monotone degradation (line 344; F3 (a) and (b)), flat persistence (line 346; F2a, F2b) and the high-risk-conditional finding (line 348; F4).
+
+**(4) Contribution 2 stands as scoped.**
+- **Post hoc and descriptive only:** the convention choice moves non-floor label agreement by about 38 pp (288 to 476 of 494), far more than the 0.8–2.0 scale grid moves high-risk labels (C0 95th-percentile shift at most 1.92 log-units; 1.9165, line 8071).
+- This may be reported as an observation, labelled post hoc, **not as a tested result.**
+
+**(5) Convention.**
+- **C0 stays the reported convention for every pre-registered result.** C3a is reported as the robustness amendment.
+- Any experiment not yet run that recomputes Pc names its convention in its own pre-registration. Sidh's default there is C3a.
+
+**(6) The 0.12 figure.**
+- **Annotation to lines 1474–1476** ("median |Δ| ≤ 0.12 log-units; 95th percentile ≤ 1.9"): the persisted C0 medians reach 0.2418 (anchored, s = 2.0) and 0.2379 (direct, s = 2.0) (line 8071), so **"median |Δ| ≤ 0.12" is not reproduced.** The manuscript uses the persisted Stage 2 table. "95th percentile ≤ 1.9" is reproduced at 1 dp (1.9165).
+- **Annotation to line 346** ("≤1.9 log-units at p95"): that line states only the 95th-percentile figure, which is reproduced at 1 dp (1.9165).
+
+**(7) Q-LBL-02.**
+- **The review raised by the C4a-vs-C4b rule** (lines 4392–4394; rule result at lines 6228–6230: both sets exceed 10 pp) **is closed, post hoc.** `max_risk_scaling` behaves as a variance factor: C4a 87.4% (official) / 88.0% (E3) against C4b 51.1% / 31.0%. That is consistent with resolution (a) (lines 251–252).
+- **Resolution (a) and the E14 grid are unchanged.** The debris-only variant (c) stays a stretch goal (line 253), not pursued.
+
+**Not done:** any run; any change to an earlier line of this file, to a C0 or C3a table, the manifest, `manuscript.py`, captions, README or REVIEWER_CHECKLIST; any artifact built from C3a tables; any new branch, merge or tag; anything on `main` or `pc-validation`.
+
+**Not decided here:** the manuscript wording itself; `main`.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
+
+
 ## Gate Outcomes
 
 *(Populated at each gate: date, gate number, decision — GO / PIVOT / NO-GO, summary evidence, decided by.)*
