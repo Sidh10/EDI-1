@@ -7583,6 +7583,357 @@ Following from this: M2 is not part of H-b; the E3 training-pool set is not part
 **Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
 
 
+### 2026-12-06 — H-b authorised on e14c3a-hb-v1; the linking-check placement accepted
+
+**Status:** Sidh's decisions, recorded by Claude Code on 2026-12-06 (system clock 05:00 IST) before H-b runs. Insertion only. They refer to the H-b pre-registration (`5be8c03`), the Stage 2 linking amendment (`77ace8b`) and the tag `e14c3a-hb-v1` (`dae94a7`; full suite 520 passed, 1 skipped; the mutation failed tests 2, 3 and 4).
+
+**Decisions (Sidh, 2026-12-06):**
+1. The placement of the linking check and the file handling chosen in `77ace8b` are accepted:
+   - the check runs beside K7, before any C3a coverage;
+   - Stage 2 reads H-b's run 1 `pcvc3a_engine.csv` and checks its SHA-256 against H-b's hash record first.
+2. **H-b is authorised on `e14c3a-hb-v1`:** `kc pc-validate-c3a` `engine`, `independent`, `compare` with `--prereg-commit 5be8c03`, detached at the tag.
+   - **Run 1** first.
+   - **Run 2**, into a separate folder, only if run 1 exits 0 and its H-b outcome is "no stop".
+   - The separate folder is reached through a scratch copy of `config/default.yaml` that differs only in `paths.tables_dir` (precedent: the Pc-validation reruns, line 5374).
+
+**As pre-registered (§I to §K of `5be8c03`):**
+- **Gates before each run:** tree clean at the tag; input hashes match; no other kc, papermill or pytest process; commit headroom at least 6 GB; AC sleep and hibernate never or at least 3 hours; no pending restart.
+- **During each run:** the 5-second sampler; a stop limit of 4,099.6 s per run.
+- **Stop rule:** if the outcome is "stop", or anything fails or is interrupted, nothing further runs, a facts-only entry is written, and Sidh decides.
+- No retry.
+- **Reporting:** what question 11 option (a) allows, and no comparison of C3a values with reported labels.
+
+**Not authorised:** Stage 2; `kc labelnoise`; any C3a coverage; opening `pcv_conventions.csv`; changes to repository code, tests, notebooks, config or YAMLs; any change of threshold or rule; new branches, merges or tags; deleting `artifacts/search_cache`; anything touching `main` or `pc-validation`.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
+
+
+### 2026-12-06 — RESULTS: H-b run 1 refused by its guard before any computation (facts only); run 2 not started
+
+**Status:** facts only, recorded by Claude Code on 2026-12-06 (system clock 05:03 IST). Insertion only. H-b as pre-registered in `5be8c03` and authorised in `f20ae10`. Under the stop rule, **nothing further ran and Sidh decides.** No Pc engine, M1 or M3 value was computed; no `pcvc3a_*` table exists.
+
+**What ran.**
+- **Launch:** the scratch orchestrator `hb_orchestrator.py`, started detached at 05:02:14 IST through `hb_launch.ps1`, ran the wrapper `hb_wrapper.py run 1`.
+- **Gates before the run, all passed:**
+  - HEAD `dae94a7` (`e14c3a-hb-v1`), tree clean;
+  - the 6 `data_raw` files and `events.parquet` matching `reports/hashes`;
+  - no kc, papermill, pytest or kernel process;
+  - commit headroom 20.20 GB;
+  - `PYTHONDONTWRITEBYTECODE=1`;
+  - no `pcvc3a_*` file in `reports/tables/`;
+  - AC sleep and hibernate never (`0x00000000`), on AC power;
+  - no Windows Update or servicing restart flag. `PendingFileRenameOperations` held the same 13 delayed deletes accepted in `7ae3628` (decision 3).
+- **Stop paths of the wrapper,** tested beforehand on a dummy process tree in the detached context, both passed:
+  - the overall stop limit stopped the second of three steps and ended its tree;
+  - a headroom threshold above any sample stopped the second step and ended its tree.
+- **Step 1, `kc pc-validate-c3a engine --prereg-commit 5be8c03`:** started 05:02:19, ended 05:02:29 IST (10.0 s), **exit code 3**. 3 sampler samples; lowest headroom 19.41 GB.
+- Steps `independent` and `compare` did not start. The orchestrator stopped at 05:02:41 IST: "run 1 exit 1, outcome None; run 2 does not start."
+- After the run: HEAD unchanged, `git status --porcelain` empty. The listings of the repository outside `.git` before and after (37,082 files) are identical.
+
+**The refusal** (`E:/EDI-1/logs/pcvc3a_hb_run1_engine.log`, SHA-256 `8ce68dad001e7e80991071a57876d617a3949b2aa8e380e5e089f944f8806ea2`), verbatim:
+"[pc-validate-c3a] refused: validation YAML sha256 in use 7c59124f9934cb89..., at 5be8c036a905 cff62633969105db...; pre-registered 7c59124f9934cb89..."
+
+**Cause, as facts.**
+- `verify_hb_prereg` in `pcv_c3a_hb.py` at `dae94a7` requires the canonical SHA-256 of `config/experiments/pc_validation.yaml` **at the `--prereg-commit`** to equal the pre-registered `7c59124f…`, as well as the YAML in use.
+- §J of the H-b pre-registration names the second condition only: "the validation YAML's canonical SHA-256 equals `7c59124f…`". The CLI help and docstring written with the code state the first as well.
+- Canonical SHA-256 of `config/experiments/pc_validation.yaml`:
+  - at `5be8c03`, `77ace8b` and `f20ae10` (all `phase5`): `cff62633969105dbee01e9e2b800dc2d5b77161dd38db25d3995372e009d77a1`. The file was last changed on `phase5` in `d181408` (2026-10-24);
+  - at `9451035` (`pcv-code-v3`), `bde9697` (the merge on `e14-c3a`) and `dae94a7` (`e14c3a-hb-v1`): `7c59124f9934cb89934e81b4cc90a3223e14f7ba9d85c4c9b2ae966260977a72`.
+- **No `phase5` commit can pass this guard.** The command written down with the code used `--prereg-commit 5be8c03` without that check. The tests did not catch it: their throwaway repositories commit the same YAML on both sides.
+- `verify_hb_prereg("bde9697")`, run in-process at `dae94a7` after the refusal (git reads only; no data, no step), **passes**. `bde9697` holds the H-b heading line and the tag's YAML, and is an ancestor of HEAD.
+
+**Files.** `E:/EDI-1/runs/pcvc3a_hb_run1/wrapper_status.json` (SHA-256 `1847f08ef70cfad0e289b217f69d93e1131ea21a8718edc5c516013f164ee294`); sampler log `E:/EDI-1/logs/pcvc3a_hb_run1_commit.log` (`bf5ba0d8f56ab7999264fc8e90f54ddfa5129980017b6631a5956b7d549f581b`).
+- Scratch scripts, SHA-256: `hb_wrapper.py` `c9db3c1ec8b6c0e4b5eb4db9988696559110d8cc04c17510c803efa3e5ef234e`; `hb_orchestrator.py` `2d5d7fb28ca49a9dddb3827fd0c346d27020d62ee24f8279af94581a738dab99`; `hb_launch.ps1` `0a0e24ea20d9b16085588b135ec25d5676c55c0fd7ecd633cfbfacb5848b634e`; `hb_run2_config.yaml` `2f1ffa44c0f5e807076415357726f0a05e624d1ff156952c4c4370f05133abe5`, which differs from `config/default.yaml` at the tag only in `paths.tables_dir`.
+- No hash record under `reports/hashes` is written: there is no output to hash.
+
+**Not done:** run 2; any rerun or retry, including with another `--prereg-commit`; any code, test, config or YAML change; Stage 2; any C3a coverage; opening `pcv_conventions.csv`; any branch, merge or tag; anything on `main` or `pc-validation`.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
+
+
+### 2026-12-06 — H-b rerun authorised with --prereg-commit bde9697 (decided before any H-b result)
+
+**Status:** Sidh's decisions, recorded by Claude Code on 2026-12-06 (system clock 05:05 IST). Insertion only. **No H-b value exists:** the only attempt so far was refused by the guard before any computation (`68c4816`).
+
+**Verified read-only before this entry:**
+
+| | `5be8c03` | `bde9697` |
+|---|---|---|
+| canonical SHA-256 of `config/experiments/pc_validation.yaml` | `cff62633969105dbee01e9e2b800dc2d5b77161dd38db25d3995372e009d77a1` | `7c59124f9934cb89934e81b4cc90a3223e14f7ba9d85c4c9b2ae966260977a72` (pre-registered) |
+| the H-b pre-registration heading as a heading line | yes | yes |
+| the linking-amendment heading as a heading line | no | yes |
+| ancestor of `e14c3a-hb-v1` (`dae94a7`) | yes | yes |
+
+- DECISIONS.md at `bde9697` is byte-identical to DECISIONS.md at `77ace8b`.
+- No `pcvc3a_*` file exists in `reports/tables/` or under `E:/EDI-1/runs/`.
+- The review chat found that `verify_hb_prereg` alone passes with `bde9697` and refuses `5be8c03`. The same was observed in-process after the refusal (`68c4816`).
+
+**Decisions (Sidh, 2026-12-06, before any H-b result):**
+1. **The refused attempt** (05:02 IST, `68c4816`) is recorded as a failed attempt. Its logs and run folder are kept: `E:/EDI-1/logs/pcvc3a_hb_run1_*`, `E:/EDI-1/logs/pcvc3a_hb_orchestrator_real*`, `E:/EDI-1/runs/pcvc3a_hb_run1/`.
+2. **H-b is rerun on the unchanged tag `e14c3a-hb-v1`** with `--prereg-commit bde9697` instead of `5be8c03`. **No code, YAML, rule or threshold changes.**
+3. **This is a new authorisation** of run 1, and of run 2 (into a separate folder) only if run 1 exits 0 with outcome "no stop".
+   - Gates, stop limit (4,099.6 s per run), stop rules, outputs, records and the reporting limits of question 11 option (a) are as in `f20ae10` and the pre-registration `5be8c03`.
+   - In the scratch tooling only the prereg commit value and the log and run-folder names change. The new files are copies; the old files and their SHA-256 (recorded in `68c4816`) stay as they are.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
+
+
+### 2026-12-06 — RESULTS: H-b attempt 2, run 1 stopped by an exception in the independent step (facts only); no H-b outcome; run 2 not started
+
+**Status:** facts only, recorded by Claude Code on 2026-12-06 (system clock 05:15 IST). Insertion only. H-b as pre-registered in `5be8c03`, rerun as authorised in `d7dda6e` with `--prereg-commit bde9697`, on the unchanged tag `e14c3a-hb-v1` (`dae94a7`).
+- Under the stop rule, **nothing further ran and Sidh decides.**
+- **No H-b outcome exists:** the `compare` step never ran. No M1 or M3 value was written.
+
+**Tooling.** Attempt-2 copies of the scratch tooling, differing from the attempt-1 files (recorded in `68c4816`) only in the prereg commit value and the log and run-folder names:
+- `hb_wrapper_a2.py` `9009442ef6d3c9ce0fbb0758aa166f835e45e34cfad29e80d7572ea1dc37411b`;
+- `hb_orchestrator_a2.py` `e848d26956b2e520d03cd2a6b07181856418a6e3ed90137ec6b06c9e69460761`;
+- `hb_launch_a2.ps1` `33506a313b8acc46390a404fa6bcf1677401c67bf9d8de852c1dc54befd6b9b8`;
+- unchanged: `hb_run2_config.yaml` `2f1ffa44…` and `e14c3a_stage1_wrapper.py` `559794e4…`.
+- Both stop paths of the copies were tested again on a dummy process tree in the detached context and passed.
+
+**Gates before the run, all passed:**
+- HEAD `dae94a7`, tree clean;
+- the 6 `data_raw` files and `events.parquet` matching;
+- no kc, papermill, pytest or kernel process;
+- commit headroom 20.42 GB;
+- `PYTHONDONTWRITEBYTECODE=1`;
+- no `pcvc3a_*` file in `reports/tables/`;
+- AC sleep and hibernate never, on AC power;
+- no Windows Update or servicing restart flag; the same 13 delayed deletes in `PendingFileRenameOperations` (accepted in `7ae3628`).
+
+**Run 1, launched detached at 05:07:33 IST:**
+
+| Step | Start | End | Duration | Exit | Lowest headroom |
+|---|---|---|---|---|---|
+| `engine` | 05:07:42 | 05:09:12 | 90.0 s | **0** | 19.42 GB |
+| `independent` | 05:09:12 | 05:13:52 | 280.1 s | **1** | 19.40 GB |
+| `compare` | not started | | | | |
+
+- 76 sampler samples in all; lowest headroom 19.40 GB. 370.1 s against the stop limit of 4,099.6 s.
+- The orchestrator stopped at 05:14:05 IST: "run 1 exit 1, outcome None; run 2 does not start."
+- After the run: HEAD unchanged, `git status --porcelain` empty. The listings of the repository outside `.git` differ only by the three `reports/tables/pcvc3a_*` files of the `engine` step; no write lock was left.
+
+**The exception** (`E:/EDI-1/logs/pcvc3a_hb_a2_run1_independent.log`), raised in `log10_pc_m1`, `pc_independent.py` line 191 at the tag, called from `pcv_c3a_hb.py` line 204:
+- "ValueError: invalid literal for int() with base 10: 'The occurrence of roundoff error is detected, which prevents the requested tolerance from being achieved. The error may be underestimated.'"
+- Line 191 reads `val, abserr, ier = float(out[0]), float(out[1]), (int(out[3]) if len(out) > 3 else 0)`.
+- In scipy 1.18.0 (`scipy/integrate/_quadpack_py.py`), `quad` with `full_output=1` and a non-convergence code in [1, 2, 3, 4, 5, 7] returns `retval[:-1] + (msg,)`: `(result, abserr, infodict, message)`. So `out[3]` is the message text, not the code. The message quoted is scipy's text for code 2.
+- Item 6 requires non-convergence to be "an event-level failure" of M1, "never an exception" (`pc_independent.py` module docstring). The code raises instead.
+- The tag's unit test `test_m1_reports_nonconvergence_as_event_failure` (`tests/test_pc_independent.py` lines 103–109) replaces `quad` with a fake that returns five elements with the code at position 3, a shape scipy does not return. So the defect was not covered.
+- On C0 the defect did not arise: M1 "converged for all 370 events (`m1_ier` = 0 throughout)" (line 5362).
+- **Which row raised is not recorded.** The step writes its table only at the end, and finding the row would need M1 to be evaluated again on real rows.
+- `pc_independent.py` is one of the files section J of `5be8c03` lists as unchanged. **No change was made.**
+
+**What the `engine` step wrote (question 11 option (a); the per-event table is hashed, not summarised):**
+- 2,167 rows, 2,167 distinct `event_uid`, row index 0 to 2,166.
+- Strata: floor 1,673; (−30, −15] 108; (−15, −10] 138; (−10, −6] 98; (−6, 0] 150.
+- **Engine evaluation errors: 0 at 1× and 0 at 2×.**
+
+| Stratum | n | Non-finite pairs | e_s | tau_s |
+|---|---|---|---|---|
+| floor (== −30) | 1,673 | 0 | 1.560944e-01 | 0.468283 |
+| (−30, −15] | 108 | 0 | 5.941552e-06 | 0.01 |
+| (−15, −10] | 138 | 0 | 5.672230e-07 | 0.01 |
+| (−10, −6] | 98 | 0 | 1.940316e-07 | 0.01 |
+| (−6, 0] | 150 | 0 | 2.515704e-07 | 0.01 |
+
+- Provenance: git commit `dae94a7`, prereg commit `bde969710b6a103742051a29e2b08c6ff504ccaf`, YAML `7c59124f…`, base config hash `00d1cb2d…`, input `test_data_private.csv` `f623dd15…`, `3.13.11 (tags/v3.13.11:6278944, Dec  5 2025, 16:26:58) [MSC v.1944 64 bit (AMD64)]`.
+- **Hash record:** `reports/hashes/PCVC3A-hb.sha256.csv`, 3 rows, status `first-recorded`, no second run:
+  - `pcvc3a_engine.csv` `dc6c3addfc11000b67d59f4679e4e8e7862c9282800b7307f99077c6e2c60bbd`;
+  - `pcvc3a_self_convergence.csv` `eb2031f33bb2168631f953b367485b33cdda5d79d0ba86bafa04cd1217712594`;
+  - `pcvc3a_provenance_engine.json` `e2b76ea4d04123ce30d2ce621638874478528bb2ed546c1febdd330310a32537`.
+  - Copies are in `E:/EDI-1/runs/pcvc3a_hb_a2_run1/tables/`. The originals remain in `reports/tables/` (ignored by git).
+  - Left in place, these three files make the wrapper's gate "no `pcvc3a_*` file in the tables directory" fail for any later run.
+
+**Not done:** any fix of `pc_independent.py` or other code; any rerun or retry; `compare`; run 2; Stage 2; any C3a coverage; any comparison of C3a values with reported labels; opening `pcv_conventions.csv`; deleting or moving the three `pcvc3a_*` files; any branch, merge or tag; anything on `main` or `pc-validation`.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
+
+
+### 2026-12-06 — AMENDMENT to the H-b pre-registration (5be8c03): one fix in pc_independent.py log10_pc_m1 (M1 non-convergence); new tag e14c3a-hb-v2; H-b rerun from scratch
+
+**Status:** recorded by Claude Code on 2026-12-06 (system clock 13:10 IST), **before any H-b result exists.** Insertion only.
+- **Source of the decisions:** relayed to Claude Code by the EDI-1 project thread, a Claude session working for Sidh. **Decision 1 is Sidh's own word, "A"**, answering the question put at the end of the attempt-2 checkpoint (`0140abd`).
+- **Decisions 2 to 6 are the project thread's choices,** made under Sidh's delegation for decisions that are not very major. **They are not Sidh's own words.**
+- It amends §J of the H-b pre-registration (`5be8c03`) in one respect: `pc_independent.py` leaves the list of files asserted unchanged against `pcv-code-v3`. Nothing else in `5be8c03`, `77ace8b` or `ae2cb9a` changes.
+
+**What happened** (`0140abd`): in attempt 2, step `independent` raised `ValueError` in `log10_pc_m1`, at `pc_independent.py` line 191 (tag `pcv-code-v3`, unchanged in `e14c3a-hb-v1`):
+- the line reads `val, abserr, ier = float(out[0]), float(out[1]), (int(out[3]) if len(out) > 3 else 0)`;
+- on non-convergence, `scipy.integrate.quad(..., full_output=1)` returns four elements `(result, abserr, infodict, message)`, so `out[3]` is the message text and `int()` raises.
+
+**Decisions:**
+1. **(Sidh: "A")** The amendment permits **exactly one code change.** In `pc_independent.py` `log10_pc_m1`, a fourth element in the `quad` output is treated as non-convergence, giving `ier = 1`. The message text is not parsed. The existing event-level-failure path is then used: `M1Result(log10_pc=nan, converged=False, ier=1)`, as item 6 requires ("an event-level failure", never an exception).
+   - No other line, rule, threshold, YAML, seed or stop rule changes.
+2. **(project thread)** In `tests/test_pcv_c3a_hb.py`, the unchanged-files test is updated for `pc_independent.py` only: it expects the fixed file's new blob hash, with a comment citing this amendment. The other six files (`pc_foster.py`, `pc_validation_runner.py`, `rescale.py`, `data.py`, `config/experiments/pc_validation.yaml`, `config/default.yaml`) stay asserted against `pcv-code-v3`.
+3. **(project thread)** A regression test uses scipy's real return shape on a genuinely non-converging integrand, under the pre-registered M1 settings (epsrel 1e-10, limit 500). It is written first and committed failing.
+   - Synthetic geometry, checked before this entry on the tagged code: mx 0, my 500, sx 1e5, sy 0.01, HBR 5. Real `quad` returns four elements, and the tagged line 191 raises the same `ValueError`.
+   - The existing fake-tuple test `test_m1_reports_nonconvergence_as_event_failure` is kept: with the fix it still gives `ier = 1`.
+4. **(project thread)** The three `pcvc3a_*` files left in `reports/tables/` by attempt 2 are **moved, not deleted,** to `E:/EDI-1/runs/pcvc3a_hb_a2_run1_leftover/`. Their hashes stay as recorded in `0140abd` and `reports/hashes/PCVC3A-hb.sha256.csv`.
+   - **The whole of H-b (`engine`, `independent`, `compare`) is rerun from scratch** for clean provenance, with `--prereg-commit bde9697` as before.
+5. **(project thread)** A new annotated tag `e14c3a-hb-v2` is set where the full suite passes. `e14c3a-hb-v1` stays. Stage 2's code will be built on the v2 line later.
+6. **(project thread) Disclosed:**
+   - this changes a file that §J of `5be8c03` listed as unchanged;
+   - the C0 Pc-validation results are unaffected: M1 "converged for all 370 events (`m1_ier` = 0 throughout)" (line 5362), so the changed branch was never taken there;
+   - which official-test row raised in attempt 2 is unknown: the step writes its table only at the end, and finding the row would need M1 on real rows.
+
+**Authorised for this step** (as relayed):
+- on `e14-c3a`: the failing test first, the one-line fix, the test update of decision 2, a mutation check (with the fix reverted, the new test must fail), the full suite on `E:/EDI-1/venv-py31311`, the tag `e14c3a-hb-v2`, a push of the branch and tag;
+- then the H-b rerun exactly as authorised before: same gates, stop limit (4,099.6 s per run), stop rules, run 2 only if run 1 gives "no stop", question 11 option (a) reporting, a facts-only entry and a hash record;
+- AC sleep and hibernate must still be "never" at launch, else stop.
+
+**Not authorised:** Stage 2; any C3a coverage; changes to any rule or threshold; comparing C3a values with reported labels; opening `pcv_conventions.csv`; deleting anything; `main` or `pc-validation`; downloads or installs.
+
+**Recorded by:** Claude Code, on the project thread's instruction relaying Sidh's decision (2026-12-06).
+
+
+### 2026-12-06 — RESULTS: H-b (independent M1 and M3 on C3a-assembled official-test target CDMs at s = 1), attempt 3 on e14c3a-hb-v2: outcome "no stop" in both runs (facts only)
+
+**Status:** facts only, recorded by Claude Code on 2026-12-06 (system clock 15:03 IST). Insertion only.
+- **Basis:** H-b as pre-registered in `5be8c03`, with the Stage 2 linking amendment `77ace8b`, the rerun authorisation `d7dda6e` (`--prereg-commit bde9697`) and the M1-fix amendment `3090c87`.
+- **Code:** tag `e14c3a-hb-v2` (`6499dd1`; full suite 522 passed, 1 skipped). Sidh approved the tag, the push and this run directly in chat.
+- **Reporting:** limited to question 11 option (a). No C3a value is compared with a reported label, and the per-event tables are hashed, not summarised.
+- **What follows is Sidh's to decide:** whether Stage 2 starts, and what any of this means.
+
+**Before the run:**
+- The three files left by attempt 2 were moved, not deleted, to `E:/EDI-1/runs/pcvc3a_hb_a2_run1_leftover/`. Their SHA-256 were unchanged by the move (`dc6c3add…`, `e2b76ea4…`, `eb2031f3…`).
+- **Scratch tooling,** copies of the attempt-2 files differing only in the expected tag commit (`6499dd1`) and the log and run-folder names:
+  - `hb_wrapper_a3.py` `a48bd736ad4184b398f267f278a506d143e5e3ee7d1f31b17fe1234cca0900df`;
+  - `hb_orchestrator_a3.py` `e6d57d962b4789b01a1a8843a3efdc18b2a569e567210042d62e8b320a3b2a6c`;
+  - `hb_launch_a3.ps1` `e73e3f8c89fafc0cb61d65592eca59747845803792658f43af63ec9aeb57bbd6`;
+  - run 2's tables directory came from `hb_run2_config.yaml` (`2f1ffa44…`, only `paths.tables_dir` differs).
+  - Both stop paths were tested again on a dummy process tree in the detached context and passed.
+- **Gates, all passed:**
+  - HEAD `6499dd1`, tree clean;
+  - the 6 `data_raw` files and `events.parquet` matching;
+  - no kc, papermill, pytest or kernel process;
+  - headroom 22.80 GB before run 1 and 23.22 GB before run 2;
+  - `PYTHONDONTWRITEBYTECODE=1`;
+  - no `pcvc3a_*` file in the tables directory;
+  - AC sleep and hibernate never (`0x00000000`), on AC power, last boot 2026-12-06 13:06:43;
+  - no Windows Update or servicing restart flag. `PendingFileRenameOperations` held 1 delayed delete.
+
+**Runs** (`kc pc-validate-c3a <step> --prereg-commit bde9697`, detached; stop limit 4,099.6 s per run):
+
+| | engine | independent | compare | run total | lowest headroom | exit |
+|---|---|---|---|---|---|---|
+| run 1 (14:19:13 to 14:40:48 IST) | 125.1 s | 1,150.5 s | 5.0 s | 1,280.7 s | 21.97 GB | 0, 0, 0 |
+| run 2 (14:40:48 to 15:01:55 IST, separate folder) | 85.1 s | 1,160.5 s | 5.0 s | 1,250.6 s | 21.89 GB | 0, 0, 0 |
+
+- Run 2 started because run 1 exited 0 with outcome "no stop", as authorised.
+- After each run: HEAD unchanged, `git status --porcelain` empty.
+  - Run 1 added exactly its 11 `reports/tables/pcvc3a_*` files to the repository listing.
+  - Run 2, writing to `E:/EDI-1/runs/pcvc3a_hb_run2/tables`, left the listing unchanged.
+
+#### H-b outcome
+- **Run 1: "no stop", reasons: none. Run 2: "no stop", reasons: none.**
+- The rule applied: question 4, option (a), plus decision 2 of `5be8c03`. Any engine error at 1× or 2×, gate b′, any stratum "disagree", or any floor row above −30 with |engine − valid M1 or M3| > 0.1 would have been a stop.
+
+**Per-stratum classification** (item 9 as fixed; policy `exclude`; engine values unfloored):
+
+| stratum | events | engine errors | tau_s | lacking M1 or M3 | vs M1: within / n (excluded) | median, max abs d (M1) | agree_m1 | vs M3: within / n (excluded) | median, max abs d (M3) | agree_m3 | classification |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| floor (== −30) | 1,673 | 0 | 0.468283 | 0.212194 | 0.964649 of 1,669 (4) | 0.000041, 25.110624 | **False** | 1.0 of 1,318 (355) | 0.000381, 0.006302 | True | **not informative** |
+| (−30, −15] | 108 | 0 | 0.01 | 0 | 1.0 of 108 (0) | 0.0, 0.000081 | True | 1.0 of 108 (0) | 0.000048, 0.001426 | True | agree |
+| (−15, −10] | 138 | 0 | 0.01 | 0 | 1.0 of 138 (0) | 0.0, 0.00001 | True | 1.0 of 138 (0) | 0.000004, 0.001069 | True | agree |
+| (−10, −6] | 98 | 0 | 0.01 | 0 | 1.0 of 98 (0) | 0.0, 0.000002 | True | 1.0 of 98 (0) | 0.000006, 0.000288 | True | agree |
+| (−6, 0] | 150 | 0 | 0.01 | 0 | 1.0 of 150 (0) | 0.0, 0.000003 | True | 1.0 of 150 (0) | 0.000006, 0.00038 | True | agree |
+
+- Values are as written to `pcvc3a_agreement.csv` (6 decimals as displayed).
+- **Floor, denominators stated:**
+  - 355 of 1,673 events lack an M3 value; 355 / 1,673 = 0.212194 > 0.10, so the 10% rule gives "not informative";
+  - 4 events lack an M1 value;
+  - `agree_m1` is False because max abs d = 25.110624 > 0.1. The fraction within tau_s against M1 is 0.964649.
+- **Gate (M1 against M3), one set:** 1,812 events compared, 355 missing; median abs Δlog10 0.000203, max 0.005796; threshold 0.005; **pass**.
+- **Engine evaluation errors: 0 at 1× and 0 at 2×,** over 2,167 rows.
+
+**e_s and tau_s** (engine 1× against 2×, all C3a rows of each stratum; 0 non-finite pairs in every stratum):
+- floor e_s 1.560944e-01, tau_s 0.468283;
+- (−30, −15] 5.941552e-06; (−15, −10] 5.672230e-07; (−10, −6] 1.940316e-07; (−6, 0] 2.515704e-07; tau_s 0.01 in each.
+- `pcvc3a_engine.csv` and `pcvc3a_self_convergence.csv` are byte-identical to those of attempt 2 (`0140abd`).
+
+**Floor rows that could reach an E14 label** (§H; decision 2):
+- floor rows 1,673;
+- rows with the engine or a valid M1 or M3 value above −30: **0**;
+- among those, |d| > tau_s: 0; |d| > 0.1: **0**;
+- decision-2 stop rows: none.
+
+**Independent methods:**
+- M1 did not converge for 4 events, each recorded as an event-level failure "M1 non-convergence (quad ier 1)" through the fixed path: `test_467`, `test_1190`, `test_1399`, `test_1540`, all floor.
+- M3 escalated to 1e7 samples for 701 events and was "not informative" for 355, all floor.
+- No input assembly errors.
+
+**Out-of-tolerance events** (abs d > tau_s; item 9: every one listed). **59, all floor, all against M1;** none against M3, none in any other stratum.
+- d = engine − M1 (log10), unfloored. All 59 are negative, from −25.111 to −0.475.
+- By the floor count above, none of them has a value above −30.
+- test_25 -4.007; test_47 -3.582; test_160 -1.605; test_161 -3.889; test_196 -3.197; test_206 -4.350; test_212 -0.475; test_227 -4.625; test_230 -2.497; test_265 -4.721; test_271 -3.864; test_295 -0.612; test_321 -3.308; test_333 -3.636; test_435 -1.641; test_472 -0.582; test_487 -0.757; test_504 -12.252; test_548 -9.894; test_592 -11.516; test_600 -15.858; test_691 -4.211; test_726 -0.820; test_832 -3.612; test_847 -7.658; test_860 -25.111; test_861 -0.524; test_883 -4.961; test_884 -4.636; test_888 -3.912; test_897 -2.131; test_930 -16.059; test_937 -3.448; test_998 -4.757; test_1126 -0.732; test_1186 -3.984; test_1262 -5.977; test_1294 -2.468; test_1310 -5.393; test_1322 -7.058; test_1367 -1.369; test_1498 -0.681; test_1517 -0.662; test_1542 -0.718; test_1575 -0.856; test_1578 -6.469; test_1585 -1.164; test_1606 -4.413; test_1610 -2.368; test_1627 -0.673; test_1635 -1.743; test_1657 -9.755; test_1678 -0.888; test_1703 -7.892; test_1756 -1.901; test_1768 -0.676; test_1917 -4.260; test_1954 -5.388; test_2128 -0.798
+
+**Excluded events:** 359, all floor: 4 for M1 (above) and 355 for M3 ("M3 not informative" at n = 1e7). Listed in `pcvc3a_excluded.csv`.
+
+**Determinism:**
+- All 8 CSV tables are byte-identical across run 1 and run 2.
+- The 3 provenance JSON files differ only in `base_config_hash` (run 2 through the scratch config copy: `89c714756e161a74…`; run 1 `00d1cb2d…`), `written_utc` and the table paths.
+
+**Provenance** (run 1):
+- git commit `6499dd1bcd77172f4ec24135a5b200e22deb40d9`; prereg commit `bde969710b6a103742051a29e2b08c6ff504ccaf`;
+- validation YAML `7c59124f9934cb89934e81b4cc90a3223e14f7ba9d85c4c9b2ae966260977a72`; base config hash `00d1cb2ddd3bf10c415095aebaf67dcb863eb2a5dc4dc930744dad51566b67f5`;
+- input `test_data_private.csv` `f623dd155544edad62ad606b821104488403a88f259fd6779eece454202641c9`;
+- `3.13.11 (tags/v3.13.11:6278944, Dec  5 2025, 16:26:58) [MSC v.1944 64 bit (AMD64)]`.
+
+**Hashes:** `reports/hashes/PCVC3A-hb-v2.sha256.csv`, 11 files of run 1 with the columns of `PCV-stage4.sha256.csv`; status `first-recorded`; `identical_across_two_runs` True for the 8 CSV, False for the 3 JSON.
+- A separate file, because `PCVC3A-hb.sha256.csv` holds the partial attempt-2 record.
+- **For the Stage 2 linking check (`77ace8b`), H-b's hash record is this file.** Run 1's `pcvc3a_engine.csv` is `dc6c3addfc11000b67d59f4679e4e8e7862c9282800b7307f99077c6e2c60bbd`.
+- Run 1's tables are in `reports/tables/` (gitignored) and copied with a manifest to `E:/EDI-1/runs/pcvc3a_hb_a3_run1/tables/`. Run 2's are in `E:/EDI-1/runs/pcvc3a_hb_run2/tables/`.
+
+| file | SHA-256 |
+|---|---|
+| `pcvc3a_engine.csv` | `dc6c3addfc11000b67d59f4679e4e8e7862c9282800b7307f99077c6e2c60bbd` |
+| `pcvc3a_self_convergence.csv` | `eb2031f33bb2168631f953b367485b33cdda5d79d0ba86bafa04cd1217712594` |
+| `pcvc3a_independent.csv` | `0088ce38a9e6a40e16b27381c5983475277f7b960ef0ec6667f1f514ac51f81a` |
+| `pcvc3a_gate.csv` | `0639f10a3c235108069b571d5b35da0f85a3ed88667ad0a1205f9ff9899e3a80` |
+| `pcvc3a_agreement.csv` | `d648e9a262fe2e7226b8aa721f82b6f1aef7b43e619aa3a1a4ba6bb6458fd172` |
+| `pcvc3a_out_of_tolerance.csv` | `2b22e8d56433dd31ab652eddd8402d1743f3574be29add709275aae2b45aa6de` |
+| `pcvc3a_excluded.csv` | `dab63be1bfe255447149cf6d2373fea3c998835ecb4b4be7def4c7a073835e79` |
+| `pcvc3a_floor_descriptive.csv` | `a078a5584b22a08314c0e0145912537e909146347647a31a8d4681620613984f` |
+
+**Not done:** Stage 2; `kc labelnoise`; any C3a coverage; any comparison of C3a values with reported labels; opening `pcv_conventions.csv`; any change of code, rule or threshold; deleting anything; anything on `main` or `pc-validation`.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
+
+
+### 2026-12-06 — E14 re-run under C3a: Stage 2 started (Sidh), exactly as pre-registered
+
+**Status:** recorded by Claude Code on 2026-12-06 (system clock 15:10 IST). Insertion only. **No Stage 2 number exists; Sidh has not seen any Stage 2 number.**
+
+**Decision.**
+- The EDI-1 project thread, a Claude session working for Sidh, proposed going on to Stage 2 as its recommended option.
+- Claude Code put the question to Sidh directly. **Sidh answered in chat: "Yes, start Stage 2."** The decision is therefore Sidh's own.
+- The step list below is the project thread's.
+
+**What Stage 2 is.** Stage 2 of the E14 re-run under C3a, exactly as pre-registered in `ae2cb9a` §D to §J, as amended in:
+- `c0f6549` and `9c9a3c3` (Stage 1 check 4);
+- `7ae3628` (Stage 1 recorded NOT PASSED, with the stated deviation to be disclosed wherever Stage 2 is reported);
+- `77ace8b` (the H-b linking check);
+- `3090c87` (the H-b M1 fix).
+
+**Nothing in the pre-registration changes:** no rule, threshold, grid, seed, YAML, config or tolerance.
+
+**Inputs carried in, as recorded:**
+- Stage 1: NOT PASSED as pre-registered, the deviation accepted (`7ae3628`). The run 2 search cache `e6_gbm_00d1cb2ddd3bf10c_seed42.json` (SHA-256 `7569e7a4123f05c8090f8bdb7f4205e160b16435e671fb7b4e3d9211cca8f1a4`) is the one Stage 2 reads.
+- H-b on `e14c3a-hb-v2`: "no stop" in both runs (`7ac2f90`); the hash record is `reports/hashes/PCVC3A-hb-v2.sha256.csv`. The floor stratum's "not informative" classification is carried into the Stage 2 disclosure and is not interpreted here.
+- The Stage 2 stop limit is 4,271.6 s: twice the longer Stage 1 run (§J, `b5e8ac8`).
+
+**Steps** (the project thread's list):
+1. this entry;
+2. Stage 2 code per §I on `e14-c3a`, with `phase5` merged in first; the guard checked for the pre-registration commit cited; tests first, committed failing; the one mutation; the full suite; annotated tag `e14c3a-code-v1`; push;
+3. the run, detached at that tag, with every pre-run gate, the sampler, the stop limit, every check of §E, the K7 cross-check and the H-b linking check;
+4. a facts-only results entry and hash record: C0 beside C3a, and each claim's rule outcome exactly as §F and §G define, with no interpretation.
+
+**Stop and report** if any gate, test, negative control, stop limit, linking check or cross-check fails; if a guard refuses; if the work would need a change not listed; or if a result cannot be reported without interpretation.
+
+**Not authorised:** any change to a rule or threshold; editing C0 results or tracked E14 tables; any interpretation for E3, E14, Gate 3, Contribution 2 or the manuscript; `main` or `pc-validation`; deletions; downloads or installs.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
+
+
 ## Gate Outcomes
 
 *(Populated at each gate: date, gate number, decision — GO / PIVOT / NO-GO, summary evidence, decided by.)*
