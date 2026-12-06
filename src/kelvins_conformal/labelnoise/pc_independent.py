@@ -188,7 +188,7 @@ def log10_pc_m1(g: PlaneGeometry, *, epsrel: float = 1e-10, limit: int = 500,
 
     out = integrate.quad(scaled, -half, half, epsabs=0.0, epsrel=epsrel, limit=limit,
                          points=[t_peak], full_output=1)
-    val, abserr, ier = float(out[0]), float(out[1]), (int(out[3]) if len(out) > 3 else 0)
+    val, abserr, ier = float(out[0]), float(out[1]), (1 if len(out) > 3 else 0)
     if ier != 0 or not (val > 0.0):
         return M1Result(log10_pc=math.nan, converged=False, ier=ier if ier != 0 else -1,
                         abserr_rel=abserr / val if val > 0 else math.inf)
