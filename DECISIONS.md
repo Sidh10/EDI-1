@@ -7934,6 +7934,62 @@ Following from this: M2 is not part of H-b; the E3 training-pool set is not part
 **Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
 
 
+### 2026-12-06 — Stage 2 of the E14 re-run under C3a: code, tag e14c3a-code-v1 and run wrapper fixed before the run
+
+**Status:** recorded by Claude Code on 2026-12-06 (system clock 15:28 IST), **before Stage 2 runs.** Insertion only. **No Stage 2 output exists.** Started by Sidh (`a95c577`). Pre-registration `ae2cb9a` §D to §J, as amended (`c0f6549`, `9c9a3c3`, `7ae3628`, `77ace8b`, `3090c87`).
+
+**Code** (branch `e14-c3a`, on `e14c3a-hb-v2`):
+- `phase5` was merged in as `7936b69`. It adds only DECISIONS.md and two hash records.
+- Tests were written first and committed failing (`12abb17`, 27 tests); then the code (`5721a73`).
+- `src/kelvins_conformal/labelnoise/conventions_e14.py`: `c3a_target_frame`. It calls the tagged `apply_convention(row, "C3a", mu_km3_s2=mu)` on the 21 input fields of each row. It asserts scale 1.0 and that only the six `c_*` fields change. A row on which C3a is undefined is a loud failure (K4).
+- `src/kelvins_conformal/models/labelnoise_convention_runner.py`: `run_e14_conventions`.
+  - The E14 machinery is imported from `labelnoise_runner`; `run_e14`'s preamble, coverage loop and aggregation, and notebook 04's anomaly and sensitivity views, are reproduced line for line, so that E9 can compare bytes.
+  - Learners are fitted once per seed and `_intervals` called once per (seed, level). The same `Interval` objects are then evaluated against the C0 and the C3a labels.
+- `notebooks/04b_labelnoise_c3a.ipynb` (papermill parameters `OUT_DIR`, `PREREG_COMMIT`, `HB_ENGINE`), and `kc labelnoise-convention --convention C3a --out-dir --prereg-commit --hb-engine`. The notebook prints which checks passed and no coverage number.
+- **Mutation** (`"C3a"` → `"C0"` in the transform call): tests 2 and 3 fail, and so do the E6 and the three K4 tests. The file was restored byte for byte (`8fbce3af…`).
+- **Full suite** on `E:/EDI-1/venv-py31311`: **549 passed, 1 skipped.** Ruff clean.
+- **Tag `e14c3a-code-v1` = `5721a73`,** pushed with the branch.
+- The seven files §I lists as unchanged are identical to `pcv-code-v3`.
+
+**Implementation details, fixed now, before any output:**
+1. **Guard:** `--prereg-commit 7936b69`. DECISIONS.md there holds the pre-registration heading and the linking-amendment heading as heading lines, and it is an ancestor of the tag. The guard checks the canonical SHA-256 of the validation YAML **in use** (`7c59124f…`, §I). `7936b69` also holds that YAML (the H-b lesson, `68c4816`).
+2. **Order in the run** (§D):
+   1. fit and all intervals;
+   2. C0 labels and coverage;
+   3. **E9**;
+   4. the C3a frame (K4);
+   5. C3a labels;
+   6. **K7**;
+   7. **the H-b link**;
+   8. C3a coverage;
+   9. **E1–E8**;
+   10. the tables are written only if all hold.
+   - Before fitting, the search cache file must have SHA-256 `7569e7a4…` with Stage 1 run 2's `best_params` and objective. If it does not, the run stops before any fit, since a miss would start a new search.
+3. **Section E as coded:**
+   - **E1:** the cache SHA-256 before and after the run is equal to `7569e7a4…`; every seed's search was a cache hit with `best_params` equal to Stage 1 run 2's.
+   - **E2:** per (seed, level, method, learner), the SHA-256 of the float64 bytes of `lo` and `hi` is recorded for each convention and must be equal.
+   - **E3:** digests of `test["y"]`, `cal["y"]`, `weights.rule.w`, `weights.rule.test_weight` and `sup`, taken before the fit and after the C3a coverage, must be equal.
+   - **E4:** the eligibility frames of the C0 and the C3a row frames are equal; the arm masks are equal; the eligibility counts table is equal; and no `failed` event occurs in either convention.
+   - **E5:** `representativeness`, `failure_check` and `eligibility` are byte-equal as written by `write_table_atomic`.
+   - **E6:** the anchored labels at s = 1 are `array_equal` (NaN-aware); every aggregated anchored s = 1 coverage row is equal; and the C3a anomaly table's anchored rows read 0.467 / 0.200 / 0.967 at 3 dp.
+   - **E7:** `median_width_mean` per aggregated row and `frac_infinite_width` per raw row are equal, with the row keys equal.
+   - **E8:** the SHA-256 of the bootstrap index matrix of `default_rng(42)` for n = the anchored high-risk n and 2,000 resamples is equal in both evaluations.
+   - **E9:** the three `e14c0_*` tables, serialised by `write_table_atomic`, have the three committed SHA-256 values.
+4. **K7:** `reports/tables/pcv_conventions.csv` must have SHA-256 `a83d82e4…`. Its official C3a rows (270) give `log10_pc_unfloored`, which must equal the C3a unfloored label at s = 1 exactly. Only those rows are read.
+5. **H-b link (`77ace8b`):** `E:/EDI-1/runs/pcvc3a_hb_a3_run1/tables/pcvc3a_engine.csv` must have the SHA-256 recorded for `reports/tables/pcvc3a_engine.csv` in `reports/hashes/PCVC3A-hb-v2.sha256.csv` (`dc6c3add…`). Its `engine_log10` must equal the C3a unfloored label at s = 1 for all 2,167 `event_uid`, exactly. A NaN, a missing `event_uid` or any difference stops the run.
+6. **The C0 label-shift check** of §D ("≤ 0.12", "≤ 1.9" at written precision) is evaluated in the results entry from the persisted `e14c0_label_shift` table. It is reported, not part of §E's stop list.
+7. **Outputs:** all `e14c0_*` and `e14c3a_*` tables, the facts file `e14c3a_stage2_facts.json`, and the executed notebook and its HTML go to `E:/EDI-1/runs/e14_c3a/`. Nothing is written under the repository. On a stop, only the facts file is written there.
+
+**Run wrapper** (scratch):
+- `s2_wrapper.py` `362ed33e2b1bba6b56b2bf5a2b467c06fc7b4906a071eca56d06918ab135f0c9`, reusing `e14c3a_stage1_wrapper.py` (`559794e4…`);
+- launcher `s2_launch.ps1` `676cddfd8980ba46ed5e88eefbaaaa82d8381bde621f73d621aa74c97ad30182`, detached through WMI.
+- **Gates:** HEAD the tag's commit; clean tree; data hashes; the cache, `pcv_conventions.csv` and H-b engine SHA-256 as above; the output folder absent; no other kc, papermill or pytest process; headroom ≥ 6 GB; and, checked at launch, AC sleep and hibernate never.
+- **During:** stop limit **4,271.6 s**; the 5-second sampler (`E:/EDI-1/logs/e14c3a_stage2_commit.log`); below 6 GB stops the tree. One run, no retry.
+- Both stop paths were tested on a dummy process tree in the detached context and passed: the limit stopped at 10.3 s and the headroom stop at 5.3 s, each ending 4 processes.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
+
+
 ## Gate Outcomes
 
 *(Populated at each gate: date, gate number, decision — GO / PIVOT / NO-GO, summary evidence, decided by.)*
