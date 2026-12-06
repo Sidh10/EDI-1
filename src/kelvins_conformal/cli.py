@@ -470,5 +470,75 @@ def pc_validate_c3a(
     typer.echo(f"[pc-validate-c3a] {step}: wrote {len(written)} table(s). Interpretation is Sidh's (CLAUDE.md §13).")
 
 
+@app.command("labelnoise-convention")
+def labelnoise_convention(
+    convention: str = typer.Option("C3a", "--convention", help="Only C3a; other conventions are refused."),
+    out_dir: Path = typer.Option(..., "--out-dir", help="Output folder OUTSIDE the repository (absent or empty)."),
+    prereg_commit: str | None = typer.Option(
+        None, "--prereg-commit",
+        help="Commit holding the E14 C3a pre-registration and the H-b linking amendment as heading lines; an "
+             "ancestor of HEAD. The validation YAML in use must have canonical SHA-256 7c59124f..."),
+    hb_engine: Path = typer.Option(..., "--hb-engine",
+                                   help="H-b run 1 pcvc3a_engine.csv; its SHA-256 is checked against "
+                                        "reports/hashes/PCVC3A-hb-v2.sha256.csv before use."),
+) -> None:
+    """Stage 2 of the E14 re-run under C3a: E14 under C0 and C3a against identical intervals (ae2cb9a, D to J).
+
+    Runs ``notebooks/04b_labelnoise_c3a.ipynb`` with papermill parameters OUT_DIR, PREREG_COMMIT and HB_ENGINE. Every
+    table, the facts file, the executed notebook and its HTML go to ``--out-dir``; nothing is written under
+    ``reports/``. Exit 0 only if the run completed with every check holding; 4 if it stopped or failed (the facts
+    file says where); 3 if the guard refused; 2 if the output folder was refused.
+    """
+    import json as _json
+    import time as _time
+
+    import nbformat
+    import papermill as pm
+    from nbconvert import HTMLExporter
+
+    from .models import labelnoise_convention_runner as lcr
+    from .models import pc_validation_runner as pvr
+    from .reporting import OutputLockError, output_lock
+
+    if convention != "C3a":
+        raise typer.BadParameter("only --convention C3a is pre-registered")
+    try:
+        lcr.verify_prereg(prereg_commit)
+    except pvr.PreregGuardError as exc:
+        typer.echo(f"[labelnoise-convention] refused: {exc}", err=True)
+        raise typer.Exit(code=3) from exc
+    try:
+        out = lcr.check_out_dir(out_dir)
+    except ValueError as exc:
+        typer.echo(f"[labelnoise-convention] refused: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
+    out.mkdir(parents=True, exist_ok=True)
+    _ensure_kernel()
+    executed = out / lcr.NOTEBOOK_OUT
+    run_id = f"e14c3a-stage2-{int(_time.time())}"
+    try:
+        with output_lock(out, run_id):
+            try:
+                pm.execute_notebook(str(REPO_ROOT / "notebooks" / "04b_labelnoise_c3a.ipynb"), str(executed),
+                                    kernel_name="python3", cwd=str(REPO_ROOT), progress_bar=False,
+                                    parameters={"OUT_DIR": str(out), "PREREG_COMMIT": prereg_commit,
+                                                "HB_ENGINE": str(hb_engine)})
+            finally:
+                if executed.exists():
+                    nb = nbformat.read(str(executed), as_version=4)
+                    body, _ = HTMLExporter(exclude_input=False).from_notebook_node(nb)
+                    (out / "04b_labelnoise_c3a.html").write_text(body, encoding="utf-8")
+    except OutputLockError as exc:
+        raise typer.Exit(code=1) from exc
+    except Exception as exc:  # noqa: BLE001 - the facts file records the failure
+        typer.echo(f"[labelnoise-convention] the run raised: {type(exc).__name__}", err=True)
+        raise typer.Exit(code=4) from exc
+    facts_path = out / lcr.FACTS_NAME
+    status = _json.loads(facts_path.read_text(encoding="utf-8")).get("status") if facts_path.exists() else None
+    typer.echo(f"[labelnoise-convention] status: {status}. Interpretation is Sidh's (CLAUDE.md §13).")
+    if status != "complete":
+        raise typer.Exit(code=4)
+
+
 if __name__ == "__main__":
     app()
