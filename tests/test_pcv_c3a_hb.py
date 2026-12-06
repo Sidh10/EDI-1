@@ -307,9 +307,15 @@ def test_cli_refuses_without_a_prereg_commit():
 
 
 # --- 9. the files section J lists as unchanged -----------------------------------------------------------------
-UNCHANGED = ("src/kelvins_conformal/labelnoise/pc_foster.py", "src/kelvins_conformal/labelnoise/pc_independent.py",
+UNCHANGED = ("src/kelvins_conformal/labelnoise/pc_foster.py",
              "src/kelvins_conformal/models/pc_validation_runner.py", "src/kelvins_conformal/labelnoise/rescale.py",
              "src/kelvins_conformal/data.py", "config/experiments/pc_validation.yaml", "config/default.yaml")
+# pc_independent.py left the list above by the H-b amendment of 2026-12-06 (DECISIONS.md, "AMENDMENT to the H-b
+# pre-registration (5be8c03): one fix in pc_independent.py log10_pc_m1 (M1 non-convergence)"): exactly one line,
+# a fourth quad output element read as non-convergence (ier = 1). Its blob hash is pinned instead.
+PC_INDEPENDENT = "src/kelvins_conformal/labelnoise/pc_independent.py"
+PC_INDEPENDENT_BLOB_TAG = "5db5898fabf2b12ced68cd281a1e6e88a7593c46"      # pcv-code-v3
+PC_INDEPENDENT_BLOB_FIXED = "491e2a14419f5e02b1c7aa54032ffa7819d32d6a"    # after the one-line fix
 
 
 def test_listed_files_are_unchanged_from_pcv_code_v3():
@@ -319,6 +325,24 @@ def test_listed_files_are_unchanged_from_pcv_code_v3():
         pytest.skip("tag pcv-code-v3 not available in this clone")
     r = subprocess.run(["git", "diff", "--quiet", "pcv-code-v3", "--", *UNCHANGED], cwd=REPO_ROOT)
     assert r.returncode == 0
+
+
+def test_pc_independent_is_the_tag_file_plus_the_amended_line_only():
+    tag = subprocess.run(["git", "rev-parse", "--verify", "-q", "pcv-code-v3^{commit}"], cwd=REPO_ROOT,
+                         capture_output=True, text=True)
+    if tag.returncode != 0:
+        pytest.skip("tag pcv-code-v3 not available in this clone")
+    at_tag = subprocess.run(["git", "rev-parse", f"pcv-code-v3:{PC_INDEPENDENT}"], cwd=REPO_ROOT,
+                            capture_output=True, text=True).stdout.strip()
+    assert at_tag == PC_INDEPENDENT_BLOB_TAG
+    now = subprocess.run(["git", "hash-object", PC_INDEPENDENT], cwd=REPO_ROOT, capture_output=True,
+                         text=True).stdout.strip()
+    assert now == PC_INDEPENDENT_BLOB_FIXED
+    diff = subprocess.run(["git", "diff", "--unified=0", "pcv-code-v3", "--", PC_INDEPENDENT], cwd=REPO_ROOT,
+                          capture_output=True, text=True).stdout
+    changed = [ln for ln in diff.splitlines() if ln[:1] in "+-" and not ln.startswith(("+++", "---"))]
+    assert changed == ["-    val, abserr, ier = float(out[0]), float(out[1]), (int(out[3]) if len(out) > 3 else 0)",
+                       "+    val, abserr, ier = float(out[0]), float(out[1]), (1 if len(out) > 3 else 0)"]
 
 
 def test_validation_yaml_has_the_pre_registered_hash(real_yaml_bytes):

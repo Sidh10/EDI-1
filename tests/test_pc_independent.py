@@ -109,6 +109,27 @@ def test_m1_reports_nonconvergence_as_event_failure(monkeypatch):
     assert not r.converged and r.ier == 1 and math.isnan(r.log10_pc)
 
 
+def test_m1_real_quad_nonconvergence_is_an_event_failure_not_an_exception(monkeypatch):
+    """Regression (H-b amendment of 2026-12-06): scipy's REAL return shape on a genuinely non-converging integrand.
+
+    With full_output=1 and no convergence, scipy.integrate.quad returns (result, abserr, infodict, message): four
+    elements, the fourth a message string. Under the pre-registered settings (epsrel 1e-10, limit 500) this very
+    elongated, offset geometry does not converge; M1 must report an event-level failure (item 6), not raise.
+    The real quad is called; a spy only records what it returned.
+    """
+    real_quad, seen = integrate.quad, []
+
+    def spy(*args, **kwargs):
+        out = real_quad(*args, **kwargs)
+        seen.append(out)
+        return out
+    monkeypatch.setattr(pi.integrate, "quad", spy)
+    g = pi.PlaneGeometry(mx=0.0, my=500.0, sx=1e5, sy=0.01, hbr=5.0)
+    r = pi.log10_pc_m1(g, epsrel=1e-10, limit=500, peak_grid_points=2001)
+    assert len(seen) == 1 and len(seen[0]) == 4 and isinstance(seen[0][3], str)   # scipy's real failure shape
+    assert not r.converged and r.ier == 1 and math.isnan(r.log10_pc)
+
+
 # --- M3: uniform-in-disk Monte Carlo ------------------------------------------------------------
 @pytest.mark.parametrize("sigma,hbr", [(100.0, 20.0), (50.0, 80.0)])
 def test_m3_isotropic_zero_offset_matches_rayleigh_within_its_se(sigma, hbr):
