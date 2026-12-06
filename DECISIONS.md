@@ -7785,6 +7785,120 @@ Following from this: M2 is not part of H-b; the E3 training-pool set is not part
 **Recorded by:** Claude Code, on the project thread's instruction relaying Sidh's decision (2026-12-06).
 
 
+### 2026-12-06 — RESULTS: H-b (independent M1 and M3 on C3a-assembled official-test target CDMs at s = 1), attempt 3 on e14c3a-hb-v2: outcome "no stop" in both runs (facts only)
+
+**Status:** facts only, recorded by Claude Code on 2026-12-06 (system clock 15:03 IST). Insertion only.
+- **Basis:** H-b as pre-registered in `5be8c03`, with the Stage 2 linking amendment `77ace8b`, the rerun authorisation `d7dda6e` (`--prereg-commit bde9697`) and the M1-fix amendment `3090c87`.
+- **Code:** tag `e14c3a-hb-v2` (`6499dd1`; full suite 522 passed, 1 skipped). Sidh approved the tag, the push and this run directly in chat.
+- **Reporting:** limited to question 11 option (a). No C3a value is compared with a reported label, and the per-event tables are hashed, not summarised.
+- **What follows is Sidh's to decide:** whether Stage 2 starts, and what any of this means.
+
+**Before the run:**
+- The three files left by attempt 2 were moved, not deleted, to `E:/EDI-1/runs/pcvc3a_hb_a2_run1_leftover/`. Their SHA-256 were unchanged by the move (`dc6c3add…`, `e2b76ea4…`, `eb2031f3…`).
+- **Scratch tooling,** copies of the attempt-2 files differing only in the expected tag commit (`6499dd1`) and the log and run-folder names:
+  - `hb_wrapper_a3.py` `a48bd736ad4184b398f267f278a506d143e5e3ee7d1f31b17fe1234cca0900df`;
+  - `hb_orchestrator_a3.py` `e6d57d962b4789b01a1a8843a3efdc18b2a569e567210042d62e8b320a3b2a6c`;
+  - `hb_launch_a3.ps1` `e73e3f8c89fafc0cb61d65592eca59747845803792658f43af63ec9aeb57bbd6`;
+  - run 2's tables directory came from `hb_run2_config.yaml` (`2f1ffa44…`, only `paths.tables_dir` differs).
+  - Both stop paths were tested again on a dummy process tree in the detached context and passed.
+- **Gates, all passed:**
+  - HEAD `6499dd1`, tree clean;
+  - the 6 `data_raw` files and `events.parquet` matching;
+  - no kc, papermill, pytest or kernel process;
+  - headroom 22.80 GB before run 1 and 23.22 GB before run 2;
+  - `PYTHONDONTWRITEBYTECODE=1`;
+  - no `pcvc3a_*` file in the tables directory;
+  - AC sleep and hibernate never (`0x00000000`), on AC power, last boot 2026-12-06 13:06:43;
+  - no Windows Update or servicing restart flag. `PendingFileRenameOperations` held 1 delayed delete.
+
+**Runs** (`kc pc-validate-c3a <step> --prereg-commit bde9697`, detached; stop limit 4,099.6 s per run):
+
+| | engine | independent | compare | run total | lowest headroom | exit |
+|---|---|---|---|---|---|---|
+| run 1 (14:19:13 to 14:40:48 IST) | 125.1 s | 1,150.5 s | 5.0 s | 1,280.7 s | 21.97 GB | 0, 0, 0 |
+| run 2 (14:40:48 to 15:01:55 IST, separate folder) | 85.1 s | 1,160.5 s | 5.0 s | 1,250.6 s | 21.89 GB | 0, 0, 0 |
+
+- Run 2 started because run 1 exited 0 with outcome "no stop", as authorised.
+- After each run: HEAD unchanged, `git status --porcelain` empty.
+  - Run 1 added exactly its 11 `reports/tables/pcvc3a_*` files to the repository listing.
+  - Run 2, writing to `E:/EDI-1/runs/pcvc3a_hb_run2/tables`, left the listing unchanged.
+
+#### H-b outcome
+- **Run 1: "no stop", reasons: none. Run 2: "no stop", reasons: none.**
+- The rule applied: question 4, option (a), plus decision 2 of `5be8c03`. Any engine error at 1× or 2×, gate b′, any stratum "disagree", or any floor row above −30 with |engine − valid M1 or M3| > 0.1 would have been a stop.
+
+**Per-stratum classification** (item 9 as fixed; policy `exclude`; engine values unfloored):
+
+| stratum | events | engine errors | tau_s | lacking M1 or M3 | vs M1: within / n (excluded) | median, max abs d (M1) | agree_m1 | vs M3: within / n (excluded) | median, max abs d (M3) | agree_m3 | classification |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| floor (== −30) | 1,673 | 0 | 0.468283 | 0.212194 | 0.964649 of 1,669 (4) | 0.000041, 25.110624 | **False** | 1.0 of 1,318 (355) | 0.000381, 0.006302 | True | **not informative** |
+| (−30, −15] | 108 | 0 | 0.01 | 0 | 1.0 of 108 (0) | 0.0, 0.000081 | True | 1.0 of 108 (0) | 0.000048, 0.001426 | True | agree |
+| (−15, −10] | 138 | 0 | 0.01 | 0 | 1.0 of 138 (0) | 0.0, 0.00001 | True | 1.0 of 138 (0) | 0.000004, 0.001069 | True | agree |
+| (−10, −6] | 98 | 0 | 0.01 | 0 | 1.0 of 98 (0) | 0.0, 0.000002 | True | 1.0 of 98 (0) | 0.000006, 0.000288 | True | agree |
+| (−6, 0] | 150 | 0 | 0.01 | 0 | 1.0 of 150 (0) | 0.0, 0.000003 | True | 1.0 of 150 (0) | 0.000006, 0.00038 | True | agree |
+
+- Values are as written to `pcvc3a_agreement.csv` (6 decimals as displayed).
+- **Floor, denominators stated:**
+  - 355 of 1,673 events lack an M3 value; 355 / 1,673 = 0.212194 > 0.10, so the 10% rule gives "not informative";
+  - 4 events lack an M1 value;
+  - `agree_m1` is False because max abs d = 25.110624 > 0.1. The fraction within tau_s against M1 is 0.964649.
+- **Gate (M1 against M3), one set:** 1,812 events compared, 355 missing; median abs Δlog10 0.000203, max 0.005796; threshold 0.005; **pass**.
+- **Engine evaluation errors: 0 at 1× and 0 at 2×,** over 2,167 rows.
+
+**e_s and tau_s** (engine 1× against 2×, all C3a rows of each stratum; 0 non-finite pairs in every stratum):
+- floor e_s 1.560944e-01, tau_s 0.468283;
+- (−30, −15] 5.941552e-06; (−15, −10] 5.672230e-07; (−10, −6] 1.940316e-07; (−6, 0] 2.515704e-07; tau_s 0.01 in each.
+- `pcvc3a_engine.csv` and `pcvc3a_self_convergence.csv` are byte-identical to those of attempt 2 (`0140abd`).
+
+**Floor rows that could reach an E14 label** (§H; decision 2):
+- floor rows 1,673;
+- rows with the engine or a valid M1 or M3 value above −30: **0**;
+- among those, |d| > tau_s: 0; |d| > 0.1: **0**;
+- decision-2 stop rows: none.
+
+**Independent methods:**
+- M1 did not converge for 4 events, each recorded as an event-level failure "M1 non-convergence (quad ier 1)" through the fixed path: `test_467`, `test_1190`, `test_1399`, `test_1540`, all floor.
+- M3 escalated to 1e7 samples for 701 events and was "not informative" for 355, all floor.
+- No input assembly errors.
+
+**Out-of-tolerance events** (abs d > tau_s; item 9: every one listed). **59, all floor, all against M1;** none against M3, none in any other stratum.
+- d = engine − M1 (log10), unfloored. All 59 are negative, from −25.111 to −0.475.
+- By the floor count above, none of them has a value above −30.
+- test_25 -4.007; test_47 -3.582; test_160 -1.605; test_161 -3.889; test_196 -3.197; test_206 -4.350; test_212 -0.475; test_227 -4.625; test_230 -2.497; test_265 -4.721; test_271 -3.864; test_295 -0.612; test_321 -3.308; test_333 -3.636; test_435 -1.641; test_472 -0.582; test_487 -0.757; test_504 -12.252; test_548 -9.894; test_592 -11.516; test_600 -15.858; test_691 -4.211; test_726 -0.820; test_832 -3.612; test_847 -7.658; test_860 -25.111; test_861 -0.524; test_883 -4.961; test_884 -4.636; test_888 -3.912; test_897 -2.131; test_930 -16.059; test_937 -3.448; test_998 -4.757; test_1126 -0.732; test_1186 -3.984; test_1262 -5.977; test_1294 -2.468; test_1310 -5.393; test_1322 -7.058; test_1367 -1.369; test_1498 -0.681; test_1517 -0.662; test_1542 -0.718; test_1575 -0.856; test_1578 -6.469; test_1585 -1.164; test_1606 -4.413; test_1610 -2.368; test_1627 -0.673; test_1635 -1.743; test_1657 -9.755; test_1678 -0.888; test_1703 -7.892; test_1756 -1.901; test_1768 -0.676; test_1917 -4.260; test_1954 -5.388; test_2128 -0.798
+
+**Excluded events:** 359, all floor: 4 for M1 (above) and 355 for M3 ("M3 not informative" at n = 1e7). Listed in `pcvc3a_excluded.csv`.
+
+**Determinism:**
+- All 8 CSV tables are byte-identical across run 1 and run 2.
+- The 3 provenance JSON files differ only in `base_config_hash` (run 2 through the scratch config copy: `89c714756e161a74…`; run 1 `00d1cb2d…`), `written_utc` and the table paths.
+
+**Provenance** (run 1):
+- git commit `6499dd1bcd77172f4ec24135a5b200e22deb40d9`; prereg commit `bde969710b6a103742051a29e2b08c6ff504ccaf`;
+- validation YAML `7c59124f9934cb89934e81b4cc90a3223e14f7ba9d85c4c9b2ae966260977a72`; base config hash `00d1cb2ddd3bf10c415095aebaf67dcb863eb2a5dc4dc930744dad51566b67f5`;
+- input `test_data_private.csv` `f623dd155544edad62ad606b821104488403a88f259fd6779eece454202641c9`;
+- `3.13.11 (tags/v3.13.11:6278944, Dec  5 2025, 16:26:58) [MSC v.1944 64 bit (AMD64)]`.
+
+**Hashes:** `reports/hashes/PCVC3A-hb-v2.sha256.csv`, 11 files of run 1 with the columns of `PCV-stage4.sha256.csv`; status `first-recorded`; `identical_across_two_runs` True for the 8 CSV, False for the 3 JSON.
+- A separate file, because `PCVC3A-hb.sha256.csv` holds the partial attempt-2 record.
+- **For the Stage 2 linking check (`77ace8b`), H-b's hash record is this file.** Run 1's `pcvc3a_engine.csv` is `dc6c3addfc11000b67d59f4679e4e8e7862c9282800b7307f99077c6e2c60bbd`.
+- Run 1's tables are in `reports/tables/` (gitignored) and copied with a manifest to `E:/EDI-1/runs/pcvc3a_hb_a3_run1/tables/`. Run 2's are in `E:/EDI-1/runs/pcvc3a_hb_run2/tables/`.
+
+| file | SHA-256 |
+|---|---|
+| `pcvc3a_engine.csv` | `dc6c3addfc11000b67d59f4679e4e8e7862c9282800b7307f99077c6e2c60bbd` |
+| `pcvc3a_self_convergence.csv` | `eb2031f33bb2168631f953b367485b33cdda5d79d0ba86bafa04cd1217712594` |
+| `pcvc3a_independent.csv` | `0088ce38a9e6a40e16b27381c5983475277f7b960ef0ec6667f1f514ac51f81a` |
+| `pcvc3a_gate.csv` | `0639f10a3c235108069b571d5b35da0f85a3ed88667ad0a1205f9ff9899e3a80` |
+| `pcvc3a_agreement.csv` | `d648e9a262fe2e7226b8aa721f82b6f1aef7b43e619aa3a1a4ba6bb6458fd172` |
+| `pcvc3a_out_of_tolerance.csv` | `2b22e8d56433dd31ab652eddd8402d1743f3574be29add709275aae2b45aa6de` |
+| `pcvc3a_excluded.csv` | `dab63be1bfe255447149cf6d2373fea3c998835ecb4b4be7def4c7a073835e79` |
+| `pcvc3a_floor_descriptive.csv` | `a078a5584b22a08314c0e0145912537e909146347647a31a8d4681620613984f` |
+
+**Not done:** Stage 2; `kc labelnoise`; any C3a coverage; any comparison of C3a values with reported labels; opening `pcv_conventions.csv`; any change of code, rule or threshold; deleting anything; anything on `main` or `pc-validation`.
+
+**Recorded by:** Claude Code, at Sidh's instruction (2026-12-06).
+
+
 ## Gate Outcomes
 
 *(Populated at each gate: date, gate number, decision — GO / PIVOT / NO-GO, summary evidence, decided by.)*
